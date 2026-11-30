@@ -298,9 +298,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
         get: operations["evenements_list"];
         put?: never;
-        post?: never;
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
+        post: operations["evenements_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -314,9 +322,96 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
         get: operations["evenements_retrieve"];
         put?: never;
         post?: never;
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
+        delete: operations["evenements_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
+        patch: operations["evenements_partial_update"];
+        trace?: never;
+    };
+    "/api/evenements/{slug}/fichiers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Cover image and/or programme PDF (multipart). */
+        post: operations["evenements_fichiers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evenements/{slug}/photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add one photo to the gallery (call once per file). */
+        post: operations["evenements_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evenements/{slug}/photos/{photo_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
+        delete: operations["evenements_photos_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+         *     Writes are admin-only through the default ReadPublicWriteAdmin permission.
+         */
+        patch: operations["evenements_photos_partial_update"];
+        trace?: never;
+    };
+    "/api/evenements/{slug}/photos/ordre/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reorder the gallery: `ids` in the new order. */
+        post: operations["evenements_photos_ordre_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -771,6 +866,12 @@ export interface components {
             readonly photos: components["schemas"]["Photo"][];
             readonly intervenants: components["schemas"]["Intervenant"][];
         };
+        EvenementFichiersRequest: {
+            /** Format: binary */
+            image?: string;
+            /** Format: binary */
+            programme_pdf?: string;
+        };
         EvenementList: {
             readonly id: number;
             slug: string;
@@ -794,6 +895,42 @@ export interface components {
          * @enum {string}
          */
         EvenementTypeEnum: "CONFERENCE" | "JOURNEE" | "SEMINAIRE" | "ATELIER";
+        /** @description Admin create/update (JSON). Images and the programme PDF go through `fichiers`. */
+        EvenementWrite: {
+            readonly id: number;
+            readonly slug: string;
+            titre: string;
+            type: components["schemas"]["EvenementTypeEnum"];
+            /** Format: date-time */
+            date_debut: string;
+            /** Format: date-time */
+            date_fin?: string | null;
+            lieu?: string;
+            /** @description HTML (éditeur riche) */
+            description?: string;
+            /** @description HTML */
+            programme?: string;
+            organise_par_labo?: boolean;
+            organisateurs?: string;
+            intervenants?: components["schemas"]["Intervenant"][];
+        };
+        /** @description Admin create/update (JSON). Images and the programme PDF go through `fichiers`. */
+        EvenementWriteRequest: {
+            titre: string;
+            type: components["schemas"]["EvenementTypeEnum"];
+            /** Format: date-time */
+            date_debut: string;
+            /** Format: date-time */
+            date_fin?: string | null;
+            lieu?: string;
+            /** @description HTML (éditeur riche) */
+            description?: string;
+            /** @description HTML */
+            programme?: string;
+            organise_par_labo?: boolean;
+            organisateurs?: string;
+            intervenants?: components["schemas"]["IntervenantRequest"][];
+        };
         Extrait: {
             /** @description HTML-escaped, with <mark> highlights. */
             texte: string;
@@ -857,6 +994,11 @@ export interface components {
         IndexationEnum: "WOS_JCR" | "SCOPUS" | "AUTRE" | "AUCUNE";
         Intervenant: {
             readonly id: number;
+            nom: string;
+            affiliation?: string;
+            titre_intervention?: string;
+        };
+        IntervenantRequest: {
             nom: string;
             affiliation?: string;
             titre_intervention?: string;
@@ -1000,6 +1142,9 @@ export interface components {
         MotCleDocRequest: {
             origine?: components["schemas"]["OrigineEnum"];
         };
+        OrdreRequest: {
+            ids: number[];
+        };
         /**
          * @description * `AUTEUR` - Auteur
          *     * `AUTO` - Automatique
@@ -1074,6 +1219,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["MembreList"][];
         };
+        PaginatedPhotoList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Photo"][];
+        };
         PaginatedPublicationListList: {
             /** @example 123 */
             count: number;
@@ -1129,12 +1289,39 @@ export interface components {
             publication_id?: number | null;
             encadrement_id?: number | null;
         };
+        /** @description Admin create/update (JSON). Images and the programme PDF go through `fichiers`. */
+        PatchedEvenementWriteRequest: {
+            titre?: string;
+            type?: components["schemas"]["EvenementTypeEnum"];
+            /** Format: date-time */
+            date_debut?: string;
+            /** Format: date-time */
+            date_fin?: string | null;
+            lieu?: string;
+            /** @description HTML (éditeur riche) */
+            description?: string;
+            /** @description HTML */
+            programme?: string;
+            organise_par_labo?: boolean;
+            organisateurs?: string;
+            intervenants?: components["schemas"]["IntervenantRequest"][];
+        };
+        PatchedPhotoRequest: {
+            /** Format: binary */
+            image?: string;
+            legende?: string;
+        };
         Photo: {
             readonly id: number;
             /** Format: uri */
             image: string;
             legende?: string;
-            ordre?: number;
+            readonly ordre: number;
+        };
+        PhotoRequest: {
+            /** Format: binary */
+            image: string;
+            legende?: string;
         };
         PublicationDetail: {
             readonly id: number;
@@ -1932,6 +2119,31 @@ export interface operations {
             };
         };
     };
+    evenements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvenementWriteRequest"];
+                "multipart/form-data": components["schemas"]["EvenementWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EvenementWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvenementWrite"];
+                };
+            };
+        };
+    };
     evenements_retrieve: {
         parameters: {
             query?: never;
@@ -1949,6 +2161,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvenementDetail"];
+                };
+            };
+        };
+    };
+    evenements_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    evenements_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEvenementWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEvenementWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEvenementWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvenementWrite"];
+                };
+            };
+        };
+    };
+    evenements_fichiers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["EvenementFichiersRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvenementDetail"];
+                };
+            };
+        };
+    };
+    evenements_photos_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+        };
+    };
+    evenements_photos_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    evenements_photos_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPhotoRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPhotoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPhotoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+        };
+    };
+    evenements_photos_ordre_create: {
+        parameters: {
+            query?: {
+                a_venir?: boolean;
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Un terme de recherche. */
+                search?: string;
+                /**
+                 * @description * `CONFERENCE` - Conférence
+                 *     * `JOURNEE` - Journée de recherche
+                 *     * `SEMINAIRE` - Séminaire
+                 *     * `ATELIER` - Atelier
+                 */
+                type?: "ATELIER" | "CONFERENCE" | "JOURNEE" | "SEMINAIRE";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdreRequest"];
+                "multipart/form-data": components["schemas"]["OrdreRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrdreRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPhotoList"];
                 };
             };
         };

@@ -688,6 +688,9 @@ paths:
   /api/evenements/:
     get:
       operationId: evenements_list
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
       parameters:
       - in: query
         name: a_venir
@@ -742,9 +745,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedEvenementListList'
           description: ''
+    post:
+      operationId: evenements_create
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvenementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvenementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvenementWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementWrite'
+          description: ''
   /api/evenements/{slug}/:
     get:
       operationId: evenements_retrieve
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
       parameters:
       - in: path
         name: slug
@@ -761,6 +795,249 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EvenementDetail'
+          description: ''
+    patch:
+      operationId: evenements_partial_update
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEvenementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEvenementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEvenementWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementWrite'
+          description: ''
+    delete:
+      operationId: evenements_destroy
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/evenements/{slug}/fichiers/:
+    post:
+      operationId: evenements_fichiers_create
+      description: Cover image and/or programme PDF (multipart).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvenementFichiersRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementDetail'
+          description: ''
+  /api/evenements/{slug}/photos/:
+    post:
+      operationId: evenements_photos_create
+      description: Add one photo to the gallery (call once per file).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+  /api/evenements/{slug}/photos/{photo_id}/:
+    patch:
+      operationId: evenements_photos_partial_update
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+    delete:
+      operationId: evenements_photos_destroy
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/evenements/{slug}/photos/ordre/:
+    post:
+      operationId: evenements_photos_ordre_create
+      description: 'Reorder the gallery: `ids` in the new order.'
+      parameters:
+      - in: query
+        name: a_venir
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - ATELIER
+          - CONFERENCE
+          - JOURNEE
+          - SEMINAIRE
+        description: |-
+          * `CONFERENCE` - Conférence
+          * `JOURNEE` - Journée de recherche
+          * `SEMINAIRE` - Séminaire
+          * `ATELIER` - Atelier
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdreRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrdreRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrdreRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPhotoList'
           description: ''
   /api/membres/:
     get:
@@ -1965,6 +2242,15 @@ components:
       - titre
       - type
       - type_label
+    EvenementFichiersRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        programme_pdf:
+          type: string
+          format: binary
     EvenementList:
       type: object
       properties:
@@ -2020,6 +2306,95 @@ components:
         * `JOURNEE` - Journée de recherche
         * `SEMINAIRE` - Séminaire
         * `ATELIER` - Atelier
+    EvenementWrite:
+      type: object
+      description: Admin create/update (JSON). Images and the programme PDF go through
+        `fichiers`.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        titre:
+          type: string
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          maxLength: 255
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Intervenant'
+      required:
+      - date_debut
+      - id
+      - slug
+      - titre
+      - type
+    EvenementWriteRequest:
+      type: object
+      description: Admin create/update (JSON). Images and the programme PDF go through
+        `fichiers`.
+      properties:
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          minLength: 1
+          maxLength: 255
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervenantRequest'
+      required:
+      - date_debut
+      - titre
+      - type
     Extrait:
       type: object
       properties:
@@ -2194,6 +2569,21 @@ components:
           maxLength: 500
       required:
       - id
+      - nom
+    IntervenantRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 255
+        affiliation:
+          type: string
+          maxLength: 255
+        titre_intervention:
+          type: string
+          maxLength: 500
+      required:
       - nom
     Job:
       type: object
@@ -2585,6 +2975,15 @@ components:
       properties:
         origine:
           $ref: '#/components/schemas/OrigineEnum'
+    OrdreRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - ids
     OrigineEnum:
       enum:
       - AUTEUR
@@ -2697,6 +3096,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MembreList'
+    PaginatedPhotoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Photo'
     PaginatedPublicationListList:
       type: object
       required:
@@ -2812,6 +3234,52 @@ components:
         encadrement_id:
           type: integer
           nullable: true
+    PatchedEvenementWriteRequest:
+      type: object
+      description: Admin create/update (JSON). Images and the programme PDF go through
+        `fichiers`.
+      properties:
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          minLength: 1
+          maxLength: 255
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervenantRequest'
+    PatchedPhotoRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        legende:
+          type: string
+          maxLength: 255
     Photo:
       type: object
       properties:
@@ -2826,10 +3294,21 @@ components:
           maxLength: 255
         ordre:
           type: integer
-          maximum: 2147483647
-          minimum: 0
+          readOnly: true
       required:
       - id
+      - image
+      - ordre
+    PhotoRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        legende:
+          type: string
+          maxLength: 255
+      required:
       - image
     PublicationDetail:
       type: object
