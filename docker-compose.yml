@@ -57,6 +57,16 @@ services:
     restart: unless-stopped
 
   # Dev B: add the `worker` service here (same image as api, runs the document-processing queue).
+  worker:  # Dev B
+    build: ./backend  # Dev B
+    command: python manage.py process_jobs  # Dev B
+    environment: *backend-env  # Dev B
+    volumes:  # Dev B
+      - private:/data/private  # Dev B
+    depends_on:  # Dev B
+      api:  # Dev B: api runs the migrations
+        condition: service_healthy  # Dev B
+    restart: unless-stopped  # Dev B
 
   db:
     # Postgres 18 + pg_search (BM25) + pgvector. Pinned: upgrading pg_search may need a reindex.
