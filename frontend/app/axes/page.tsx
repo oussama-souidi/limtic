@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { api } from "@/lib/api/server";
 import { t } from "@/messages/fr";
 
-export const metadata: Metadata = { title: t.common.nav.axes };
+export const metadata: Metadata = { title: t.public.axes.title };
 
 export default async function AxesPage() {
   const { data: axes } = await api.GET("/api/axes/");
