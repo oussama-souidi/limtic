@@ -87,4 +87,4 @@ Visibility is filtered in SQL inside the BM25 query, before ranking and facets. 
 | Facets | `pdb.agg('{"terms":{"field":"langue"}}')` works; not used (see above) |
 | Filter pushdown | literal fields (`visibilite::pdb.literal`): the EXPLAIN plan shows `term_set` inside the Tantivy query |
 
-`key_field` is deprecated since 0.26 and is a no-op. A pytest asserts that the search SQL plan uses the `ParadeDB` custom scan.
+`key_field` is deprecated since 0.26 and is a no-op. A pytest asserts that the step-1 query shape (BM25 tree + visibility filter) plans as a `ParadeDB` custom scan.

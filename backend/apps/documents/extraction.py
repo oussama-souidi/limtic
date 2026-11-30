@@ -89,7 +89,7 @@ def _remove_headers_footers(pages: list[list[str]]) -> list[list[str]]:
         edges = {_edge_key(x) for x in lines[:2] + lines[-2:] if x.strip()}
         counts.update(edges)
     threshold = max(2, len(pages) // 2)
-    repeated = {k for k, n in counts.items() if n >= threshold} if len(pages) > 2 else set()
+    repeated = {k for k, n in counts.items() if n >= threshold} if len(pages) >= 2 else set()
     out = []
     for lines in pages:
         kept = []

@@ -50,7 +50,8 @@ class DocumentFilter(django_filters.FilterSet):
         fields = ["statut", "type", "annee", "visibilite", "langue"]
 
     def filter_mine(self, qs, name, value):
-        return qs.filter(cree_par=self.request.user) if value else qs
+        user = self.request.user
+        return qs.filter(cree_par=user) if value and user.is_authenticated else qs
 
 
 class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,

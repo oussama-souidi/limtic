@@ -3,6 +3,8 @@
 Run after `seed` (it needs the research axes):  python manage.py seed_documents
 """
 
+import time
+
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -29,16 +31,20 @@ class Command(BaseCommand):
         for i, entry in enumerate(CORPUS):
             key, doc_type, visibilite, axe_idx = entry[:4]
             doi = demo_doi(key)
-            if Document.objects.filter(doi=doi).exists():
+            if Document.objects.filter(doi=doi, statut=Document.Statut.PUBLIE).exists():
                 continue
             annee = 2019 + i % 7
             paper = paper_for(entry, annee)
             paper.auteurs = [alias.get(n, n) for n in paper.auteurs]
             pdf = build_pdf(paper)
             doc, _ = store_upload(admin, SimpleUploadedFile(f"{key}.pdf", pdf), doc_type)
-            while process_one():
-                pass
-            doc.refresh_from_db()
+            # The compose worker may take the job first: wait for whoever runs it.
+            deadline = time.monotonic() + 60
+            while doc.statut not in (Document.Statut.A_VERIFIER, Document.Statut.ECHEC):
+                if time.monotonic() > deadline:
+                    break
+                process_one() or time.sleep(0.2)
+                doc.refresh_from_db()
             if doc.statut != Document.Statut.A_VERIFIER:
                 self.stderr.write(f"{key}: {doc.statut} {doc.message_erreur}")
                 continue

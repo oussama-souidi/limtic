@@ -162,6 +162,8 @@ SPECTACULAR_SETTINGS = {
 DOCUMENT_MAX_UPLOAD_SIZE = int(env("DOCUMENT_MAX_UPLOAD_SIZE", 100 * 1024 * 1024))  # Dev B
 DOCUMENT_MAX_FILES_PER_UPLOAD = 20  # Dev B
 CONTACT_EMAIL = env("CONTACT_EMAIL", "contact@limtic.local")  # Dev B
+SEARCH_RELAXED_FALLBACK = True  # Dev B: OR fallback when no document has every term (§31.4)
+SEARCH_FUZZY_FALLBACK = True  # Dev B: typo-tolerant retry when still empty (§26.2)
 
 LOGGING = {
     "version": 1,
