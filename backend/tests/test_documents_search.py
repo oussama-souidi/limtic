@@ -123,3 +123,13 @@ def test_member_sees_internal(api):
     assert search(api, "zebrafish")["count"] == 0
     api.force_authenticate(make_user("MEMBRE"))
     assert search(api, "zebrafish")["count"] == 1
+
+
+def test_stopwords_and_or_fallback(api):
+    a = make_doc("Segmentation of gliomas")
+    b = make_doc("Image encryption")
+    res = search(api, "segmentation de gliomas")  # "de" is a stop word
+    assert res["count"] == 1 and res["relaxed"] is False
+    res = search(api, "segmentation encryption")  # no document has both terms
+    assert res["relaxed"] is True
+    assert {r["document"]["id"] for r in res["results"]} == {a.id, b.id}

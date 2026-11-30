@@ -23,6 +23,7 @@ export const documents = {
     },
     count: (n: number, ms: number) =>
       `${n} résultat${n > 1 ? "s" : ""} · ${ms} ms`,
+    relaxed: "Aucun document ne contient tous les termes : résultats contenant une partie des termes.",
     fuzzy: "Aucun résultat exact : résultats approchés (tolérance aux fautes de frappe).",
     didYouMean: "Vouliez-vous dire",
     noResult: "Aucun document ne correspond à votre recherche.",

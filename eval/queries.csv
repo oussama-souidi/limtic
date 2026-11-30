@@ -1,0 +1,37 @@
+id,query,lang,category
+q01,segmentation de gliomes,fr,exact
+q02,chiffrement léger d'images pour l'IoT,fr,cross_lingual
+q03,recommandation de médicaments par graphes,fr,cross_lingual
+q04,tatouage vidéo,fr,cross_lingual
+q05,diagnostic du cancer du sein explicable,fr,synonym
+q06,embryon humain,fr,cross_lingual
+q07,signaux ECG sécurité,fr,exact
+q08,allocation dynamique des ressources cloud,fr,exact
+q09,résumé automatique de textes,fr,synonym
+q10,Gaussian splatting ressources limitées,fr,exact
+q11,glioma segmentation,en,exact
+q12,image encryption IoT,en,exact
+q13,medication recommendation graph neural network,en,exact
+q14,video watermarking transformer,en,exact
+q15,explainable AI mammography,en,exact
+q16,embryo segmentation IVF,en,exact
+q17,ECG stress detection,en,exact
+q18,cloud resource allocation metaheuristics,en,cross_lingual
+q19,text summarization BART,en,exact
+q20,3D Gaussian splatting,en,exact
+q21,arabic speech recognition,en,cross_lingual
+q22,reconnaissance de la parole arabe,fr,exact
+q23,ontology multimedia indexing,en,cross_lingual
+q24,indexation sémantique ontologie,fr,exact
+q25,vehicle routing time windows,en,exact
+q26,tournées de véhicules,fr,cross_lingual
+q27,federated learning privacy,en,exact
+q28,apprentissage fédéré données médicales,fr,cross_lingual
+q29,GNN,en,acronym
+q30,CNN tumour MRI,en,acronym
+q31,IVF,en,acronym
+q32,XAI,en,acronym
+q33,how can we protect patient data when training models across hospitals,en,natural
+q34,which methods detect stress with wearable sensors,en,natural
+q35,thèse apprentissage profond explicable diagnostic,fr,exact
+q36,comment réduire la consommation d'énergie des centres de données,fr,natural

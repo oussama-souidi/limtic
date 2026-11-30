@@ -1,0 +1,16 @@
+doc_key,title,language,type,visibility,source
+iot-crypto,Lightweight Chaotic Image Encryption for IoT Devices,en,ARTICLE,PUBLIC,generated (backend/apps/documents/demo_corpus.py)
+glioma,Glioma Segmentation in Brain MRI with a 3D U-Net,en,ARTICLE,PUBLIC,generated
+gnn-med,Graph Neural Networks for Medication Recommendation,en,ARTICLE,PUBLIC,generated
+xai-mammo,Explainable Deep Learning for Breast Cancer Screening in Mammography,en,ARTICLE,PUBLIC_RESUME,generated
+watermark,Robust Video Watermarking with Swin Transformers,en,ARTICLE,PUBLIC,generated
+embryo,Human Embryo Image Segmentation for In Vitro Fertilisation,en,ARTICLE,INTERNE,generated
+ecg-stress,Stress Detection from ECG Signals with Recurrent Networks,en,ARTICLE,PUBLIC,generated
+cloud-alloc,Allocation dynamique des ressources dans le cloud par métaheuristiques,fr,ARTICLE,PUBLIC,generated
+summarization,Hybrid Text Summarization with BART and Extractive Ranking,en,ARTICLE,PUBLIC,generated
+gaussian,3D Gaussian Splatting on Limited Hardware,en,ARTICLE,PUBLIC,generated
+arabic-asr,Reconnaissance automatique de la parole arabe dialectale,fr,ARTICLE,PUBLIC,generated
+ontology,Indexation multimédia fondée sur une ontologie de domaine,fr,ARTICLE,PUBLIC,generated
+vrp,A Hybrid Metaheuristic for the Vehicle Routing Problem with Time Windows,en,ARTICLE,PUBLIC,generated
+federated,Federated Learning for Privacy-Preserving Healthcare Analytics,en,ARTICLE,PUBLIC,generated
+these-xai,Apprentissage profond explicable pour l'aide au diagnostic médical,fr,THESE,PRIVE,generated

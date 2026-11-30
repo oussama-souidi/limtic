@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.documents.demo_corpus import CORPUS, paper_for
+from apps.documents.demo_corpus import CORPUS, demo_doi, paper_for
 from apps.documents.demo_pdfs import build_pdf
 from apps.documents.models import Document, DocumentAxe
 from apps.documents.pipeline import process_one, store_upload
@@ -28,7 +28,7 @@ class Command(BaseCommand):
         created = 0
         for i, entry in enumerate(CORPUS):
             key, doc_type, visibilite, axe_idx = entry[:4]
-            doi = f"10.5555/limtic.{key}"
+            doi = demo_doi(key)
             if Document.objects.filter(doi=doi).exists():
                 continue
             annee = 2019 + i % 7

@@ -121,6 +121,11 @@ CORPUS = [
 ]
 
 
+def demo_doi(key: str) -> str:
+    """Opaque DOI so the corpus key never leaks into the indexed text."""
+    return f"10.5555/limtic.d{[e[0] for e in CORPUS].index(key):02d}"
+
+
 def paper_for(entry, annee=2024) -> Paper:
     key, _type, _vis, _axe, lang, titre, auteurs, keywords, abstract, topic = entry
     filler = LOREM_FR if lang == "fr" else LOREM_EN
@@ -132,6 +137,6 @@ def paper_for(entry, annee=2024) -> Paper:
         sections=[("Introduction", body), ("Méthode" if lang == "fr" else "Method", body),
                   ("Conclusion", topic + " " + filler)],
         references=["J. Doe. A fictitious reference. 2019.", "R. Roe. Another one. 2021."],
-        doi=f"10.5555/limtic.{key}",
+        doi=demo_doi(key),
         annee=annee,
     )

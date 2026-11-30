@@ -1385,6 +1385,8 @@ export interface components {
             page_size: number;
             duree_ms: number;
             fuzzy: boolean;
+            /** @description No document had every term: OR fallback. */
+            relaxed: boolean;
             suggestion: string;
             facettes: components["schemas"]["Facets"];
             results: components["schemas"]["SearchHit"][];

@@ -124,6 +124,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
                   ?
                 </p>
               )}
+              {data.relaxed && data.count > 0 && <p className="mt-3 text-sm text-muted-foreground">{s.relaxed}</p>}
               {data.fuzzy && data.count > 0 && <p className="mt-3 text-sm text-muted-foreground">{s.fuzzy}</p>}
               {data.results.length > 0 ? (
                 <div className="divide-y">

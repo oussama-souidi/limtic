@@ -38,6 +38,13 @@ MARK_START, MARK_END = "\x02", "\x03"
 MAX_CANDIDATES = 1000  # shortcut: facets are computed on the top 1000 hits; fine for a lab corpus
 TOKEN_RE = re.compile(r'(-?)(?:(\w+):)?("[^"]*"?|\S+)')
 FILTER_FIELDS = {"auteur", "annee", "type", "axe", "langue"}
+# Dropped from implicit-AND queries (§26.1 "mots vides"); kept inside "exact phrases".
+STOPWORDS = set(
+    "a an and are as at be by for from how in is it of on or the to what when where which who "
+    "why with we can do does au aux avec ce ces comment dans de des du elle en est et il la le "
+    "les leur mais ou par pas pour quel quelle quels qui que sa se ses son sur un une".split()
+)
+ELISION_RE = re.compile(r"^(?:[ldjmnstc]|qu)['’]", re.I)
 
 
 def weights() -> dict[str, float]:
@@ -92,7 +99,9 @@ def parse_query(q: str) -> ParsedQuery:
         elif raw.endswith("*") and len(raw.rstrip("*")) >= 2:
             clause = Clause("prefix", re.sub(r"\W", "", fold(raw.rstrip("*"))))
         else:
-            clause = Clause("term", raw)
+            clause = Clause("term", ELISION_RE.sub("", raw).strip("?!.,;:()"))
+            if clause.value.lower() in STOPWORDS and not pending_or:
+                continue
         if not clause.value or not re.search(r"\w", clause.value):
             continue
         if neg or negate_next:
@@ -128,9 +137,12 @@ def _any_field(c: Clause, fields: dict[str, float], fuzzy=False) -> tuple[str, l
 
 
 def build_expr(pq: ParsedQuery, fields: dict[str, float], fuzzy=False,
-               positive_only=False) -> tuple[str, list] | None:
-    """A `paradedb.boolean` tree. `positive_only` ORs every positive clause (for snippets)."""
+               positive_only=False, relaxed=False) -> tuple[str, list] | None:
+    """A `paradedb.boolean` tree. `positive_only` ORs every positive clause (for snippets);
+    `relaxed` turns the implicit AND between terms into OR (fallback when AND finds nothing)."""
     must, must_not, params = [], [], []
+    if relaxed and len(pq.groups) > 1:
+        pq = ParsedQuery([[c for g in pq.groups for c in g]], pq.negated, pq.filters)
     if positive_only:
         clauses = [_any_field(c, fields, fuzzy) for c in pq.positive]
         if not clauses:
@@ -179,10 +191,10 @@ def _sql_filters(pq: ParsedQuery, params: dict) -> tuple[list[str], list]:
     return where, args
 
 
-def _candidates(user, pq, params, fuzzy=False) -> list[tuple[int, float, str]]:
+def _candidates(user, pq, params, fuzzy=False, relaxed=False) -> list[tuple[int, float, str]]:
     """Step 1: (id, score, highlighted title) of every visible match, best first."""
     levels, own = search_scope(user)
-    expr = build_expr(pq, weights(), fuzzy)
+    expr = build_expr(pq, weights(), fuzzy, relaxed=relaxed)
     where, args = _sql_filters(pq, params)
     where = ["statut = 'PUBLIE'", "(visibilite = ANY(%s) OR id = ANY(%s))", *where]
     args = [levels, own, *args]
@@ -278,9 +290,12 @@ def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_si
     started = time.perf_counter()
     pq = parse_query(q)
     rows = _candidates(user, pq, params)
-    fuzzy = False
-    if not rows and pq.positive:
-        rows, fuzzy = _candidates(user, pq, params, fuzzy=True), True
+    fuzzy = relaxed = False
+    # Feature flags (§31.4): each fallback can be switched off if it does not help the metrics.
+    if not rows and len(pq.groups) > 1 and getattr(settings, "SEARCH_RELAXED_FALLBACK", True):
+        rows, relaxed = _candidates(user, pq, params, relaxed=True), True
+    if not rows and pq.positive and getattr(settings, "SEARCH_FUZZY_FALLBACK", True):
+        rows, fuzzy = _candidates(user, pq, params, fuzzy=True, relaxed=relaxed), True
     scores = {r[0]: (r[1], r[2]) for r in rows}
 
     qs = Document.objects.filter(id__in=list(scores))
@@ -323,6 +338,7 @@ def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_si
         "page_size": page_size,
         "duree_ms": duration,
         "fuzzy": fuzzy,
+        "relaxed": relaxed,
         "suggestion": did_you_mean(user, q) if total == 0 or fuzzy else "",
         "facettes": facets,
         "results": results,

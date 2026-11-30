@@ -315,6 +315,7 @@ class SearchResponseSerializer(serializers.Serializer):
     page_size = serializers.IntegerField()
     duree_ms = serializers.IntegerField()
     fuzzy = serializers.BooleanField()
+    relaxed = serializers.BooleanField(help_text="No document had every term: OR fallback.")
     suggestion = serializers.CharField(allow_blank=True)
     facettes = FacetsSerializer()
     results = SearchHitSerializer(many=True)

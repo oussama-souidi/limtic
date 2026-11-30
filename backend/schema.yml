@@ -3433,6 +3433,9 @@ components:
           type: integer
         fuzzy:
           type: boolean
+        relaxed:
+          type: boolean
+          description: 'No document had every term: OR fallback.'
         suggestion:
           type: string
         facettes:
@@ -3448,6 +3451,7 @@ components:
       - fuzzy
       - page
       - page_size
+      - relaxed
       - results
       - suggestion
     SourceEnum:
