@@ -11,8 +11,10 @@ dependencies = [
     "drf-spectacular>=0.30.0",
     "faker>=40.63.0",
     "gunicorn>=27.0.1",
+    "lingua-language-detector>=2.2.0",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.9",
+    "pymupdf>=2.2",
     "whitenoise>=6.12.0",
 ]
 
