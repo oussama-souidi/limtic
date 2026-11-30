@@ -5,7 +5,13 @@ from rest_framework.routers import DefaultRouter
 
 from apps.core.files import PrivateFileView
 from apps.events.api import EvenementViewSet
-from apps.lab.api import AxeViewSet, EtablissementViewSet, MembreViewSet, StatsView
+from apps.lab.api import (
+    AxeViewSet,
+    DirecteurView,
+    EtablissementViewSet,
+    MembreViewSet,
+    StatsView,
+)
 from apps.publications.api import PublicationViewSet, VenueViewSet
 
 router = DefaultRouter()
@@ -22,7 +28,9 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/stats/", StatsView.as_view(), name="stats"),
+    path("api/directeur/", DirecteurView.as_view(), name="directeur"),  # Dev A
     path("api/files/<str:token>/", PrivateFileView.as_view(), name="private-file"),
+    path("api/gestion/", include("config.gestion_urls")),  # Dev A: back-office
     path("api/", include(router.urls)),
     # path("api/", include("apps.reports.urls")),    # Dev A
     # path("api/", include("apps.documents.urls")),  # Dev B

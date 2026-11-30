@@ -118,6 +118,9 @@ CIN_ENCRYPTION_KEY = env("CIN_ENCRYPTION_KEY", "")
 EMAIL_HOST = env("SMTP_HOST", "localhost")
 EMAIL_PORT = int(env("SMTP_PORT", 1025))
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "LIMTIC <no-reply@limtic.local>")
+# Public URL of the site, used in e-mails (invitation, password reset).
+SITE_URL = env("SITE_URL", "http://localhost").rstrip("/")
+PASSWORD_RESET_TIMEOUT = 3 * 24 * 3600
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [

@@ -1,0 +1,260 @@
+"""Back-office API for publications: write, ordered authors, moderation workflow (§3.7, §4.3.3)."""
+
+import re
+import unicodedata
+
+import django_filters
+from django.db import transaction
+from django.db.models import Prefetch, Q
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
+
+from apps.accounts.permissions import IsAdminRole, IsStaffRole
+from apps.core.audit import AuditedViewSetMixin, audit
+from apps.lab.models import AxeRecherche, Membre
+from apps.lab.serializers import AxeLiteSerializer, MembreLiteSerializer
+
+from .models import MotCle, Publication, PublicationAuteur, Venue, WorkflowStatut
+from .serializers import VenueSerializer
+
+S = WorkflowStatut
+
+
+def normalise_titre(titre: str) -> str:
+    t = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+class AuteurWriteSerializer(serializers.Serializer):
+    membre = serializers.PrimaryKeyRelatedField(
+        queryset=Membre.objects.all(), required=False, allow_null=True
+    )
+    nom_externe = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+    def validate(self, attrs):
+        if bool(attrs.get("membre")) == bool(attrs.get("nom_externe", "").strip()):
+            raise serializers.ValidationError("Un auteur est soit un membre, soit un nom externe.")
+        return attrs
+
+
+class AuteurReadSerializer(serializers.ModelSerializer):
+    membre = MembreLiteSerializer(read_only=True)
+
+    class Meta:
+        model = PublicationAuteur
+        fields = ["ordre", "membre", "nom_externe"]
+
+
+# Required type-specific fields (§3.7.1, F7–F9).
+REQUIS_PAR_TYPE = {
+    "JOURNAL": ["venue"],
+    "CONF_INT": ["venue"],
+    "CONF_NAT": ["venue"],
+    "CHAPITRE": ["titre_ouvrage", "editeur"],
+    "OUVRAGE": ["editeur"],
+    "RAPPORT": ["institution"],
+}
+
+
+class PublicationWriteSerializer(serializers.ModelSerializer):
+    auteurs = AuteurWriteSerializer(many=True, write_only=True)
+    auteurs_detail = AuteurReadSerializer(source="auteurs", many=True, read_only=True)
+    mots_cles = serializers.ListField(
+        child=serializers.CharField(max_length=120), required=False, write_only=True
+    )
+    mots_cles_detail = serializers.SlugRelatedField(
+        source="mots_cles", slug_field="libelle", many=True, read_only=True
+    )
+    axes = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=AxeRecherche.objects.all(), required=False
+    )
+    axes_detail = AxeLiteSerializer(source="axes", many=True, read_only=True)
+    venue_detail = VenueSerializer(source="venue", read_only=True)
+    type_label = serializers.CharField(source="get_type_display", read_only=True)
+    cree_par_email = serializers.EmailField(source="cree_par.email", read_only=True)
+
+    class Meta:
+        model = Publication
+        fields = [
+            "id", "type", "type_label", "titre", "annee", "resume", "doi", "url", "venue",
+            "venue_detail", "volume", "numero", "pages", "lieu", "editeur", "titre_ouvrage",
+            "isbn", "numero_rapport", "institution", "classement", "source_classement",
+            "indexation", "est_impactee", "citations", "featured", "axes", "axes_detail",
+            "mots_cles", "mots_cles_detail", "auteurs", "auteurs_detail", "statut",
+            "motif_rejet", "cree_par_email", "valide_le", "cree_le", "modifie_le",
+        ]
+        read_only_fields = ["statut", "motif_rejet", "valide_le", "cree_le", "modifie_le"]
+
+    def validate_annee(self, v):
+        if not 1950 <= v <= timezone.now().year + 1:
+            raise serializers.ValidationError("Année invalide.")
+        return v
+
+    def validate_doi(self, v):
+        v = (v or "").strip().removeprefix("https://doi.org/") or None
+        if v and not re.match(r"^10\.\d{4,9}/\S+$", v):
+            raise serializers.ValidationError("Format DOI attendu : 10.xxxx/…")
+        return v
+
+    def validate_isbn(self, v):
+        digits = re.sub(r"[^0-9X]", "", (v or "").upper())
+        if v and len(digits) not in (10, 13):
+            raise serializers.ValidationError("ISBN invalide (10 ou 13 caractères).")
+        return v
+
+    def validate(self, attrs):
+        get = lambda k: attrs.get(k, getattr(self.instance, k, None))
+        manquants = [f for f in REQUIS_PAR_TYPE.get(get("type"), []) if not get(f)]
+        if manquants:
+            raise serializers.ValidationError({f: "Obligatoire pour ce type." for f in manquants})
+        auteurs = attrs.get("auteurs")
+        if auteurs is not None:
+            if not any(a.get("membre") for a in auteurs):
+                raise serializers.ValidationError(
+                    {"auteurs": "Au moins un auteur doit être membre du laboratoire."})
+            ids = [a["membre"].pk for a in auteurs if a.get("membre")]
+            if len(ids) != len(set(ids)):
+                raise serializers.ValidationError({"auteurs": "Un même auteur est répété."})
+        titre = attrs.get("titre")
+        if titre:
+            norm = normalise_titre(titre)
+            autres = Publication.objects.exclude(pk=getattr(self.instance, "pk", None))
+            if any(normalise_titre(t) == norm for t in autres.filter(
+                    titre__icontains=titre[:20]).values_list("titre", flat=True)):
+                raise serializers.ValidationError({"titre": "Doublon probable (même titre)."})
+        return attrs
+
+    @transaction.atomic
+    def _save(self, instance, validated):
+        auteurs = validated.pop("auteurs", None)
+        mots = validated.pop("mots_cles", None)
+        axes = validated.pop("axes", None)
+        for k, v in validated.items():
+            setattr(instance, k, v)
+        instance.save()
+        if auteurs is not None:
+            instance.auteurs.all().delete()
+            PublicationAuteur.objects.bulk_create([
+                PublicationAuteur(publication=instance, ordre=i, membre=a.get("membre"),
+                                  nom_externe=a.get("nom_externe", "").strip())
+                for i, a in enumerate(auteurs, start=1)
+            ])
+        if mots is not None:
+            instance.mots_cles.set([
+                MotCle.objects.get_or_create(libelle=m.strip().lower())[0]
+                for m in mots if m.strip()
+            ])
+        if axes is not None:
+            instance.axes.set(axes)
+        return instance
+
+    def create(self, validated):
+        return self._save(Publication(cree_par=self.context["request"].user), validated)
+
+    def update(self, instance, validated):
+        return self._save(instance, validated)
+
+
+class PublicationGestionFilter(django_filters.FilterSet):
+    auteur = django_filters.NumberFilter(field_name="auteurs__membre")
+
+    class Meta:
+        model = Publication
+        fields = ["statut", "type", "annee"]
+
+
+class MotifSerializer(serializers.Serializer):
+    motif = serializers.CharField(min_length=3)
+
+
+class PublicationGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
+    """Admins see and moderate everything. Researchers manage publications they authored/created,
+    editable only while in draft (brouillon → soumis → validé, §4.3.3)."""
+
+    permission_classes = [IsStaffRole]
+    serializer_class = PublicationWriteSerializer
+    filterset_class = PublicationGestionFilter
+    search_fields = ["titre", "doi", "auteurs__membre__nom", "auteurs__nom_externe"]
+    ordering_fields = ["annee", "titre", "modifie_le", "statut"]
+
+    def get_queryset(self):
+        qs = Publication.objects.select_related("venue", "cree_par").prefetch_related(
+            Prefetch("auteurs", PublicationAuteur.objects.select_related("membre")),
+            "axes", "mots_cles",
+        )
+        if getattr(self, "swagger_fake_view", False):
+            return qs.none()
+        user = self.request.user
+        if not user.is_admin:
+            qs = qs.filter(Q(cree_par=user) | Q(auteurs__membre=user.membre_id))
+        return qs.distinct()
+
+    def _check_editable(self, pub):
+        user = self.request.user
+        if pub.statut == S.VERROUILLE and not user.is_super_admin:
+            raise PermissionDenied("Publication verrouillée (campagne clôturée).")
+        if not user.is_admin and pub.statut != S.BROUILLON:
+            raise PermissionDenied("Seuls les brouillons sont modifiables.")
+
+    def perform_update(self, serializer):
+        self._check_editable(serializer.instance)
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        self._check_editable(instance)
+        super().perform_destroy(instance)
+
+    def _transition(self, pub, statut, **extra):
+        for k, v in {"statut": statut, **extra}.items():
+            setattr(pub, k, v)
+        pub.save()
+        audit(self.request.user, statut.lower(), pub, diff=extra.get("motif_rejet") and {
+            "motif": extra["motif_rejet"]})
+        return Response(self.get_serializer(pub).data)
+
+    @extend_schema(request=None, responses=PublicationWriteSerializer)
+    @action(detail=True, methods=["post"])
+    def soumettre(self, request, pk=None):
+        pub = self.get_object()
+        if pub.statut != S.BROUILLON:
+            return Response({"detail": "Seul un brouillon peut être soumis."}, status=400)
+        if request.user.is_admin:
+            return self._transition(pub, S.VALIDE, valide_par=request.user,
+                                    valide_le=timezone.now(), motif_rejet="")
+        return self._transition(pub, S.SOUMIS, motif_rejet="")
+
+    @extend_schema(request=None, responses=PublicationWriteSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAdminRole])
+    def valider(self, request, pk=None):
+        pub = self.get_object()
+        if pub.statut not in (S.BROUILLON, S.SOUMIS):
+            return Response({"detail": "Statut incompatible."}, status=400)
+        return self._transition(pub, S.VALIDE, valide_par=request.user,
+                                valide_le=timezone.now(), motif_rejet="")
+
+    @extend_schema(request=MotifSerializer, responses=PublicationWriteSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAdminRole])
+    def rejeter(self, request, pk=None):
+        pub = self.get_object()
+        s = MotifSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        if pub.statut not in (S.SOUMIS, S.VALIDE):
+            return Response({"detail": "Statut incompatible."}, status=400)
+        return self._transition(pub, S.BROUILLON, motif_rejet=s.validated_data["motif"],
+                                valide_par=None, valide_le=None)
+
+
+class VenueGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
+    """Researchers may add a missing journal/conference; only admins edit or delete."""
+
+    serializer_class = VenueSerializer
+    queryset = Venue.objects.all()
+    search_fields = ["nom", "acronyme"]
+    filterset_fields = ["type"]
+
+    def get_permissions(self):
+        return [IsStaffRole()] if self.action in ("list", "retrieve", "create") else [IsAdminRole()]

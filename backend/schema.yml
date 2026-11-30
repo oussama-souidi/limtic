@@ -66,6 +66,52 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/auth/password-reset/:
+    post:
+      operationId: auth_password_reset_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/auth/password-reset/confirm/:
+    post:
+      operationId: auth_password_reset_confirm_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/axes/:
     get:
       operationId: axes_list
@@ -113,7 +159,23 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Axe'
+                $ref: '#/components/schemas/AxeDetail'
+          description: ''
+  /api/directeur/:
+    get:
+      operationId: directeur_retrieve
+      description: 'Director''s page (§3.2): the member flagged `est_directeur`.'
+      tags:
+      - directeur
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreDetail'
           description: ''
   /api/etablissements/:
     get:
@@ -242,6 +304,1556 @@ paths:
               schema:
                 $ref: '#/components/schemas/EvenementDetail'
           description: ''
+  /api/gestion/axes/:
+    get:
+      operationId: gestion_axes_list
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AxeAdmin'
+          description: ''
+    post:
+      operationId: gestion_axes_create
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AxeAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AxeAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AxeAdminRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AxeAdmin'
+          description: ''
+  /api/gestion/axes/{id}/:
+    get:
+      operationId: gestion_axes_retrieve
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) axe de recherche.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AxeAdmin'
+          description: ''
+    put:
+      operationId: gestion_axes_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) axe de recherche.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AxeAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AxeAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AxeAdminRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AxeAdmin'
+          description: ''
+    patch:
+      operationId: gestion_axes_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) axe de recherche.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAxeAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAxeAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAxeAdminRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AxeAdmin'
+          description: ''
+    delete:
+      operationId: gestion_axes_destroy
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) axe de recherche.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/comptes/:
+    get:
+      operationId: gestion_comptes_list
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - ADMIN
+          - CHERCHEUR
+          - MEMBRE
+          - SUPER_ADMIN
+        description: |-
+          * `SUPER_ADMIN` - Super-administrateur
+          * `ADMIN` - Administrateur
+          * `CHERCHEUR` - Chercheur
+          * `MEMBRE` - Membre (visiteur authentifié)
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserAdminList'
+          description: ''
+    post:
+      operationId: gestion_comptes_create
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+  /api/gestion/comptes/{id}/:
+    get:
+      operationId: gestion_comptes_retrieve
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    put:
+      operationId: gestion_comptes_update
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    patch:
+      operationId: gestion_comptes_partial_update
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserAdminRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    delete:
+      operationId: gestion_comptes_destroy
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/comptes/{id}/renvoyer_invitation/:
+    post:
+      operationId: gestion_comptes_renvoyer_invitation_create
+      description: Super-admin manages accounts (§4.2). New accounts get an invitation
+        e-mail.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/encadrements/:
+    get:
+      operationId: gestion_encadrements_list
+      description: 'Admins: all. Researchers: the enrolments they supervise (§7.3:
+        ''Ajout d''encadrements'').'
+      parameters:
+      - in: query
+        name: etudiant
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - ABANDON
+          - EN_COURS
+          - SOUTENU
+        description: |-
+          * `EN_COURS` - En cours
+          * `SOUTENU` - Soutenu / diplômé
+          * `ABANDON` - Abandon
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - MASTERE
+          - THESE
+        description: |-
+          * `THESE` - Thèse de doctorat
+          * `MASTERE` - Mastère de recherche
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEncadrementWriteList'
+          description: ''
+    post:
+      operationId: gestion_encadrements_create
+      description: 'Admins: all. Researchers: the enrolments they supervise (§7.3:
+        ''Ajout d''encadrements'').'
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EncadrementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EncadrementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EncadrementWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EncadrementWrite'
+          description: ''
+  /api/gestion/encadrements/{id}/:
+    get:
+      operationId: gestion_encadrements_retrieve
+      description: 'Admins: all. Researchers: the enrolments they supervise (§7.3:
+        ''Ajout d''encadrements'').'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) encadrement.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EncadrementWrite'
+          description: ''
+    put:
+      operationId: gestion_encadrements_update
+      description: 'Admins: all. Researchers: the enrolments they supervise (§7.3:
+        ''Ajout d''encadrements'').'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) encadrement.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EncadrementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EncadrementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EncadrementWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EncadrementWrite'
+          description: ''
+    patch:
+      operationId: gestion_encadrements_partial_update
+      description: 'Admins: all. Researchers: the enrolments they supervise (§7.3:
+        ''Ajout d''encadrements'').'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) encadrement.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEncadrementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEncadrementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEncadrementWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EncadrementWrite'
+          description: ''
+    delete:
+      operationId: gestion_encadrements_destroy
+      description: 'Admins: all. Researchers: the enrolments they supervise (§7.3:
+        ''Ajout d''encadrements'').'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) encadrement.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/etablissements/:
+    get:
+      operationId: gestion_etablissements_list
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Etablissement'
+          description: ''
+    post:
+      operationId: gestion_etablissements_create
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EtablissementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EtablissementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EtablissementRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Etablissement'
+          description: ''
+  /api/gestion/etablissements/{id}/:
+    get:
+      operationId: gestion_etablissements_retrieve
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) etablissement.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Etablissement'
+          description: ''
+    put:
+      operationId: gestion_etablissements_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) etablissement.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EtablissementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EtablissementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EtablissementRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Etablissement'
+          description: ''
+    patch:
+      operationId: gestion_etablissements_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) etablissement.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEtablissementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEtablissementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEtablissementRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Etablissement'
+          description: ''
+    delete:
+      operationId: gestion_etablissements_destroy
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) etablissement.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/membres/:
+    get:
+      operationId: gestion_membres_list
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: query
+        name: axe
+        schema:
+          type: string
+      - in: query
+        name: categorie
+        schema:
+          type: string
+          enum:
+          - CADRE_ASSIMILE
+          - DOCTORANT
+          - ENSEIGNANT_CHERCHEUR
+          - MASTERIEN
+        description: |-
+          * `ENSEIGNANT_CHERCHEUR` - Enseignant-chercheur permanent
+          * `CADRE_ASSIMILE` - Cadre équivalent assistant
+          * `DOCTORANT` - Doctorant
+          * `MASTERIEN` - Étudiant en mastère de recherche
+      - in: query
+        name: etablissement
+        schema:
+          type: integer
+      - in: query
+        name: grade
+        schema:
+          type: string
+          enum:
+          - ASSISTANT
+          - ASSISTANT_TECHNOLOGUE
+          - AUTRE
+          - MA
+          - MC
+          - MT
+          - PES
+          - TECHNOLOGUE
+        description: |-
+          * `PES` - Professeur d'Enseignement Supérieur
+          * `MC` - Maître de Conférences
+          * `MT` - Maître Technologue
+          * `MA` - Maître Assistant
+          * `TECHNOLOGUE` - Technologue
+          * `ASSISTANT_TECHNOLOGUE` - Assistant Technologue
+          * `ASSISTANT` - Assistant
+          * `AUTRE` - Autre
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - ACTIF
+          - PARTI
+          - RETRAITE
+        description: |-
+          * `ACTIF` - Actif
+          * `RETRAITE` - Retraité
+          * `PARTI` - Parti
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMembreAdminList'
+          description: ''
+    post:
+      operationId: gestion_membres_create
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      tags:
+      - gestion
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MembreAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MembreAdminRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembreAdminRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreAdmin'
+          description: ''
+  /api/gestion/membres/{id}/:
+    get:
+      operationId: gestion_membres_retrieve
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) membre.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreAdmin'
+          description: ''
+    put:
+      operationId: gestion_membres_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) membre.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MembreAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MembreAdminRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembreAdminRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreAdmin'
+          description: ''
+    patch:
+      operationId: gestion_membres_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) membre.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMembreAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMembreAdminRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembreAdminRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreAdmin'
+          description: ''
+    delete:
+      operationId: gestion_membres_destroy
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) membre.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/membres/export/csv/:
+    get:
+      operationId: gestion_membres_export_csv_retrieve
+      description: CSV export (§4.3.2). CIN included only for super-admins.
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/gestion/membres/import/:
+    post:
+      operationId: gestion_membres_import_create
+      description: CSV import with a line-by-line report (§4.3.2, §17.8). Columns
+        = export columns.
+      tags:
+      - gestion
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                fichier:
+                  type: string
+                  format: binary
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/gestion/moi/membre/:
+    get:
+      operationId: gestion_moi_membre_retrieve
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreSelf'
+          description: ''
+    patch:
+      operationId: gestion_moi_membre_partial_update
+      tags:
+      - gestion
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMembreSelfRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMembreSelfRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembreSelfRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreSelf'
+          description: ''
+  /api/gestion/publications/:
+    get:
+      operationId: gestion_publications_list
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - in: query
+        name: auteur
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - VERROUILLE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `SOUMIS` - Soumis
+          * `VALIDE` - Validé / publié
+          * `VERROUILLE` - Verrouillé
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - CHAPITRE
+          - CONF_INT
+          - CONF_NAT
+          - JOURNAL
+          - OUVRAGE
+          - RAPPORT
+        description: |-
+          * `JOURNAL` - Article de journal
+          * `CONF_INT` - Conférence internationale
+          * `CONF_NAT` - Conférence nationale
+          * `CHAPITRE` - Chapitre d'ouvrage
+          * `OUVRAGE` - Ouvrage scientifique
+          * `RAPPORT` - Rapport technique
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicationWriteList'
+          description: ''
+    post:
+      operationId: gestion_publications_create
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublicationWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublicationWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+  /api/gestion/publications/{id}/:
+    get:
+      operationId: gestion_publications_retrieve
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+    put:
+      operationId: gestion_publications_update
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublicationWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublicationWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+    patch:
+      operationId: gestion_publications_partial_update
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPublicationWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPublicationWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPublicationWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+    delete:
+      operationId: gestion_publications_destroy
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/gestion/publications/{id}/rejeter/:
+    post:
+      operationId: gestion_publications_rejeter_create
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+  /api/gestion/publications/{id}/soumettre/:
+    post:
+      operationId: gestion_publications_soumettre_create
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+  /api/gestion/publications/{id}/valider/:
+    post:
+      operationId: gestion_publications_valider_create
+      description: |-
+        Admins see and moderate everything. Researchers manage publications they authored/created,
+        editable only while in draft (brouillon → soumis → validé, §4.3.3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+  /api/gestion/venues/:
+    get:
+      operationId: gestion_venues_list
+      description: Researchers may add a missing journal/conference; only admins edit
+        or delete.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - CONFERENCE
+          - JOURNAL
+        description: |-
+          * `JOURNAL` - Journal
+          * `CONFERENCE` - Conférence
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVenueList'
+          description: ''
+    post:
+      operationId: gestion_venues_create
+      description: Researchers may add a missing journal/conference; only admins edit
+        or delete.
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VenueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VenueRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+  /api/gestion/venues/{id}/:
+    get:
+      operationId: gestion_venues_retrieve
+      description: Researchers may add a missing journal/conference; only admins edit
+        or delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) venue.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+    put:
+      operationId: gestion_venues_update
+      description: Researchers may add a missing journal/conference; only admins edit
+        or delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) venue.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VenueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VenueRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+    patch:
+      operationId: gestion_venues_partial_update
+      description: Researchers may add a missing journal/conference; only admins edit
+        or delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) venue.
+        required: true
+      tags:
+      - gestion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVenueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVenueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVenueRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+    delete:
+      operationId: gestion_venues_destroy
+      description: Researchers may add a missing journal/conference; only admins edit
+        or delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) venue.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/membres/:
     get:
       operationId: membres_list
@@ -475,6 +2087,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicationDetail'
           description: ''
+  /api/publications/export/bibtex/:
+    get:
+      operationId: publications_export_bibtex_retrieve
+      tags:
+      - publications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/x-bibtex:
+              schema:
+                type: string
+          description: ''
+  /api/publications/export/csv/:
+    get:
+      operationId: publications_export_csv_retrieve
+      tags:
+      - publications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/stats/:
     get:
       operationId: stats_retrieve
@@ -569,6 +2209,53 @@ components:
       required:
       - membre
       - ordre
+    AuteurRead:
+      type: object
+      properties:
+        ordre:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        membre:
+          allOf:
+          - $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        nom_externe:
+          type: string
+          maxLength: 255
+      required:
+      - membre
+      - ordre
+    AuteurReadRequest:
+      type: object
+      properties:
+        ordre:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        nom_externe:
+          type: string
+          maxLength: 255
+      required:
+      - ordre
+    AuteurWrite:
+      type: object
+      properties:
+        membre:
+          type: integer
+          nullable: true
+        nom_externe:
+          type: string
+          maxLength: 255
+    AuteurWriteRequest:
+      type: object
+      properties:
+        membre:
+          type: integer
+          nullable: true
+        nom_externe:
+          type: string
+          maxLength: 255
     Axe:
       type: object
       properties:
@@ -604,6 +2291,109 @@ components:
       - nb_publications
       - responsables
       - slug
+    AxeAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        description_pour_classement:
+          type: string
+        responsables:
+          type: array
+          items:
+            type: integer
+        membres:
+          type: array
+          items:
+            type: integer
+        actif:
+          type: boolean
+        ordre:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - intitule
+      - slug
+    AxeAdminRequest:
+      type: object
+      properties:
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+        description_pour_classement:
+          type: string
+        responsables:
+          type: array
+          items:
+            type: integer
+        membres:
+          type: array
+          items:
+            type: integer
+        actif:
+          type: boolean
+        ordre:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - intitule
+    AxeDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        responsables:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        actif:
+          type: boolean
+        nb_membres:
+          type: integer
+          readOnly: true
+        nb_publications:
+          type: integer
+          readOnly: true
+        membres:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+      required:
+      - id
+      - intitule
+      - membres
+      - nb_membres
+      - nb_publications
+      - responsables
+      - slug
     AxeLite:
       type: object
       properties:
@@ -619,6 +2409,21 @@ components:
           maxLength: 255
       required:
       - id
+      - intitule
+      - slug
+    AxeLiteRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
       - intitule
       - slug
     BlankEnum:
@@ -686,6 +2491,96 @@ components:
       description: |-
         * `THESE` - Thèse de doctorat
         * `MASTERE` - Mastère de recherche
+    EncadrementWrite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        etudiant:
+          type: integer
+        etudiant_detail:
+          allOf:
+          - $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/EncadrementTypeEnum'
+        sujet:
+          type: string
+          maxLength: 500
+        encadrants:
+          type: array
+          items:
+            type: integer
+        encadrants_detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        annee_premiere_inscription:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        promotion:
+          type: string
+          description: Ex. 2025-2026 (mastère).
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/EncadrementStatutEnum'
+        date_soutenance:
+          type: string
+          format: date
+          nullable: true
+        mention:
+          type: string
+          maxLength: 60
+      required:
+      - annee_premiere_inscription
+      - encadrants
+      - encadrants_detail
+      - etudiant
+      - etudiant_detail
+      - id
+      - sujet
+      - type
+    EncadrementWriteRequest:
+      type: object
+      properties:
+        etudiant:
+          type: integer
+        type:
+          $ref: '#/components/schemas/EncadrementTypeEnum'
+        sujet:
+          type: string
+          minLength: 1
+          maxLength: 500
+        encadrants:
+          type: array
+          items:
+            type: integer
+        annee_premiere_inscription:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        promotion:
+          type: string
+          description: Ex. 2025-2026 (mastère).
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/EncadrementStatutEnum'
+        date_soutenance:
+          type: string
+          format: date
+          nullable: true
+        mention:
+          type: string
+          maxLength: 60
+      required:
+      - annee_premiere_inscription
+      - encadrants
+      - etudiant
+      - sujet
+      - type
     Etablissement:
       type: object
       properties:
@@ -703,6 +2598,23 @@ components:
           maxLength: 120
       required:
       - id
+      - nom
+      - universite
+    EtablissementRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 255
+        universite:
+          type: string
+          minLength: 1
+          maxLength: 255
+        ville:
+          type: string
+          maxLength: 120
+      required:
       - nom
       - universite
     EvenementDetail:
@@ -927,6 +2839,213 @@ components:
       - last_name
       - membre_slug
       - role
+    MembreAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          maxLength: 120
+        prenom:
+          type: string
+          maxLength: 120
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        specialite:
+          type: string
+          maxLength: 255
+        statut:
+          $ref: '#/components/schemas/MembreStatutEnum'
+        est_directeur:
+          type: boolean
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        telephone:
+          type: string
+          maxLength: 30
+        bureau:
+          type: string
+          maxLength: 60
+        biographie:
+          type: string
+        mot_du_directeur:
+          type: string
+          description: HTML, page du directeur uniquement.
+        orcid:
+          type: string
+          maxLength: 40
+        google_scholar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        researchgate_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        axes:
+          type: array
+          items:
+            type: integer
+        axes_detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeLite'
+          readOnly: true
+        etablissement:
+          type: integer
+          nullable: true
+        etablissement_detail:
+          allOf:
+          - $ref: '#/components/schemas/Etablissement'
+          readOnly: true
+        date_entree:
+          type: string
+          format: date
+          nullable: true
+        date_sortie:
+          type: string
+          format: date
+          nullable: true
+        cin_masque:
+          type: string
+          readOnly: true
+        a_un_compte:
+          type: boolean
+          readOnly: true
+      required:
+      - a_un_compte
+      - axes_detail
+      - categorie
+      - cin_masque
+      - etablissement_detail
+      - id
+      - nom
+      - prenom
+      - slug
+    MembreAdminRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        prenom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        specialite:
+          type: string
+          maxLength: 255
+        statut:
+          $ref: '#/components/schemas/MembreStatutEnum'
+        est_directeur:
+          type: boolean
+        photo:
+          type: string
+          format: binary
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        telephone:
+          type: string
+          maxLength: 30
+        bureau:
+          type: string
+          maxLength: 60
+        biographie:
+          type: string
+        mot_du_directeur:
+          type: string
+          description: HTML, page du directeur uniquement.
+        orcid:
+          type: string
+          maxLength: 40
+        google_scholar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        researchgate_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        axes:
+          type: array
+          items:
+            type: integer
+        etablissement:
+          type: integer
+          nullable: true
+        date_entree:
+          type: string
+          format: date
+          nullable: true
+        date_sortie:
+          type: string
+          format: date
+          nullable: true
+        cin:
+          type: string
+          writeOnly: true
+      required:
+      - categorie
+      - nom
+      - prenom
     MembreCategorieEnum:
       enum:
       - ENSEIGNANT_CHERCHEUR
@@ -1141,6 +3260,114 @@ components:
       - nom
       - prenom
       - slug
+    MembreLiteRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        prenom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        photo:
+          type: string
+          format: binary
+      required:
+      - categorie
+      - nom
+      - prenom
+      - slug
+    MembreSelf:
+      type: object
+      description: What a researcher may edit on their own page (§3.3.2). Never category,
+        grade or CIN.
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          readOnly: true
+        prenom:
+          type: string
+          readOnly: true
+        grade:
+          allOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          readOnly: true
+        categorie:
+          allOf:
+          - $ref: '#/components/schemas/MembreCategorieEnum'
+          readOnly: true
+        specialite:
+          type: string
+          maxLength: 255
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        telephone:
+          type: string
+          maxLength: 30
+        bureau:
+          type: string
+          maxLength: 60
+        biographie:
+          type: string
+        orcid:
+          type: string
+          maxLength: 40
+        google_scholar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        researchgate_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        mot_du_directeur:
+          type: string
+          description: HTML, page du directeur uniquement.
+      required:
+      - categorie
+      - grade
+      - nom
+      - prenom
+      - slug
     MembreStatutEnum:
       enum:
       - ACTIF
@@ -1151,6 +3378,37 @@ components:
         * `ACTIF` - Actif
         * `RETRAITE` - Retraité
         * `PARTI` - Parti
+    MotifRequest:
+      type: object
+      properties:
+        motif:
+          type: string
+          minLength: 3
+      required:
+      - motif
+    PaginatedEncadrementWriteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EncadrementWrite'
     PaginatedEvenementListList:
       type: object
       required:
@@ -1174,6 +3432,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EvenementList'
+    PaginatedMembreAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreAdmin'
     PaginatedMembreListList:
       type: object
       required:
@@ -1220,6 +3501,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicationList'
+    PaginatedPublicationWriteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicationWrite'
+    PaginatedUserAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserAdmin'
     PaginatedVenueList:
       type: object
       required:
@@ -1243,6 +3570,397 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Venue'
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - token
+      - uid
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    PatchedAxeAdminRequest:
+      type: object
+      properties:
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+        description_pour_classement:
+          type: string
+        responsables:
+          type: array
+          items:
+            type: integer
+        membres:
+          type: array
+          items:
+            type: integer
+        actif:
+          type: boolean
+        ordre:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedEncadrementWriteRequest:
+      type: object
+      properties:
+        etudiant:
+          type: integer
+        type:
+          $ref: '#/components/schemas/EncadrementTypeEnum'
+        sujet:
+          type: string
+          minLength: 1
+          maxLength: 500
+        encadrants:
+          type: array
+          items:
+            type: integer
+        annee_premiere_inscription:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        promotion:
+          type: string
+          description: Ex. 2025-2026 (mastère).
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/EncadrementStatutEnum'
+        date_soutenance:
+          type: string
+          format: date
+          nullable: true
+        mention:
+          type: string
+          maxLength: 60
+    PatchedEtablissementRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 255
+        universite:
+          type: string
+          minLength: 1
+          maxLength: 255
+        ville:
+          type: string
+          maxLength: 120
+    PatchedMembreAdminRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        prenom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        specialite:
+          type: string
+          maxLength: 255
+        statut:
+          $ref: '#/components/schemas/MembreStatutEnum'
+        est_directeur:
+          type: boolean
+        photo:
+          type: string
+          format: binary
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        telephone:
+          type: string
+          maxLength: 30
+        bureau:
+          type: string
+          maxLength: 60
+        biographie:
+          type: string
+        mot_du_directeur:
+          type: string
+          description: HTML, page du directeur uniquement.
+        orcid:
+          type: string
+          maxLength: 40
+        google_scholar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        researchgate_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        axes:
+          type: array
+          items:
+            type: integer
+        etablissement:
+          type: integer
+          nullable: true
+        date_entree:
+          type: string
+          format: date
+          nullable: true
+        date_sortie:
+          type: string
+          format: date
+          nullable: true
+        cin:
+          type: string
+          writeOnly: true
+    PatchedMembreSelfRequest:
+      type: object
+      description: What a researcher may edit on their own page (§3.3.2). Never category,
+        grade or CIN.
+      properties:
+        specialite:
+          type: string
+          maxLength: 255
+        photo:
+          type: string
+          format: binary
+          nullable: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        telephone:
+          type: string
+          maxLength: 30
+        bureau:
+          type: string
+          maxLength: 60
+        biographie:
+          type: string
+        orcid:
+          type: string
+          maxLength: 40
+        google_scholar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        researchgate_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        mot_du_directeur:
+          type: string
+          description: HTML, page du directeur uniquement.
+    PatchedPublicationWriteRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/PublicationTypeEnum'
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 700
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        resume:
+          type: string
+        doi:
+          type: string
+          nullable: true
+          maxLength: 255
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        venue:
+          type: integer
+          nullable: true
+        volume:
+          type: string
+          maxLength: 30
+        numero:
+          type: string
+          maxLength: 30
+        pages:
+          type: string
+          maxLength: 30
+        lieu:
+          type: string
+          maxLength: 255
+        editeur:
+          type: string
+          maxLength: 255
+        titre_ouvrage:
+          type: string
+          maxLength: 500
+        isbn:
+          type: string
+          maxLength: 20
+        numero_rapport:
+          type: string
+          maxLength: 60
+        institution:
+          type: string
+          maxLength: 255
+        classement:
+          type: string
+          description: Q1–Q4, A*, A, B, C
+          maxLength: 4
+        source_classement:
+          type: string
+          maxLength: 40
+        indexation:
+          oneOf:
+          - $ref: '#/components/schemas/IndexationEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        est_impactee:
+          type: boolean
+        citations:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        featured:
+          type: boolean
+        axes:
+          type: array
+          items:
+            type: integer
+        mots_cles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          writeOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuteurWriteRequest'
+          writeOnly: true
+    PatchedUserAdminRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: E-mail
+          maxLength: 254
+        first_name:
+          type: string
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          title: Nom
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        membre:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+          title: Actif
+          description: Précise si l’utilisateur doit être considéré comme actif. Décochez
+            ceci plutôt que de supprimer le compte.
+    PatchedVenueRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/VenueTypeEnum'
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 500
+        acronyme:
+          type: string
+          maxLength: 40
+        issn:
+          type: string
+          maxLength: 20
+        facteur_impact:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,3})?$
+          nullable: true
+        quartile:
+          type: string
+          description: Q1–Q4 (Scimago)
+          maxLength: 2
+        snip:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,3})?$
+          nullable: true
+        classement_core:
+          type: string
+          description: A*, A, B, C
+          maxLength: 3
     Photo:
       type: object
       properties:
@@ -1449,6 +4167,259 @@ components:
         * `CHAPITRE` - Chapitre d'ouvrage
         * `OUVRAGE` - Ouvrage scientifique
         * `RAPPORT` - Rapport technique
+    PublicationWrite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/PublicationTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 700
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        resume:
+          type: string
+        doi:
+          type: string
+          nullable: true
+          maxLength: 255
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        venue:
+          type: integer
+          nullable: true
+        venue_detail:
+          allOf:
+          - $ref: '#/components/schemas/Venue'
+          readOnly: true
+        volume:
+          type: string
+          maxLength: 30
+        numero:
+          type: string
+          maxLength: 30
+        pages:
+          type: string
+          maxLength: 30
+        lieu:
+          type: string
+          maxLength: 255
+        editeur:
+          type: string
+          maxLength: 255
+        titre_ouvrage:
+          type: string
+          maxLength: 500
+        isbn:
+          type: string
+          maxLength: 20
+        numero_rapport:
+          type: string
+          maxLength: 60
+        institution:
+          type: string
+          maxLength: 255
+        classement:
+          type: string
+          description: Q1–Q4, A*, A, B, C
+          maxLength: 4
+        source_classement:
+          type: string
+          maxLength: 40
+        indexation:
+          oneOf:
+          - $ref: '#/components/schemas/IndexationEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        est_impactee:
+          type: boolean
+        citations:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        featured:
+          type: boolean
+        axes:
+          type: array
+          items:
+            type: integer
+        axes_detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeLite'
+          readOnly: true
+        mots_cles_detail:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        auteurs_detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuteurRead'
+          readOnly: true
+        statut:
+          allOf:
+          - $ref: '#/components/schemas/PublicationWriteStatutEnum'
+          readOnly: true
+        motif_rejet:
+          type: string
+          readOnly: true
+        cree_par_email:
+          type: string
+          format: email
+          readOnly: true
+        valide_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - annee
+      - auteurs_detail
+      - axes_detail
+      - cree_le
+      - cree_par_email
+      - id
+      - modifie_le
+      - motif_rejet
+      - mots_cles_detail
+      - statut
+      - titre
+      - type
+      - type_label
+      - valide_le
+      - venue_detail
+    PublicationWriteRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/PublicationTypeEnum'
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 700
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        resume:
+          type: string
+        doi:
+          type: string
+          nullable: true
+          maxLength: 255
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        venue:
+          type: integer
+          nullable: true
+        volume:
+          type: string
+          maxLength: 30
+        numero:
+          type: string
+          maxLength: 30
+        pages:
+          type: string
+          maxLength: 30
+        lieu:
+          type: string
+          maxLength: 255
+        editeur:
+          type: string
+          maxLength: 255
+        titre_ouvrage:
+          type: string
+          maxLength: 500
+        isbn:
+          type: string
+          maxLength: 20
+        numero_rapport:
+          type: string
+          maxLength: 60
+        institution:
+          type: string
+          maxLength: 255
+        classement:
+          type: string
+          description: Q1–Q4, A*, A, B, C
+          maxLength: 4
+        source_classement:
+          type: string
+          maxLength: 40
+        indexation:
+          oneOf:
+          - $ref: '#/components/schemas/IndexationEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        est_impactee:
+          type: boolean
+        citations:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        featured:
+          type: boolean
+        axes:
+          type: array
+          items:
+            type: integer
+        mots_cles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          writeOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuteurWriteRequest'
+          writeOnly: true
+      required:
+      - annee
+      - auteurs
+      - titre
+      - type
+    PublicationWriteStatutEnum:
+      enum:
+      - BROUILLON
+      - SOUMIS
+      - VALIDE
+      - VERROUILLE
+      type: string
+      description: |-
+        * `BROUILLON` - Brouillon
+        * `SOUMIS` - Soumis
+        * `VALIDE` - Validé / publié
+        * `VERROUILLE` - Verrouillé
     RoleEnum:
       enum:
       - SUPER_ADMIN
@@ -1483,6 +4454,84 @@ components:
       - evenements_a_venir
       - masteriens
       - publications
+    UserAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          title: E-mail
+          maxLength: 254
+        first_name:
+          type: string
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          title: Nom
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        membre:
+          type: integer
+          nullable: true
+        membre_nom:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          title: Actif
+          description: Précise si l’utilisateur doit être considéré comme actif. Décochez
+            ceci plutôt que de supprimer le compte.
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Dernière connexion
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date d’inscription
+      required:
+      - date_joined
+      - email
+      - id
+      - last_login
+      - membre_nom
+    UserAdminRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: E-mail
+          maxLength: 254
+        first_name:
+          type: string
+          title: Prénom
+          maxLength: 150
+        last_name:
+          type: string
+          title: Nom
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        membre:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+          title: Actif
+          description: Précise si l’utilisateur doit être considéré comme actif. Décochez
+            ceci plutôt que de supprimer le compte.
+      required:
+      - email
     Venue:
       type: object
       properties:
@@ -1520,6 +4569,42 @@ components:
           maxLength: 3
       required:
       - id
+      - nom
+      - type
+    VenueRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/VenueTypeEnum'
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 500
+        acronyme:
+          type: string
+          maxLength: 40
+        issn:
+          type: string
+          maxLength: 20
+        facteur_impact:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,3})?$
+          nullable: true
+        quartile:
+          type: string
+          description: Q1–Q4 (Scimago)
+          maxLength: 2
+        snip:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,3})?$
+          nullable: true
+        classement_core:
+          type: string
+          description: A*, A, B, C
+          maxLength: 3
+      required:
       - nom
       - type
     VenueTypeEnum:

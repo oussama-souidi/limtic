@@ -6,6 +6,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.core.audit import audit
+
 from .serializers import LoginSerializer, MeSerializer
 
 
@@ -35,6 +37,7 @@ class LoginView(APIView):
                 {"detail": "Identifiants invalides."}, status=status.HTTP_400_BAD_REQUEST
             )
         login(request, user)
+        audit(user, "login", user)
         return Response(MeSerializer(user).data)
 
 

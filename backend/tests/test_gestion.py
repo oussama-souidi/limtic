@@ -1,0 +1,167 @@
+import pytest
+from django.core import mail
+
+from apps.accounts.models import User
+from apps.core.models import AuditLog
+from apps.lab.models import Membre
+from apps.publications.models import Publication
+
+pytestmark = pytest.mark.django_db
+
+
+def login(api, email, password="s3cret-pass!"):
+    api.get("/api/auth/csrf/")
+    api.post("/api/auth/login/", {"email": email, "password": password},
+             HTTP_X_CSRFTOKEN=api.cookies["csrftoken"].value)
+    api.credentials(HTTP_X_CSRFTOKEN=api.cookies["csrftoken"].value)
+    return api
+
+
+def membre(nom="Ben", categorie="ENSEIGNANT_CHERCHEUR", **kw):
+    return Membre.objects.create(nom=nom, prenom="Ali", categorie=categorie, **kw)
+
+
+def client_():
+    from rest_framework.test import APIClient
+
+    return APIClient(enforce_csrf_checks=True)
+
+
+@pytest.fixture
+def admin():
+    User.objects.create_user("a@x.tn", "s3cret-pass!", role=User.Role.SUPER_ADMIN)
+    return login(client_(), "a@x.tn")
+
+
+@pytest.fixture
+def chercheur_api():
+    m = membre("Chercheur")
+    User.objects.create_user("c@x.tn", "s3cret-pass!", role=User.Role.CHERCHEUR, membre=m)
+    api = login(client_(), "c@x.tn")
+    api.membre = m
+    return api
+
+
+def test_admin_creates_member_with_cin_masked_and_audited(admin):
+    r = admin.post("/api/gestion/membres/", {
+        "nom": "Trabelsi", "prenom": "Sana", "categorie": "DOCTORANT", "cin": "12345678",
+    }, format="json")
+    assert r.status_code == 201, r.json()
+    assert r.json()["cin_masque"] == "****5678" and "cin" not in r.json()
+    assert Membre.objects.get(nom="Trabelsi").cin == "12345678"
+    log = AuditLog.objects.get(action="create", entity="lab.Membre")
+    assert log.diff["cin"] == "***"
+    dup = admin.post("/api/gestion/membres/", {
+        "nom": "X", "prenom": "Y", "categorie": "DOCTORANT", "cin": "12345678"}, format="json")
+    assert dup.status_code == 400 and "cin" in dup.json()
+
+
+def test_researcher_cannot_use_member_admin(chercheur_api):
+    assert chercheur_api.get("/api/gestion/membres/").status_code == 403
+
+
+def test_researcher_edits_own_profile_but_not_grade(chercheur_api):
+    r = chercheur_api.patch("/api/gestion/moi/membre/",
+                            {"biographie": "Nouvelle bio", "grade": "PES"}, format="json")
+    assert r.status_code == 200
+    chercheur_api.membre.refresh_from_db()
+    assert chercheur_api.membre.biographie == "Nouvelle bio" and chercheur_api.membre.grade == ""
+
+
+def test_member_csv_import_reports_each_line(admin):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    csv = "nom;prenom;categorie;cin\nA;B;DOCTORANT;11112222\nC;D;BAD;\nE;F;MASTERIEN;11112222\n"
+    r = admin.post("/api/gestion/membres/import/",
+                   {"fichier": SimpleUploadedFile("m.csv", csv.encode())}, format="multipart")
+    statuts = [x["statut"] for x in r.json()["lignes"]]
+    assert r.json()["importees"] == 1 and statuts == ["importee", "rejetee", "doublon"]
+
+
+def test_invite_and_password_reset(admin, client):
+    r = admin.post("/api/gestion/comptes/", {"email": "new@x.tn", "role": "CHERCHEUR"},
+                   format="json")
+    assert r.status_code == 201 and len(mail.outbox) == 1
+    link = next(w for w in mail.outbox[0].body.split() if "reinitialiser" in w)
+    uid, token = link.split("uid=")[1].split("&token=")
+    ok = client.post("/api/auth/password-reset/confirm/",
+                     {"uid": uid, "token": token, "password": "Un-Mot-De-Passe-Long-42"},
+                     content_type="application/json")
+    assert ok.status_code == 204
+    assert User.objects.get(email="new@x.tn").check_password("Un-Mot-De-Passe-Long-42")
+    again = client.post("/api/auth/password-reset/confirm/",
+                        {"uid": uid, "token": token, "password": "Autre-Mot-De-Passe-99"},
+                        content_type="application/json")
+    assert again.status_code == 400  # token single-use
+
+
+def test_deactivated_account_loses_access_immediately(admin):
+    u = User.objects.create_user("d@x.tn", "s3cret-pass!", role=User.Role.ADMIN)
+    other = login(client_(), "d@x.tn")
+    assert other.get("/api/auth/me/").status_code == 200
+    admin.patch(f"/api/gestion/comptes/{u.pk}/", {"is_active": False}, format="json")
+    assert other.get("/api/auth/me/").status_code == 403
+
+
+def pub_payload(m, **kw):
+    return {"type": "JOURNAL", "titre": "Deep glioma segmentation", "annee": 2025,
+            "venue": None, "auteurs": [{"membre": m.pk}, {"nom_externe": "John Doe"}], **kw}
+
+
+def test_publication_workflow(chercheur_api, admin):
+    from apps.publications.models import Venue
+
+    v = Venue.objects.create(type="JOURNAL", nom="J. Imaging")
+    m = chercheur_api.membre
+    bad = chercheur_api.post("/api/gestion/publications/", pub_payload(m), format="json")
+    assert "venue" in bad.json()
+    r = chercheur_api.post("/api/gestion/publications/", pub_payload(m, venue=v.pk,
+                           mots_cles=["Deep Learning"]), format="json")
+    assert r.status_code == 201, r.json()
+    pid = r.json()["id"]
+    assert [a["ordre"] for a in r.json()["auteurs_detail"]] == [1, 2]
+    chercheur_api.post(f"/api/gestion/publications/{pid}/soumettre/")
+    assert Publication.objects.get(pk=pid).statut == "SOUMIS"
+    # submitted → researcher can no longer edit; not public yet
+    assert chercheur_api.patch(f"/api/gestion/publications/{pid}/", {"annee": 2024},
+                               format="json").status_code == 403
+    assert chercheur_api.post(f"/api/gestion/publications/{pid}/valider/").status_code == 403
+    rej = admin.post(f"/api/gestion/publications/{pid}/rejeter/", {"motif": ""}, format="json")
+    assert rej.status_code == 400
+    admin.post(f"/api/gestion/publications/{pid}/rejeter/", {"motif": "DOI manquant"},
+               format="json")
+    p = Publication.objects.get(pk=pid)
+    assert p.statut == "BROUILLON" and p.motif_rejet == "DOI manquant"
+    admin.post(f"/api/gestion/publications/{pid}/valider/")
+    assert Publication.objects.get(pk=pid).statut == "VALIDE"
+    dup = chercheur_api.post("/api/gestion/publications/",
+                             pub_payload(m, venue=v.pk, titre="Deep  Glioma segmentation!"),
+                             format="json")
+    assert "titre" in dup.json()
+
+
+def test_publication_needs_internal_author(chercheur_api):
+    r = chercheur_api.post("/api/gestion/publications/", {
+        "type": "RAPPORT", "titre": "T", "annee": 2024, "institution": "ISI",
+        "auteurs": [{"nom_externe": "X"}]}, format="json")
+    assert "auteurs" in r.json()
+
+
+def test_bibtex_and_csv_export(api):
+    m = membre()
+    p = Publication.objects.create(type="JOURNAL", titre="On {braces}", annee=2024,
+                                   statut="VALIDE", doi="10.1/x")
+    p.auteurs.create(ordre=1, membre=m)
+    bib = api.get("/api/publications/export/bibtex/").content.decode()
+    assert "@article{" in bib and r"On \{braces\}" in bib and "doi = {10.1/x}" in bib
+    assert "On {braces}" in api.get("/api/publications/export/csv/").content.decode()
+
+
+def test_director_and_axe_detail(api):
+    from apps.lab.models import AxeRecherche
+
+    d = membre("Dir", est_directeur=True)
+    axe = AxeRecherche.objects.create(intitule="IA")
+    d.axes.add(axe)
+    assert api.get("/api/directeur/").json()["slug"] == d.slug
+    assert api.get(f"/api/axes/{axe.slug}/").json()["membres"][0]["slug"] == d.slug

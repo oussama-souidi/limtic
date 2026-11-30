@@ -1,7 +1,11 @@
 import django_filters
 from django.db.models import Prefetch
+from django.http import HttpResponse
+from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
+from rest_framework.decorators import action
 
+from .export import to_bibtex, to_csv
 from .models import Publication, PublicationAuteur, Venue, WorkflowStatut
 from .serializers import PublicationDetailSerializer, PublicationListSerializer, VenueSerializer
 
@@ -18,8 +22,7 @@ class PublicationFilter(django_filters.FilterSet):
 
 
 class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
-    # Dev A: add write serializers (nested ordered authors), workflow actions
-    # (submit / validate / reject), BibTeX + CSV export actions.
+    # Writes and moderation live in apps/publications/gestion.py (/api/gestion/publications/).
     filterset_class = PublicationFilter
     search_fields = ["titre", "auteurs__nom_externe", "auteurs__membre__nom", "mots_cles__libelle"]
     ordering_fields = ["annee", "titre", "citations"]
@@ -39,6 +42,22 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
         if self.action == "retrieve":
             return PublicationDetailSerializer
         return PublicationListSerializer
+
+    def _export(self, body, content_type, filename):
+        pubs = self.filter_queryset(self.get_queryset())[:5000]
+        resp = HttpResponse(body(pubs), content_type=content_type)
+        resp["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return resp
+
+    @extend_schema(responses={(200, "application/x-bibtex"): str})
+    @action(detail=False, methods=["get"], url_path="export/bibtex")
+    def export_bib(self, request):
+        return self._export(to_bibtex, "application/x-bibtex; charset=utf-8", "publications.bib")
+
+    @extend_schema(responses={(200, "text/csv"): str})
+    @action(detail=False, methods=["get"], url_path="export/csv")
+    def export_csv(self, request):
+        return self._export(to_csv, "text/csv; charset=utf-8", "publications.csv")
 
 
 class VenueViewSet(viewsets.ReadOnlyModelViewSet):

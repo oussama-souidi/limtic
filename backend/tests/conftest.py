@@ -4,6 +4,13 @@ from rest_framework.test import APIClient
 
 
 @pytest.fixture(autouse=True)
+def _clear_throttle_cache():
+    from django.core.cache import cache
+
+    cache.clear()
+
+
+@pytest.fixture(autouse=True)
 def _cin_key(settings):
     settings.CIN_ENCRYPTION_KEY = Fernet.generate_key().decode()
 

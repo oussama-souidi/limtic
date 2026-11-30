@@ -11,6 +11,7 @@ from apps.publications.models import Publication, WorkflowStatut
 
 from .models import AxeRecherche, Encadrement, Etablissement, Membre
 from .serializers import (
+    AxeDetailSerializer,
     AxeSerializer,
     EtablissementSerializer,
     MembreDetailSerializer,
@@ -56,11 +57,16 @@ class MembreViewSet(viewsets.ReadOnlyModelViewSet):
 
 class AxeViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
-    serializer_class = AxeSerializer
     pagination_class = None
 
+    def get_serializer_class(self):
+        return AxeDetailSerializer if self.action == "retrieve" else AxeSerializer
+
     def get_queryset(self):
-        return AxeRecherche.objects.prefetch_related("responsables").annotate(
+        membres = Membre.objects.filter(statut=Membre.Statut.ACTIF)
+        return AxeRecherche.objects.filter(actif=True).prefetch_related(
+            "responsables", Prefetch("membres", queryset=membres)
+        ).annotate(
             nb_membres=Count("membres", distinct=True),
             nb_publications=Count(
                 "publications",
@@ -95,3 +101,16 @@ class StatsView(APIView):
                 "axes": AxeRecherche.objects.filter(actif=True).count(),
             }
         )
+
+
+class DirecteurView(APIView):
+    """Director's page (§3.2): the member flagged `est_directeur`."""
+
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(responses=MembreDetailSerializer)
+    def get(self, request):
+        m = MembreViewSet().get_queryset().filter(est_directeur=True).first()
+        if not m:
+            return Response({"detail": "Aucun directeur défini."}, status=404)
+        return Response(MembreDetailSerializer(m, context={"request": request}).data)

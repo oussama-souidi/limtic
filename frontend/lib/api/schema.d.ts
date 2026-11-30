@@ -69,6 +69,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/password-reset/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_reset_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password-reset/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_reset_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/axes/": {
         parameters: {
             query?: never;
@@ -93,6 +125,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["axes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/directeur/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Director's page (§3.2): the member flagged `est_directeur`. */
+        get: operations["directeur_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -165,6 +214,417 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gestion/axes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        get: operations["gestion_axes_list"];
+        put?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        post: operations["gestion_axes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/axes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        get: operations["gestion_axes_retrieve"];
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        put: operations["gestion_axes_update"];
+        post?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        delete: operations["gestion_axes_destroy"];
+        options?: never;
+        head?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        patch: operations["gestion_axes_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/comptes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        get: operations["gestion_comptes_list"];
+        put?: never;
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        post: operations["gestion_comptes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/comptes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        get: operations["gestion_comptes_retrieve"];
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        put: operations["gestion_comptes_update"];
+        post?: never;
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        delete: operations["gestion_comptes_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        patch: operations["gestion_comptes_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/comptes/{id}/renvoyer_invitation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        post: operations["gestion_comptes_renvoyer_invitation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/encadrements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admins: all. Researchers: the enrolments they supervise (§7.3: 'Ajout d'encadrements'). */
+        get: operations["gestion_encadrements_list"];
+        put?: never;
+        /** @description Admins: all. Researchers: the enrolments they supervise (§7.3: 'Ajout d'encadrements'). */
+        post: operations["gestion_encadrements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/encadrements/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admins: all. Researchers: the enrolments they supervise (§7.3: 'Ajout d'encadrements'). */
+        get: operations["gestion_encadrements_retrieve"];
+        /** @description Admins: all. Researchers: the enrolments they supervise (§7.3: 'Ajout d'encadrements'). */
+        put: operations["gestion_encadrements_update"];
+        post?: never;
+        /** @description Admins: all. Researchers: the enrolments they supervise (§7.3: 'Ajout d'encadrements'). */
+        delete: operations["gestion_encadrements_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Admins: all. Researchers: the enrolments they supervise (§7.3: 'Ajout d'encadrements'). */
+        patch: operations["gestion_encadrements_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/etablissements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        get: operations["gestion_etablissements_list"];
+        put?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        post: operations["gestion_etablissements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/etablissements/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        get: operations["gestion_etablissements_retrieve"];
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        put: operations["gestion_etablissements_update"];
+        post?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        delete: operations["gestion_etablissements_destroy"];
+        options?: never;
+        head?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        patch: operations["gestion_etablissements_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/membres/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        get: operations["gestion_membres_list"];
+        put?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        post: operations["gestion_membres_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/membres/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        get: operations["gestion_membres_retrieve"];
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        put: operations["gestion_membres_update"];
+        post?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        delete: operations["gestion_membres_destroy"];
+        options?: never;
+        head?: never;
+        /** @description DRF mixin: logs create / update / destroy with a field-level diff. CIN is masked. */
+        patch: operations["gestion_membres_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/membres/export/csv/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CSV export (§4.3.2). CIN included only for super-admins. */
+        get: operations["gestion_membres_export_csv_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/membres/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CSV import with a line-by-line report (§4.3.2, §17.8). Columns = export columns. */
+        post: operations["gestion_membres_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/moi/membre/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gestion_moi_membre_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["gestion_moi_membre_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/publications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        get: operations["gestion_publications_list"];
+        put?: never;
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        post: operations["gestion_publications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/publications/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        get: operations["gestion_publications_retrieve"];
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        put: operations["gestion_publications_update"];
+        post?: never;
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        delete: operations["gestion_publications_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        patch: operations["gestion_publications_partial_update"];
+        trace?: never;
+    };
+    "/api/gestion/publications/{id}/rejeter/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        post: operations["gestion_publications_rejeter_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/publications/{id}/soumettre/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        post: operations["gestion_publications_soumettre_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/publications/{id}/valider/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Admins see and moderate everything. Researchers manage publications they authored/created,
+         *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
+         */
+        post: operations["gestion_publications_valider_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/venues/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Researchers may add a missing journal/conference; only admins edit or delete. */
+        get: operations["gestion_venues_list"];
+        put?: never;
+        /** @description Researchers may add a missing journal/conference; only admins edit or delete. */
+        post: operations["gestion_venues_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/venues/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Researchers may add a missing journal/conference; only admins edit or delete. */
+        get: operations["gestion_venues_retrieve"];
+        /** @description Researchers may add a missing journal/conference; only admins edit or delete. */
+        put: operations["gestion_venues_update"];
+        post?: never;
+        /** @description Researchers may add a missing journal/conference; only admins edit or delete. */
+        delete: operations["gestion_venues_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Researchers may add a missing journal/conference; only admins edit or delete. */
+        patch: operations["gestion_venues_partial_update"];
+        trace?: never;
+    };
     "/api/membres/": {
         parameters: {
             query?: never;
@@ -221,6 +681,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["publications_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/publications/export/bibtex/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publications_export_bibtex_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/publications/export/csv/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publications_export_csv_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -286,6 +778,23 @@ export interface components {
             readonly membre: components["schemas"]["MembreLite"];
             nom_externe?: string;
         };
+        AuteurRead: {
+            ordre: number;
+            readonly membre: components["schemas"]["MembreLite"];
+            nom_externe?: string;
+        };
+        AuteurReadRequest: {
+            ordre: number;
+            nom_externe?: string;
+        };
+        AuteurWrite: {
+            membre?: number | null;
+            nom_externe?: string;
+        };
+        AuteurWriteRequest: {
+            membre?: number | null;
+            nom_externe?: string;
+        };
         Axe: {
             readonly id: number;
             slug: string;
@@ -296,8 +805,43 @@ export interface components {
             readonly nb_membres: number;
             readonly nb_publications: number;
         };
+        AxeAdmin: {
+            readonly id: number;
+            readonly slug: string;
+            intitule: string;
+            description?: string;
+            description_pour_classement?: string;
+            responsables?: number[];
+            membres?: number[];
+            actif?: boolean;
+            ordre?: number;
+        };
+        AxeAdminRequest: {
+            intitule: string;
+            description?: string;
+            description_pour_classement?: string;
+            responsables?: number[];
+            membres?: number[];
+            actif?: boolean;
+            ordre?: number;
+        };
+        AxeDetail: {
+            readonly id: number;
+            slug: string;
+            intitule: string;
+            description?: string;
+            readonly responsables: components["schemas"]["MembreLite"][];
+            actif?: boolean;
+            readonly nb_membres: number;
+            readonly nb_publications: number;
+            readonly membres: components["schemas"]["MembreLite"][];
+        };
         AxeLite: {
             readonly id: number;
+            slug: string;
+            intitule: string;
+        };
+        AxeLiteRequest: {
             slug: string;
             intitule: string;
         };
@@ -330,8 +874,42 @@ export interface components {
          * @enum {string}
          */
         EncadrementTypeEnum: "THESE" | "MASTERE";
+        EncadrementWrite: {
+            readonly id: number;
+            etudiant: number;
+            readonly etudiant_detail: components["schemas"]["MembreLite"];
+            type: components["schemas"]["EncadrementTypeEnum"];
+            sujet: string;
+            encadrants: number[];
+            readonly encadrants_detail: components["schemas"]["MembreLite"][];
+            annee_premiere_inscription: number;
+            /** @description Ex. 2025-2026 (mastère). */
+            promotion?: string;
+            statut?: components["schemas"]["EncadrementStatutEnum"];
+            /** Format: date */
+            date_soutenance?: string | null;
+            mention?: string;
+        };
+        EncadrementWriteRequest: {
+            etudiant: number;
+            type: components["schemas"]["EncadrementTypeEnum"];
+            sujet: string;
+            encadrants: number[];
+            annee_premiere_inscription: number;
+            /** @description Ex. 2025-2026 (mastère). */
+            promotion?: string;
+            statut?: components["schemas"]["EncadrementStatutEnum"];
+            /** Format: date */
+            date_soutenance?: string | null;
+            mention?: string;
+        };
         Etablissement: {
             readonly id: number;
+            nom: string;
+            universite: string;
+            ville?: string;
+        };
+        EtablissementRequest: {
             nom: string;
             universite: string;
             ville?: string;
@@ -429,6 +1007,67 @@ export interface components {
             readonly role: components["schemas"]["RoleEnum"];
             readonly membre_slug: string;
         };
+        MembreAdmin: {
+            readonly id: number;
+            readonly slug: string;
+            nom: string;
+            prenom: string;
+            categorie: components["schemas"]["MembreCategorieEnum"];
+            grade?: components["schemas"]["GradeEnum"] | components["schemas"]["BlankEnum"];
+            specialite?: string;
+            statut?: components["schemas"]["MembreStatutEnum"];
+            est_directeur?: boolean;
+            /** Format: uri */
+            photo?: string | null;
+            email?: string;
+            telephone?: string;
+            bureau?: string;
+            biographie?: string;
+            /** @description HTML, page du directeur uniquement. */
+            mot_du_directeur?: string;
+            orcid?: string;
+            google_scholar_url?: string;
+            researchgate_url?: string;
+            linkedin_url?: string;
+            axes?: number[];
+            readonly axes_detail: components["schemas"]["AxeLite"][];
+            etablissement?: number | null;
+            readonly etablissement_detail: components["schemas"]["Etablissement"];
+            /** Format: date */
+            date_entree?: string | null;
+            /** Format: date */
+            date_sortie?: string | null;
+            readonly cin_masque: string;
+            readonly a_un_compte: boolean;
+        };
+        MembreAdminRequest: {
+            nom: string;
+            prenom: string;
+            categorie: components["schemas"]["MembreCategorieEnum"];
+            grade?: components["schemas"]["GradeEnum"] | components["schemas"]["BlankEnum"];
+            specialite?: string;
+            statut?: components["schemas"]["MembreStatutEnum"];
+            est_directeur?: boolean;
+            /** Format: binary */
+            photo?: string | null;
+            email?: string;
+            telephone?: string;
+            bureau?: string;
+            biographie?: string;
+            /** @description HTML, page du directeur uniquement. */
+            mot_du_directeur?: string;
+            orcid?: string;
+            google_scholar_url?: string;
+            researchgate_url?: string;
+            linkedin_url?: string;
+            axes?: number[];
+            etablissement?: number | null;
+            /** Format: date */
+            date_entree?: string | null;
+            /** Format: date */
+            date_sortie?: string | null;
+            cin?: string;
+        };
         /**
          * @description * `ENSEIGNANT_CHERCHEUR` - Enseignant-chercheur permanent
          *     * `CADRE_ASSIMILE` - Cadre équivalent assistant
@@ -494,6 +1133,36 @@ export interface components {
             /** Format: uri */
             photo?: string | null;
         };
+        MembreLiteRequest: {
+            slug: string;
+            nom: string;
+            prenom: string;
+            grade?: components["schemas"]["GradeEnum"] | components["schemas"]["BlankEnum"];
+            categorie: components["schemas"]["MembreCategorieEnum"];
+            /** Format: binary */
+            photo?: string;
+        };
+        /** @description What a researcher may edit on their own page (§3.3.2). Never category, grade or CIN. */
+        MembreSelf: {
+            readonly slug: string;
+            readonly nom: string;
+            readonly prenom: string;
+            readonly grade: components["schemas"]["GradeEnum"];
+            readonly categorie: components["schemas"]["MembreCategorieEnum"];
+            specialite?: string;
+            /** Format: uri */
+            photo?: string | null;
+            email?: string;
+            telephone?: string;
+            bureau?: string;
+            biographie?: string;
+            orcid?: string;
+            google_scholar_url?: string;
+            researchgate_url?: string;
+            linkedin_url?: string;
+            /** @description HTML, page du directeur uniquement. */
+            mot_du_directeur?: string;
+        };
         /**
          * @description * `ACTIF` - Actif
          *     * `RETRAITE` - Retraité
@@ -501,6 +1170,24 @@ export interface components {
          * @enum {string}
          */
         MembreStatutEnum: "ACTIF" | "RETRAITE" | "PARTI";
+        MotifRequest: {
+            motif: string;
+        };
+        PaginatedEncadrementWriteList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EncadrementWrite"][];
+        };
         PaginatedEvenementListList: {
             /** @example 123 */
             count: number;
@@ -515,6 +1202,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["EvenementList"][];
+        };
+        PaginatedMembreAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MembreAdmin"][];
         };
         PaginatedMembreListList: {
             /** @example 123 */
@@ -546,6 +1248,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PublicationList"][];
         };
+        PaginatedPublicationWriteList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PublicationWrite"][];
+        };
+        PaginatedUserAdminList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["UserAdmin"][];
+        };
         PaginatedVenueList: {
             /** @example 123 */
             count: number;
@@ -560,6 +1292,146 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Venue"][];
+        };
+        PasswordResetConfirmRequest: {
+            uid: string;
+            token: string;
+            password: string;
+        };
+        PasswordResetRequestRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PatchedAxeAdminRequest: {
+            intitule?: string;
+            description?: string;
+            description_pour_classement?: string;
+            responsables?: number[];
+            membres?: number[];
+            actif?: boolean;
+            ordre?: number;
+        };
+        PatchedEncadrementWriteRequest: {
+            etudiant?: number;
+            type?: components["schemas"]["EncadrementTypeEnum"];
+            sujet?: string;
+            encadrants?: number[];
+            annee_premiere_inscription?: number;
+            /** @description Ex. 2025-2026 (mastère). */
+            promotion?: string;
+            statut?: components["schemas"]["EncadrementStatutEnum"];
+            /** Format: date */
+            date_soutenance?: string | null;
+            mention?: string;
+        };
+        PatchedEtablissementRequest: {
+            nom?: string;
+            universite?: string;
+            ville?: string;
+        };
+        PatchedMembreAdminRequest: {
+            nom?: string;
+            prenom?: string;
+            categorie?: components["schemas"]["MembreCategorieEnum"];
+            grade?: components["schemas"]["GradeEnum"] | components["schemas"]["BlankEnum"];
+            specialite?: string;
+            statut?: components["schemas"]["MembreStatutEnum"];
+            est_directeur?: boolean;
+            /** Format: binary */
+            photo?: string | null;
+            email?: string;
+            telephone?: string;
+            bureau?: string;
+            biographie?: string;
+            /** @description HTML, page du directeur uniquement. */
+            mot_du_directeur?: string;
+            orcid?: string;
+            google_scholar_url?: string;
+            researchgate_url?: string;
+            linkedin_url?: string;
+            axes?: number[];
+            etablissement?: number | null;
+            /** Format: date */
+            date_entree?: string | null;
+            /** Format: date */
+            date_sortie?: string | null;
+            cin?: string;
+        };
+        /** @description What a researcher may edit on their own page (§3.3.2). Never category, grade or CIN. */
+        PatchedMembreSelfRequest: {
+            specialite?: string;
+            /** Format: binary */
+            photo?: string | null;
+            email?: string;
+            telephone?: string;
+            bureau?: string;
+            biographie?: string;
+            orcid?: string;
+            google_scholar_url?: string;
+            researchgate_url?: string;
+            linkedin_url?: string;
+            /** @description HTML, page du directeur uniquement. */
+            mot_du_directeur?: string;
+        };
+        PatchedPublicationWriteRequest: {
+            type?: components["schemas"]["PublicationTypeEnum"];
+            titre?: string;
+            annee?: number;
+            resume?: string;
+            doi?: string | null;
+            url?: string;
+            venue?: number | null;
+            volume?: string;
+            numero?: string;
+            pages?: string;
+            lieu?: string;
+            editeur?: string;
+            titre_ouvrage?: string;
+            isbn?: string;
+            numero_rapport?: string;
+            institution?: string;
+            /** @description Q1–Q4, A*, A, B, C */
+            classement?: string;
+            source_classement?: string;
+            indexation?: components["schemas"]["IndexationEnum"] | components["schemas"]["BlankEnum"];
+            est_impactee?: boolean;
+            citations?: number | null;
+            featured?: boolean;
+            axes?: number[];
+            mots_cles?: string[];
+            auteurs?: components["schemas"]["AuteurWriteRequest"][];
+        };
+        PatchedUserAdminRequest: {
+            /**
+             * E-mail
+             * Format: email
+             */
+            email?: string;
+            /** Prénom */
+            first_name?: string;
+            /** Nom */
+            last_name?: string;
+            role?: components["schemas"]["RoleEnum"];
+            membre?: number | null;
+            /**
+             * Actif
+             * @description Précise si l’utilisateur doit être considéré comme actif. Décochez ceci plutôt que de supprimer le compte.
+             */
+            is_active?: boolean;
+        };
+        PatchedVenueRequest: {
+            type?: components["schemas"]["VenueTypeEnum"];
+            nom?: string;
+            acronyme?: string;
+            issn?: string;
+            /** Format: decimal */
+            facteur_impact?: string | null;
+            /** @description Q1–Q4 (Scimago) */
+            quartile?: string;
+            /** Format: decimal */
+            snip?: string | null;
+            /** @description A*, A, B, C */
+            classement_core?: string;
         };
         Photo: {
             readonly id: number;
@@ -624,6 +1496,84 @@ export interface components {
          * @enum {string}
          */
         PublicationTypeEnum: "JOURNAL" | "CONF_INT" | "CONF_NAT" | "CHAPITRE" | "OUVRAGE" | "RAPPORT";
+        PublicationWrite: {
+            readonly id: number;
+            type: components["schemas"]["PublicationTypeEnum"];
+            readonly type_label: string;
+            titre: string;
+            annee: number;
+            resume?: string;
+            doi?: string | null;
+            url?: string;
+            venue?: number | null;
+            readonly venue_detail: components["schemas"]["Venue"];
+            volume?: string;
+            numero?: string;
+            pages?: string;
+            lieu?: string;
+            editeur?: string;
+            titre_ouvrage?: string;
+            isbn?: string;
+            numero_rapport?: string;
+            institution?: string;
+            /** @description Q1–Q4, A*, A, B, C */
+            classement?: string;
+            source_classement?: string;
+            indexation?: components["schemas"]["IndexationEnum"] | components["schemas"]["BlankEnum"];
+            est_impactee?: boolean;
+            citations?: number | null;
+            featured?: boolean;
+            axes?: number[];
+            readonly axes_detail: components["schemas"]["AxeLite"][];
+            readonly mots_cles_detail: string[];
+            readonly auteurs_detail: components["schemas"]["AuteurRead"][];
+            readonly statut: components["schemas"]["PublicationWriteStatutEnum"];
+            readonly motif_rejet: string;
+            /** Format: email */
+            readonly cree_par_email: string;
+            /** Format: date-time */
+            readonly valide_le: string | null;
+            /** Format: date-time */
+            readonly cree_le: string;
+            /** Format: date-time */
+            readonly modifie_le: string;
+        };
+        PublicationWriteRequest: {
+            type: components["schemas"]["PublicationTypeEnum"];
+            titre: string;
+            annee: number;
+            resume?: string;
+            doi?: string | null;
+            url?: string;
+            venue?: number | null;
+            volume?: string;
+            numero?: string;
+            pages?: string;
+            lieu?: string;
+            editeur?: string;
+            titre_ouvrage?: string;
+            isbn?: string;
+            numero_rapport?: string;
+            institution?: string;
+            /** @description Q1–Q4, A*, A, B, C */
+            classement?: string;
+            source_classement?: string;
+            indexation?: components["schemas"]["IndexationEnum"] | components["schemas"]["BlankEnum"];
+            est_impactee?: boolean;
+            citations?: number | null;
+            featured?: boolean;
+            axes?: number[];
+            mots_cles?: string[];
+            auteurs: components["schemas"]["AuteurWriteRequest"][];
+        };
+        /**
+         * @description * `BROUILLON` - Brouillon
+         *     * `SOUMIS` - Soumis
+         *     * `VALIDE` - Validé / publié
+         *     * `VERROUILLE` - Verrouillé
+         * @enum {string}
+         */
+        PublicationWriteStatutEnum: "BROUILLON" | "SOUMIS" | "VALIDE" | "VERROUILLE";
         /**
          * @description * `SUPER_ADMIN` - Super-administrateur
          *     * `ADMIN` - Administrateur
@@ -640,8 +1590,70 @@ export interface components {
             evenements_a_venir: number;
             axes: number;
         };
+        UserAdmin: {
+            readonly id: number;
+            /**
+             * E-mail
+             * Format: email
+             */
+            email: string;
+            /** Prénom */
+            first_name?: string;
+            /** Nom */
+            last_name?: string;
+            role?: components["schemas"]["RoleEnum"];
+            membre?: number | null;
+            readonly membre_nom: string;
+            /**
+             * Actif
+             * @description Précise si l’utilisateur doit être considéré comme actif. Décochez ceci plutôt que de supprimer le compte.
+             */
+            is_active?: boolean;
+            /**
+             * Dernière connexion
+             * Format: date-time
+             */
+            readonly last_login: string | null;
+            /**
+             * Date d’inscription
+             * Format: date-time
+             */
+            readonly date_joined: string;
+        };
+        UserAdminRequest: {
+            /**
+             * E-mail
+             * Format: email
+             */
+            email: string;
+            /** Prénom */
+            first_name?: string;
+            /** Nom */
+            last_name?: string;
+            role?: components["schemas"]["RoleEnum"];
+            membre?: number | null;
+            /**
+             * Actif
+             * @description Précise si l’utilisateur doit être considéré comme actif. Décochez ceci plutôt que de supprimer le compte.
+             */
+            is_active?: boolean;
+        };
         Venue: {
             readonly id: number;
+            type: components["schemas"]["VenueTypeEnum"];
+            nom: string;
+            acronyme?: string;
+            issn?: string;
+            /** Format: decimal */
+            facteur_impact?: string | null;
+            /** @description Q1–Q4 (Scimago) */
+            quartile?: string;
+            /** Format: decimal */
+            snip?: string | null;
+            /** @description A*, A, B, C */
+            classement_core?: string;
+        };
+        VenueRequest: {
             type: components["schemas"]["VenueTypeEnum"];
             nom: string;
             acronyme?: string;
@@ -750,6 +1762,54 @@ export interface operations {
             };
         };
     };
+    auth_password_reset_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetRequestRequest"];
+                "multipart/form-data": components["schemas"]["PasswordResetRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_password_reset_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetConfirmRequest"];
+                "multipart/form-data": components["schemas"]["PasswordResetConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     axes_list: {
         parameters: {
             query?: {
@@ -790,7 +1850,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Axe"];
+                    "application/json": components["schemas"]["AxeDetail"];
+                };
+            };
+        };
+    };
+    directeur_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreDetail"];
                 };
             };
         };
@@ -894,6 +1973,1315 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvenementDetail"];
+                };
+            };
+        };
+    };
+    gestion_axes_list: {
+        parameters: {
+            query?: {
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un terme de recherche. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AxeAdmin"][];
+                };
+            };
+        };
+    };
+    gestion_axes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AxeAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AxeAdminRequest"];
+                "multipart/form-data": components["schemas"]["AxeAdminRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AxeAdmin"];
+                };
+            };
+        };
+    };
+    gestion_axes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) axe de recherche. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AxeAdmin"];
+                };
+            };
+        };
+    };
+    gestion_axes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) axe de recherche. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AxeAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AxeAdminRequest"];
+                "multipart/form-data": components["schemas"]["AxeAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AxeAdmin"];
+                };
+            };
+        };
+    };
+    gestion_axes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) axe de recherche. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_axes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) axe de recherche. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAxeAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAxeAdminRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAxeAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AxeAdmin"];
+                };
+            };
+        };
+    };
+    gestion_comptes_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /**
+                 * @description * `SUPER_ADMIN` - Super-administrateur
+                 *     * `ADMIN` - Administrateur
+                 *     * `CHERCHEUR` - Chercheur
+                 *     * `MEMBRE` - Membre (visiteur authentifié)
+                 */
+                role?: "ADMIN" | "CHERCHEUR" | "MEMBRE" | "SUPER_ADMIN";
+                /** @description Un terme de recherche. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedUserAdminList"];
+                };
+            };
+        };
+    };
+    gestion_comptes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UserAdminRequest"];
+                "multipart/form-data": components["schemas"]["UserAdminRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdmin"];
+                };
+            };
+        };
+    };
+    gestion_comptes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdmin"];
+                };
+            };
+        };
+    };
+    gestion_comptes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UserAdminRequest"];
+                "multipart/form-data": components["schemas"]["UserAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdmin"];
+                };
+            };
+        };
+    };
+    gestion_comptes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_comptes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUserAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUserAdminRequest"];
+                "multipart/form-data": components["schemas"]["PatchedUserAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdmin"];
+                };
+            };
+        };
+    };
+    gestion_comptes_renvoyer_invitation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_encadrements_list: {
+        parameters: {
+            query?: {
+                etudiant?: number;
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Un terme de recherche. */
+                search?: string;
+                /**
+                 * @description * `EN_COURS` - En cours
+                 *     * `SOUTENU` - Soutenu / diplômé
+                 *     * `ABANDON` - Abandon
+                 */
+                statut?: "ABANDON" | "EN_COURS" | "SOUTENU";
+                /**
+                 * @description * `THESE` - Thèse de doctorat
+                 *     * `MASTERE` - Mastère de recherche
+                 */
+                type?: "MASTERE" | "THESE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEncadrementWriteList"];
+                };
+            };
+        };
+    };
+    gestion_encadrements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EncadrementWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EncadrementWriteRequest"];
+                "multipart/form-data": components["schemas"]["EncadrementWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncadrementWrite"];
+                };
+            };
+        };
+    };
+    gestion_encadrements_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) encadrement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncadrementWrite"];
+                };
+            };
+        };
+    };
+    gestion_encadrements_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) encadrement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EncadrementWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EncadrementWriteRequest"];
+                "multipart/form-data": components["schemas"]["EncadrementWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncadrementWrite"];
+                };
+            };
+        };
+    };
+    gestion_encadrements_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) encadrement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_encadrements_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) encadrement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEncadrementWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEncadrementWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEncadrementWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncadrementWrite"];
+                };
+            };
+        };
+    };
+    gestion_etablissements_list: {
+        parameters: {
+            query?: {
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un terme de recherche. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Etablissement"][];
+                };
+            };
+        };
+    };
+    gestion_etablissements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EtablissementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EtablissementRequest"];
+                "multipart/form-data": components["schemas"]["EtablissementRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Etablissement"];
+                };
+            };
+        };
+    };
+    gestion_etablissements_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) etablissement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Etablissement"];
+                };
+            };
+        };
+    };
+    gestion_etablissements_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) etablissement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EtablissementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EtablissementRequest"];
+                "multipart/form-data": components["schemas"]["EtablissementRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Etablissement"];
+                };
+            };
+        };
+    };
+    gestion_etablissements_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) etablissement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_etablissements_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) etablissement. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEtablissementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEtablissementRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEtablissementRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Etablissement"];
+                };
+            };
+        };
+    };
+    gestion_membres_list: {
+        parameters: {
+            query?: {
+                axe?: string;
+                /**
+                 * @description * `ENSEIGNANT_CHERCHEUR` - Enseignant-chercheur permanent
+                 *     * `CADRE_ASSIMILE` - Cadre équivalent assistant
+                 *     * `DOCTORANT` - Doctorant
+                 *     * `MASTERIEN` - Étudiant en mastère de recherche
+                 */
+                categorie?: "CADRE_ASSIMILE" | "DOCTORANT" | "ENSEIGNANT_CHERCHEUR" | "MASTERIEN";
+                etablissement?: number;
+                /**
+                 * @description * `PES` - Professeur d'Enseignement Supérieur
+                 *     * `MC` - Maître de Conférences
+                 *     * `MT` - Maître Technologue
+                 *     * `MA` - Maître Assistant
+                 *     * `TECHNOLOGUE` - Technologue
+                 *     * `ASSISTANT_TECHNOLOGUE` - Assistant Technologue
+                 *     * `ASSISTANT` - Assistant
+                 *     * `AUTRE` - Autre
+                 */
+                grade?: "ASSISTANT" | "ASSISTANT_TECHNOLOGUE" | "AUTRE" | "MA" | "MC" | "MT" | "PES" | "TECHNOLOGUE";
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Un terme de recherche. */
+                search?: string;
+                /**
+                 * @description * `ACTIF` - Actif
+                 *     * `RETRAITE` - Retraité
+                 *     * `PARTI` - Parti
+                 */
+                statut?: "ACTIF" | "PARTI" | "RETRAITE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMembreAdminList"];
+                };
+            };
+        };
+    };
+    gestion_membres_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MembreAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MembreAdminRequest"];
+                "application/json": components["schemas"]["MembreAdminRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreAdmin"];
+                };
+            };
+        };
+    };
+    gestion_membres_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) membre. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreAdmin"];
+                };
+            };
+        };
+    };
+    gestion_membres_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) membre. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MembreAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MembreAdminRequest"];
+                "application/json": components["schemas"]["MembreAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreAdmin"];
+                };
+            };
+        };
+    };
+    gestion_membres_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) membre. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_membres_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) membre. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["PatchedMembreAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMembreAdminRequest"];
+                "application/json": components["schemas"]["PatchedMembreAdminRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreAdmin"];
+                };
+            };
+        };
+    };
+    gestion_membres_export_csv_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    gestion_membres_import_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    fichier?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    gestion_moi_membre_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreSelf"];
+                };
+            };
+        };
+    };
+    gestion_moi_membre_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["PatchedMembreSelfRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMembreSelfRequest"];
+                "application/json": components["schemas"]["PatchedMembreSelfRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembreSelf"];
+                };
+            };
+        };
+    };
+    gestion_publications_list: {
+        parameters: {
+            query?: {
+                annee?: number;
+                auteur?: number;
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Un terme de recherche. */
+                search?: string;
+                /**
+                 * @description * `BROUILLON` - Brouillon
+                 *     * `SOUMIS` - Soumis
+                 *     * `VALIDE` - Validé / publié
+                 *     * `VERROUILLE` - Verrouillé
+                 */
+                statut?: "BROUILLON" | "SOUMIS" | "VALIDE" | "VERROUILLE";
+                /**
+                 * @description * `JOURNAL` - Article de journal
+                 *     * `CONF_INT` - Conférence internationale
+                 *     * `CONF_NAT` - Conférence nationale
+                 *     * `CHAPITRE` - Chapitre d'ouvrage
+                 *     * `OUVRAGE` - Ouvrage scientifique
+                 *     * `RAPPORT` - Rapport technique
+                 */
+                type?: "CHAPITRE" | "CONF_INT" | "CONF_NAT" | "JOURNAL" | "OUVRAGE" | "RAPPORT";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicationWriteList"];
+                };
+            };
+        };
+    };
+    gestion_publications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicationWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicationWriteRequest"];
+                "multipart/form-data": components["schemas"]["PublicationWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicationWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicationWriteRequest"];
+                "multipart/form-data": components["schemas"]["PublicationWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_publications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPublicationWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPublicationWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPublicationWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_rejeter_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MotifRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MotifRequest"];
+                "multipart/form-data": components["schemas"]["MotifRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_soumettre_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_valider_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_venues_list: {
+        parameters: {
+            query?: {
+                /** @description Quel champ utiliser pour classer les résultats. */
+                ordering?: string;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+                /** @description Un terme de recherche. */
+                search?: string;
+                /**
+                 * @description * `JOURNAL` - Journal
+                 *     * `CONFERENCE` - Conférence
+                 */
+                type?: "CONFERENCE" | "JOURNAL";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedVenueList"];
+                };
+            };
+        };
+    };
+    gestion_venues_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VenueRequest"];
+                "multipart/form-data": components["schemas"]["VenueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Venue"];
+                };
+            };
+        };
+    };
+    gestion_venues_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) venue. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Venue"];
+                };
+            };
+        };
+    };
+    gestion_venues_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) venue. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VenueRequest"];
+                "multipart/form-data": components["schemas"]["VenueRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Venue"];
+                };
+            };
+        };
+    };
+    gestion_venues_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) venue. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    gestion_venues_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) venue. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedVenueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedVenueRequest"];
+                "multipart/form-data": components["schemas"]["PatchedVenueRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Venue"];
                 };
             };
         };
@@ -1038,6 +3426,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationDetail"];
+                };
+            };
+        };
+    };
+    publications_export_bibtex_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-bibtex": string;
+                };
+            };
+        };
+    };
+    publications_export_csv_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };

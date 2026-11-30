@@ -73,6 +73,13 @@ class AxeSerializer(serializers.ModelSerializer):
         ]
 
 
+class AxeDetailSerializer(AxeSerializer):
+    membres = MembreLiteSerializer(many=True, read_only=True)
+
+    class Meta(AxeSerializer.Meta):
+        fields = AxeSerializer.Meta.fields + ["membres"]
+
+
 class StatsSerializer(serializers.Serializer):
     chercheurs = serializers.IntegerField()
     doctorants = serializers.IntegerField()
