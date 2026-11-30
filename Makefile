@@ -9,8 +9,9 @@ down:
 logs:
 	docker compose logs -f --tail=100
 
-seed:          ## Fake demo data + demo accounts
+seed:          ## Fake demo data + demo accounts + demo documents (Part 3)
 	docker compose exec api python manage.py seed
+	docker compose exec api python manage.py seed_documents
 
 reset:         ## Wipe the database and re-seed
 	docker compose exec api python manage.py seed --reset

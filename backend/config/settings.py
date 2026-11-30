@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "apps.events",
     "apps.reports",  # Dev A: Part 2 (annual report)
     # Dev B: Part 3 (documents & search) — add "apps.documents" here
+    "apps.documents",  # Dev B
+    "apps.contact",  # Dev B
 ]
 
 MIDDLEWARE = [
@@ -154,8 +156,21 @@ SPECTACULAR_SETTINGS = {
         "PublicationTypeEnum": "apps.publications.models.Publication.Type",
         "VenueTypeEnum": "apps.publications.models.Venue.Type",
         "EvenementTypeEnum": "apps.events.models.Evenement.Type",
+        "DocumentTypeEnum": "apps.documents.models.Document.Type",  # Dev B
+        "DocumentStatutEnum": "apps.documents.models.Document.Statut",  # Dev B
+        "VisibiliteEnum": "apps.documents.models.Visibilite",  # Dev B
+        "DocumentAuteurRoleEnum": "apps.documents.models.DocumentAuteur.Role",  # Dev B
+        "TraitementJobStatutEnum": "apps.documents.models.TraitementJob.Statut",  # Dev B
+        "TraitementJobEtapeEnum": "apps.documents.models.TraitementJob.Etape",  # Dev B
     },
 }
+
+# Dev B: Part 3 upload limits (§24.1) and contact form recipient (§3.9).
+DOCUMENT_MAX_UPLOAD_SIZE = int(env("DOCUMENT_MAX_UPLOAD_SIZE", 100 * 1024 * 1024))  # Dev B
+DOCUMENT_MAX_FILES_PER_UPLOAD = 20  # Dev B
+CONTACT_EMAIL = env("CONTACT_EMAIL", "contact@limtic.local")  # Dev B
+SEARCH_RELAXED_FALLBACK = True  # Dev B: OR fallback when no document has every term (§31.4)
+SEARCH_FUZZY_FALLBACK = True  # Dev B: typo-tolerant retry when still empty (§26.2)
 
 LOGGING = {
     "version": 1,

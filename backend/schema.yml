@@ -161,6 +161,127 @@ paths:
               schema:
                 $ref: '#/components/schemas/AxeDetail'
           description: ''
+  /api/contact/:
+    get:
+      operationId: contact_list
+      description: POST is public (throttled + honeypot); reading and marking read
+        is admin-only (§3.9).
+      parameters:
+      - in: query
+        name: lu
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - contact
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContactMessageAdminList'
+          description: ''
+    post:
+      operationId: contact_create
+      description: POST is public (throttled + honeypot); reading and marking read
+        is admin-only (§3.9).
+      tags:
+      - contact
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactMessageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactMessageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactMessageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          description: No response body
+  /api/contact/{id}/:
+    patch:
+      operationId: contact_partial_update
+      description: POST is public (throttled + honeypot); reading and marking read
+        is admin-only (§3.9).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) contact message.
+        required: true
+      tags:
+      - contact
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedContactMessageAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedContactMessageAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedContactMessageAdminRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactMessageAdmin'
+          description: ''
+    delete:
+      operationId: contact_destroy
+      description: POST is public (throttled + honeypot); reading and marking read
+        is admin-only (§3.9).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) contact message.
+        required: true
+      tags:
+      - contact
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/directeur/:
     get:
       operationId: directeur_retrieve
@@ -176,6 +297,319 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MembreDetail'
+          description: ''
+  /api/documents/:
+    get:
+      operationId: documents_list
+      description: Documents (§29). Every read goes through `visible_documents(user)`.
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - in: query
+        name: cree_par
+        schema:
+          type: number
+      - in: query
+        name: langue
+        schema:
+          type: string
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - A_VERIFIER
+          - ECHEC
+          - EN_TRAITEMENT
+          - PUBLIE
+          - RETIRE
+          - TELEVERSE
+        description: |-
+          * `TELEVERSE` - Téléversé
+          * `EN_TRAITEMENT` - En traitement
+          * `A_VERIFIER` - À vérifier
+          * `PUBLIE` - Publié
+          * `ECHEC` - Échec de traitement
+          * `RETIRE` - Retiré
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - ARTICLE
+          - CHAPITRE
+          - MASTERE
+          - RAPPORT
+          - THESE
+        description: |-
+          * `ARTICLE` - Article de journal ou de conférence
+          * `CHAPITRE` - Chapitre d'ouvrage
+          * `THESE` - Thèse de doctorat
+          * `MASTERE` - Mémoire de mastère de recherche
+          * `RAPPORT` - Rapport technique
+      - in: query
+        name: visibilite
+        schema:
+          type: string
+          enum:
+          - INTERNE
+          - PRIVE
+          - PUBLIC
+          - PUBLIC_RESUME
+        description: |-
+          * `PUBLIC` - Public
+          * `PUBLIC_RESUME` - Public – résumé seul
+          * `INTERNE` - Interne
+          * `PRIVE` - Privé / embargo
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocumentListList'
+          description: ''
+    post:
+      operationId: documents_create
+      description: Upload 1–20 PDFs (§25.1). One document per file, queued for processing.
+      tags:
+      - documents
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResult'
+          description: ''
+  /api/documents/{id}/:
+    get:
+      operationId: documents_retrieve
+      description: Documents (§29). Every read goes through `visible_documents(user)`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+          description: ''
+    patch:
+      operationId: documents_partial_update
+      description: Documents (§29). Every read goes through `visible_documents(user)`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDocumentEditRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDocumentEditRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDocumentEditRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentEdit'
+          description: ''
+    delete:
+      operationId: documents_destroy
+      description: 'Withdraw (§24.3): the document leaves the index immediately, the
+        record is kept.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/documents/{id}/edition/:
+    get:
+      operationId: documents_edition_retrieve
+      description: Back-office view of a document (verification screen).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentEdit'
+          description: ''
+  /api/documents/{id}/file/:
+    get:
+      operationId: documents_file_retrieve
+      description: Documents (§29). Every read goes through `visible_documents(user)`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileLink'
+          description: ''
+  /api/documents/{id}/publish/:
+    post:
+      operationId: documents_publish_create
+      description: Documents (§29). Every read goes through `visible_documents(user)`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentEdit'
+          description: ''
+  /api/documents/{id}/reprocess/:
+    post:
+      operationId: documents_reprocess_create
+      description: Documents (§29). Every read goes through `visible_documents(user)`.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentEdit'
+          description: ''
+  /api/documents/{id}/similar/:
+    get:
+      operationId: documents_similar_list
+      description: 'Lexical stand-in for §26.6: shared keywords and axes, visible
+        documents only.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentList'
           description: ''
   /api/etablissements/:
     get:
@@ -230,6 +664,9 @@ paths:
   /api/evenements/:
     get:
       operationId: evenements_list
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
       parameters:
       - in: query
         name: a_venir
@@ -284,9 +721,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedEvenementListList'
           description: ''
+    post:
+      operationId: evenements_create
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvenementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvenementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvenementWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementWrite'
+          description: ''
   /api/evenements/{slug}/:
     get:
       operationId: evenements_retrieve
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
       parameters:
       - in: path
         name: slug
@@ -303,6 +771,239 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EvenementDetail'
+          description: ''
+    patch:
+      operationId: evenements_partial_update
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEvenementWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEvenementWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEvenementWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementWrite'
+          description: ''
+    delete:
+      operationId: evenements_destroy
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/evenements/{slug}/fichiers/:
+    post:
+      operationId: evenements_fichiers_create
+      description: Cover image and/or programme PDF (multipart).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvenementFichiersRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementDetail'
+          description: ''
+  /api/evenements/{slug}/photos/:
+    post:
+      operationId: evenements_photos_create
+      description: Add one photo to the gallery (call once per file).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+  /api/evenements/{slug}/photos/{photo_id}/:
+    patch:
+      operationId: evenements_photos_partial_update
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPhotoRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+          description: ''
+    delete:
+      operationId: evenements_photos_destroy
+      description: |-
+        Public read; admin CRUD, cover/programme upload, photo gallery (§3.8, §4.3.4).
+        Writes are admin-only through the default ReadPublicWriteAdmin permission.
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/evenements/{slug}/photos/ordre/:
+    post:
+      operationId: evenements_photos_ordre_create
+      description: 'Reorder the gallery: `ids` in the new order.'
+      parameters:
+      - in: query
+        name: a_venir
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - ATELIER
+          - CONFERENCE
+          - JOURNEE
+          - SEMINAIRE
+        description: |-
+          * `CONFERENCE` - Conférence
+          * `JOURNEE` - Journée de recherche
+          * `SEMINAIRE` - Séminaire
+          * `ATELIER` - Atelier
+      tags:
+      - evenements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdreRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrdreRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrdreRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photo'
           description: ''
   /api/gestion/axes/:
     get:
@@ -4603,6 +5304,82 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/search/:
+    get:
+      operationId: search_retrieve
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: string
+      - in: query
+        name: axe
+        schema:
+          type: string
+      - in: query
+        name: langue
+        schema:
+          type: string
+      - in: query
+        name: membre
+        schema:
+          type: string
+      - in: query
+        name: mode
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: sort
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+          description: ''
+  /api/search/suggest/:
+    get:
+      operationId: search_suggest_retrieve
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuggestResponse'
+          description: ''
   /api/stats/:
     get:
       operationId: stats_retrieve
@@ -4617,6 +5394,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Stats'
+          description: ''
+  /api/themes/:
+    get:
+      operationId: themes_retrieve
+      tags:
+      - themes
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThemesResponse'
           description: ''
   /api/venues/:
     get:
@@ -4948,6 +5740,58 @@ components:
       required:
       - intitule
       - slug
+    AxeRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          maxLength: 255
+      required:
+      - id
+      - intitule
+      - slug
+    AxeRefRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - intitule
+      - slug
+    AxeWrite:
+      type: object
+      properties:
+        axe:
+          type: integer
+        valide:
+          type: boolean
+          default: true
+      required:
+      - axe
+    AxeWriteRequest:
+      type: object
+      properties:
+        axe:
+          type: integer
+        valide:
+          type: boolean
+          default: true
+      required:
+      - axe
     BlankEnum:
       enum:
       - ''
@@ -5137,6 +5981,66 @@ components:
           type: boolean
       required:
       - annee
+    ContactMessageAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nom:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        sujet:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        lu:
+          type: boolean
+        recu_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - email
+      - id
+      - message
+      - nom
+      - recu_le
+      - sujet
+    ContactMessageRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        sujet:
+          type: string
+          minLength: 1
+          maxLength: 200
+        message:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        site_web:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - message
+      - nom
+      - sujet
     Convention:
       type: object
       properties:
@@ -5359,6 +6263,473 @@ components:
       - detail
       - id
       - statut
+      - titre
+    DocumentAuteur:
+      type: object
+      properties:
+        ordre:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        role:
+          $ref: '#/components/schemas/DocumentAuteurRoleEnum'
+        membre:
+          allOf:
+          - $ref: '#/components/schemas/MembreRef'
+          readOnly: true
+        nom_externe:
+          type: string
+          maxLength: 255
+        nom_affiche:
+          type: string
+          readOnly: true
+      required:
+      - membre
+      - nom_affiche
+    DocumentAuteurRequest:
+      type: object
+      properties:
+        ordre:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        role:
+          $ref: '#/components/schemas/DocumentAuteurRoleEnum'
+        nom_externe:
+          type: string
+          maxLength: 255
+    DocumentAuteurRoleEnum:
+      enum:
+      - AUTEUR
+      - DIRECTEUR
+      - ENCADRANT
+      type: string
+      description: |-
+        * `AUTEUR` - Auteur
+        * `DIRECTEUR` - Directeur
+        * `ENCADRANT` - Encadrant
+    DocumentAuteurWrite:
+      type: object
+      properties:
+        membre:
+          type: integer
+          nullable: true
+        nom_externe:
+          type: string
+          maxLength: 255
+        role:
+          allOf:
+          - $ref: '#/components/schemas/DocumentAuteurRoleEnum'
+          default: AUTEUR
+    DocumentAuteurWriteRequest:
+      type: object
+      properties:
+        membre:
+          type: integer
+          nullable: true
+        nom_externe:
+          type: string
+          maxLength: 255
+        role:
+          allOf:
+          - $ref: '#/components/schemas/DocumentAuteurRoleEnum'
+          default: AUTEUR
+    DocumentAxe:
+      type: object
+      properties:
+        axe:
+          allOf:
+          - $ref: '#/components/schemas/AxeRef'
+          readOnly: true
+        score:
+          type: number
+          format: double
+          nullable: true
+        valide:
+          type: boolean
+      required:
+      - axe
+    DocumentAxeRequest:
+      type: object
+      properties:
+        score:
+          type: number
+          format: double
+          nullable: true
+        valide:
+          type: boolean
+    DocumentDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 700
+        type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        langue:
+          type: string
+          maxLength: 5
+        visibilite:
+          $ref: '#/components/schemas/VisibiliteEnum'
+        statut:
+          $ref: '#/components/schemas/DocumentStatutEnum'
+        statut_label:
+          type: string
+          readOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentAuteur'
+          readOnly: true
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeRef'
+          readOnly: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        publie_le:
+          type: string
+          format: date-time
+          nullable: true
+        doi:
+          type: string
+          maxLength: 255
+        resume_auteur_fr:
+          type: string
+        resume_auteur_en:
+          type: string
+        resume_auto:
+          type: string
+        origine_resume:
+          $ref: '#/components/schemas/OrigineResumeEnum'
+        origine_resume_label:
+          type: string
+          readOnly: true
+        nb_pages:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        mots_cles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MotCleDoc'
+          readOnly: true
+        publication:
+          allOf:
+          - $ref: '#/components/schemas/PublicationRef'
+          nullable: true
+          readOnly: true
+        encadrement:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        telechargeable:
+          type: boolean
+          readOnly: true
+      required:
+      - auteurs
+      - axes
+      - cree_le
+      - encadrement
+      - id
+      - mots_cles
+      - origine_resume_label
+      - publication
+      - statut_label
+      - telechargeable
+      - type_label
+    DocumentEdit:
+      type: object
+      description: 'Back-office: verification screen (§25.7). Writable metadata, visibility
+        and links.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 700
+        type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        langue:
+          type: string
+          maxLength: 5
+        visibilite:
+          $ref: '#/components/schemas/VisibiliteEnum'
+        statut:
+          allOf:
+          - $ref: '#/components/schemas/DocumentStatutEnum'
+          readOnly: true
+        statut_label:
+          type: string
+          readOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentAuteur'
+          readOnly: true
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeRef'
+          readOnly: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        publie_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        doi:
+          type: string
+          maxLength: 255
+        resume_auteur_fr:
+          type: string
+        resume_auteur_en:
+          type: string
+        resume_auto:
+          type: string
+        origine_resume:
+          $ref: '#/components/schemas/OrigineResumeEnum'
+        origine_resume_label:
+          type: string
+          readOnly: true
+        nb_pages:
+          type: integer
+          readOnly: true
+          nullable: true
+        mots_cles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MotCleDoc'
+          readOnly: true
+        publication:
+          allOf:
+          - $ref: '#/components/schemas/PublicationRef'
+          nullable: true
+          readOnly: true
+        encadrement:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        telechargeable:
+          type: boolean
+          readOnly: true
+        message_erreur:
+          type: string
+          readOnly: true
+        confiance:
+          readOnly: true
+        visibilite_apres_embargo:
+          oneOf:
+          - $ref: '#/components/schemas/VisibiliteEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        date_fin_embargo:
+          type: string
+          format: date
+          nullable: true
+        attestation_droits:
+          type: boolean
+        attestation_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        version_pipeline:
+          type: string
+          readOnly: true
+        cree_par:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Job'
+          readOnly: true
+        fichiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fichier'
+          readOnly: true
+        doublons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Doublon'
+          readOnly: true
+        axes_tous:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentAxe'
+          readOnly: true
+        publication_id:
+          type: integer
+          nullable: true
+        encadrement_id:
+          type: integer
+          nullable: true
+      required:
+      - attestation_le
+      - auteurs
+      - axes
+      - axes_tous
+      - confiance
+      - cree_le
+      - cree_par
+      - doublons
+      - encadrement
+      - fichiers
+      - id
+      - jobs
+      - message_erreur
+      - mots_cles
+      - nb_pages
+      - origine_resume_label
+      - publication
+      - publie_le
+      - statut
+      - statut_label
+      - telechargeable
+      - type_label
+      - version_pipeline
+    DocumentList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 700
+        type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        langue:
+          type: string
+          maxLength: 5
+        visibilite:
+          $ref: '#/components/schemas/VisibiliteEnum'
+        statut:
+          $ref: '#/components/schemas/DocumentStatutEnum'
+        statut_label:
+          type: string
+          readOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentAuteur'
+          readOnly: true
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeRef'
+          readOnly: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        publie_le:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - auteurs
+      - axes
+      - cree_le
+      - id
+      - statut_label
+      - type_label
+    DocumentRef:
+      type: object
+      properties:
+        id:
+          type: integer
+        titre:
+          type: string
+        annee:
+          type: integer
+          nullable: true
+      required:
+      - annee
+      - id
+      - titre
+    DocumentStatutEnum:
+      enum:
+      - TELEVERSE
+      - EN_TRAITEMENT
+      - A_VERIFIER
+      - PUBLIE
+      - ECHEC
+      - RETIRE
+      type: string
+      description: |-
+        * `TELEVERSE` - Téléversé
+        * `EN_TRAITEMENT` - En traitement
+        * `A_VERIFIER` - À vérifier
+        * `PUBLIE` - Publié
+        * `ECHEC` - Échec de traitement
+        * `RETIRE` - Retiré
+    DocumentTypeEnum:
+      enum:
+      - ARTICLE
+      - CHAPITRE
+      - THESE
+      - MASTERE
+      - RAPPORT
+      type: string
+      description: |-
+        * `ARTICLE` - Article de journal ou de conférence
+        * `CHAPITRE` - Chapitre d'ouvrage
+        * `THESE` - Thèse de doctorat
+        * `MASTERE` - Mémoire de mastère de recherche
+        * `RAPPORT` - Rapport technique
+    Doublon:
+      type: object
+      properties:
+        id:
+          type: integer
+        titre:
+          type: string
+        motif:
+          type: string
+      required:
+      - id
+      - motif
       - titre
     Encadrement:
       type: object
@@ -5635,6 +7006,15 @@ components:
       - titre
       - type
       - type_label
+    EvenementFichiersRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        programme_pdf:
+          type: string
+          format: binary
     EvenementList:
       type: object
       properties:
@@ -5690,6 +7070,220 @@ components:
         * `JOURNEE` - Journée de recherche
         * `SEMINAIRE` - Séminaire
         * `ATELIER` - Atelier
+    EvenementWrite:
+      type: object
+      description: Admin create/update (JSON). Images and the programme PDF go through
+        `fichiers`.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        titre:
+          type: string
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          maxLength: 255
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Intervenant'
+      required:
+      - date_debut
+      - id
+      - slug
+      - titre
+      - type
+    EvenementWriteRequest:
+      type: object
+      description: Admin create/update (JSON). Images and the programme PDF go through
+        `fichiers`.
+      properties:
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          minLength: 1
+          maxLength: 255
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervenantRequest'
+      required:
+      - date_debut
+      - titre
+      - type
+    Extrait:
+      type: object
+      properties:
+        texte:
+          type: string
+          description: HTML-escaped, with <mark> highlights.
+        page:
+          type: integer
+          nullable: true
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+      required:
+      - page
+      - source
+      - texte
+    FacetValue:
+      type: object
+      properties:
+        valeur:
+          type: string
+        libelle:
+          type: string
+        nombre:
+          type: integer
+      required:
+      - libelle
+      - nombre
+      - valeur
+    Facets:
+      type: object
+      properties:
+        type:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        annee:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        langue:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        axe:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        auteur:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        classement:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+      required:
+      - annee
+      - auteur
+      - axe
+      - classement
+      - langue
+      - type
+    Fichier:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        nom_original:
+          type: string
+          maxLength: 255
+        taille_octets:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        sha256:
+          type: string
+          maxLength: 64
+        est_courant:
+          type: boolean
+        televerse_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - sha256
+      - taille_octets
+      - televerse_le
+    FichierRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        nom_original:
+          type: string
+          maxLength: 255
+        taille_octets:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        sha256:
+          type: string
+          minLength: 1
+          maxLength: 64
+        est_courant:
+          type: boolean
+      required:
+      - sha256
+      - taille_octets
+    FileLink:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+      - url
     Format:
       type: object
       properties:
@@ -5940,6 +7534,72 @@ components:
       required:
       - id
       - nom
+    IntervenantRequest:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 255
+        affiliation:
+          type: string
+          maxLength: 255
+        titre_intervention:
+          type: string
+          maxLength: 500
+      required:
+      - nom
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        etape:
+          $ref: '#/components/schemas/TraitementJobEtapeEnum'
+        etape_label:
+          type: string
+          readOnly: true
+        statut:
+          $ref: '#/components/schemas/TraitementJobStatutEnum'
+        tentative:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        message:
+          type: string
+        debut:
+          type: string
+          format: date-time
+          nullable: true
+        fin:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - etape_label
+      - id
+    JobRequest:
+      type: object
+      properties:
+        etape:
+          $ref: '#/components/schemas/TraitementJobEtapeEnum'
+        statut:
+          $ref: '#/components/schemas/TraitementJobStatutEnum'
+        tentative:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        message:
+          type: string
+        debut:
+          type: string
+          format: date-time
+          nullable: true
+        fin:
+          type: string
+          format: date-time
+          nullable: true
     LigneBudget:
       type: object
       properties:
@@ -6018,7 +7678,7 @@ components:
           title: Nom
         role:
           allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/Role368Enum'
           readOnly: true
         membre_slug:
           type: string
@@ -6481,6 +8141,47 @@ components:
       - nom
       - prenom
       - slug
+    MembreRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          maxLength: 120
+        prenom:
+          type: string
+          maxLength: 120
+      required:
+      - id
+      - nom
+      - prenom
+      - slug
+    MembreRefRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          minLength: 1
+          maxLength: 120
+        prenom:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+      - nom
+      - prenom
+      - slug
     MembreSelf:
       type: object
       description: What a researcher may edit on their own page (§3.3.2). Never category,
@@ -6569,6 +8270,21 @@ components:
         * `ACTIF` - Actif
         * `RETRAITE` - Retraité
         * `PARTI` - Parti
+    MotCleDoc:
+      type: object
+      properties:
+        libelle:
+          type: string
+          readOnly: true
+        origine:
+          $ref: '#/components/schemas/OrigineEnum'
+      required:
+      - libelle
+    MotCleDocRequest:
+      type: object
+      properties:
+        origine:
+          $ref: '#/components/schemas/OrigineEnum'
     MotifRequest:
       type: object
       properties:
@@ -6657,6 +8373,35 @@ components:
       - annee
       - reference
       - titre
+    OrdreRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - ids
+    OrigineEnum:
+      enum:
+      - AUTEUR
+      - AUTO
+      - MANUEL
+      type: string
+      description: |-
+        * `AUTEUR` - Auteur
+        * `AUTO` - Automatique
+        * `MANUEL` - Manuel
+    OrigineResumeEnum:
+      enum:
+      - AUTEUR
+      - AUTO
+      - AUCUN
+      type: string
+      description: |-
+        * `AUTEUR` - Résumé de l'auteur
+        * `AUTO` - Résumé automatique (extractif)
+        * `AUCUN` - Aucun
     PaginatedAuditLogList:
       type: object
       required:
@@ -6703,6 +8448,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Brevet'
+    PaginatedContactMessageAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactMessageAdmin'
     PaginatedConventionList:
       type: object
       required:
@@ -6726,6 +8494,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Convention'
+    PaginatedDocumentListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentList'
     PaginatedEncadrementWriteList:
       type: object
       required:
@@ -7085,6 +8876,11 @@ components:
           type: boolean
         soumis_bloquant:
           type: boolean
+    PatchedContactMessageAdminRequest:
+      type: object
+      properties:
+        lu:
+          type: boolean
     PatchedConventionRequest:
       type: object
       properties:
@@ -7136,6 +8932,70 @@ components:
           type: string
           minLength: 1
           maxLength: 40
+    PatchedDocumentEditRequest:
+      type: object
+      description: 'Back-office: verification screen (§25.7). Writable metadata, visibility
+        and links.'
+      properties:
+        titre:
+          type: string
+          maxLength: 700
+        type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        langue:
+          type: string
+          maxLength: 5
+        visibilite:
+          $ref: '#/components/schemas/VisibiliteEnum'
+        doi:
+          type: string
+          maxLength: 255
+        resume_auteur_fr:
+          type: string
+        resume_auteur_en:
+          type: string
+        resume_auto:
+          type: string
+        origine_resume:
+          $ref: '#/components/schemas/OrigineResumeEnum'
+        visibilite_apres_embargo:
+          oneOf:
+          - $ref: '#/components/schemas/VisibiliteEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        date_fin_embargo:
+          type: string
+          format: date
+          nullable: true
+        attestation_droits:
+          type: boolean
+        auteurs_saisis:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentAuteurWriteRequest'
+          writeOnly: true
+        axes_saisis:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeWriteRequest'
+          writeOnly: true
+        mots_cles_saisis:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          writeOnly: true
+        publication_id:
+          type: integer
+          nullable: true
+        encadrement_id:
+          type: integer
+          nullable: true
     PatchedEncadrementWriteRequest:
       type: object
       properties:
@@ -7185,6 +9045,43 @@ components:
         ville:
           type: string
           maxLength: 120
+    PatchedEvenementWriteRequest:
+      type: object
+      description: Admin create/update (JSON). Images and the programme PDF go through
+        `fichiers`.
+      properties:
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          minLength: 1
+          maxLength: 255
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervenantRequest'
     PatchedGabaritRequest:
       type: object
       properties:
@@ -7417,6 +9314,15 @@ components:
         obtenteurs:
           type: string
           maxLength: 500
+    PatchedPhotoRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        legende:
+          type: string
+          maxLength: 255
     PatchedProjetRequest:
       type: object
       properties:
@@ -7640,7 +9546,7 @@ components:
           title: Nom
           maxLength: 150
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/Role368Enum'
         membre:
           type: integer
           nullable: true
@@ -7696,10 +9602,21 @@ components:
           maxLength: 255
         ordre:
           type: integer
-          maximum: 2147483647
-          minimum: 0
+          readOnly: true
       required:
       - id
+      - image
+      - ordre
+    PhotoRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        legende:
+          type: string
+          maxLength: 255
+      required:
       - image
     Projet:
       type: object
@@ -8000,6 +9917,29 @@ components:
       - titre
       - type
       - type_label
+      - venue
+    PublicationRef:
+      type: object
+      properties:
+        id:
+          type: integer
+        titre:
+          type: string
+        annee:
+          type: integer
+        venue:
+          type: string
+          nullable: true
+        classement:
+          type: string
+        source_classement:
+          type: string
+      required:
+      - annee
+      - classement
+      - id
+      - source_classement
+      - titre
       - venue
     PublicationTypeEnum:
       enum:
@@ -8342,7 +10282,7 @@ components:
       required:
       - bilan_propose
       - thematiques_proposees
-    RoleEnum:
+    Role368Enum:
       enum:
       - SUPER_ADMIN
       - ADMIN
@@ -8378,6 +10318,59 @@ components:
         * `VACATIONS` - Vacations
         * `DOCUMENTATION` - Documentation et réseaux
         * `MAINTENANCE` - Maintenance et divers
+    SearchHit:
+      type: object
+      properties:
+        document:
+          $ref: '#/components/schemas/DocumentList'
+        score:
+          type: number
+          format: double
+        titre_html:
+          type: string
+        extrait:
+          allOf:
+          - $ref: '#/components/schemas/Extrait'
+          nullable: true
+      required:
+      - document
+      - extrait
+      - score
+      - titre_html
+    SearchResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        duree_ms:
+          type: integer
+        fuzzy:
+          type: boolean
+        relaxed:
+          type: boolean
+          description: 'No document had every term: OR fallback.'
+        suggestion:
+          type: string
+        facettes:
+          $ref: '#/components/schemas/Facets'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHit'
+      required:
+      - count
+      - duree_ms
+      - facettes
+      - fuzzy
+      - page
+      - page_size
+      - relaxed
+      - results
+      - suggestion
     SiteSettings:
       type: object
       properties:
@@ -8447,6 +10440,14 @@ components:
       required:
       - modifie_le
       - smtp_host
+    SourceEnum:
+      enum:
+      - texte
+      - resume
+      type: string
+      description: |-
+        * `texte` - texte
+        * `resume` - resume
     Stats:
       type: object
       properties:
@@ -8481,6 +10482,44 @@ components:
         * `SAISIE_OUVERTE` - Saisie ouverte
         * `REVUE` - Revue
         * `CLOTUREE` - Clôturée
+    SuggestItem:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SuggestItemTypeEnum'
+        libelle:
+          type: string
+        document_id:
+          type: integer
+          nullable: true
+      required:
+      - document_id
+      - libelle
+      - type
+    SuggestItemTypeEnum:
+      enum:
+      - titre
+      - mot_cle
+      - auteur
+      - theme
+      type: string
+      description: |-
+        * `titre` - titre
+        * `mot_cle` - mot_cle
+        * `auteur` - auteur
+        * `theme` - theme
+    SuggestResponse:
+      type: object
+      properties:
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuggestItem'
+        vouliez_vous_dire:
+          type: string
+      required:
+      - suggestions
+      - vouliez_vous_dire
     TableEnum:
       enum:
       - GRADE_CORPS
@@ -8491,6 +10530,107 @@ components:
         * `GRADE_CORPS` - Grade → corps
         * `INDEXATION_IMPACTEE` - Indexation → publication impactée
         * `CONVENTION_RUBRIQUE` - Type de convention → rubrique
+    ThemeAxe:
+      type: object
+      properties:
+        slug:
+          type: string
+        intitule:
+          type: string
+        description:
+          type: string
+        nombre:
+          type: integer
+        recents:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentRef'
+      required:
+      - description
+      - intitule
+      - nombre
+      - recents
+      - slug
+    ThemeMotCle:
+      type: object
+      properties:
+        libelle:
+          type: string
+        nombre:
+          type: integer
+      required:
+      - libelle
+      - nombre
+    ThemesResponse:
+      type: object
+      properties:
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThemeAxe'
+        mots_cles:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThemeMotCle'
+      required:
+      - axes
+      - mots_cles
+    TraitementJobEtapeEnum:
+      enum:
+      - EXTRACTION
+      - METADONNEES
+      - PASSAGES
+      type: string
+      description: |-
+        * `EXTRACTION` - Extraction du texte
+        * `METADONNEES` - Métadonnées et résumé
+        * `PASSAGES` - Découpage en passages
+    TraitementJobStatutEnum:
+      enum:
+      - EN_ATTENTE
+      - EN_COURS
+      - TERMINE
+      - ECHEC
+      type: string
+      description: |-
+        * `EN_ATTENTE` - En attente
+        * `EN_COURS` - En cours
+        * `TERMINE` - Terminé
+        * `ECHEC` - Échec
+    UploadRequest:
+      type: object
+      properties:
+        fichiers:
+          type: array
+          items:
+            type: string
+            format: binary
+          minItems: 1
+        type:
+          allOf:
+          - $ref: '#/components/schemas/DocumentTypeEnum'
+          default: ARTICLE
+      required:
+      - fichiers
+    UploadResult:
+      type: object
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentList'
+        avertissements:
+          type: array
+          items:
+            type: string
+        erreurs:
+          type: array
+          items:
+            type: string
+      required:
+      - avertissements
+      - documents
+      - erreurs
     UserAdmin:
       type: object
       properties:
@@ -8511,7 +10651,7 @@ components:
           title: Nom
           maxLength: 150
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/Role368Enum'
         membre:
           type: integer
           nullable: true
@@ -8558,7 +10698,7 @@ components:
           title: Nom
           maxLength: 150
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/Role368Enum'
         membre:
           type: integer
           nullable: true
@@ -8652,6 +10792,18 @@ components:
       description: |-
         * `JOURNAL` - Journal
         * `CONFERENCE` - Conférence
+    VisibiliteEnum:
+      enum:
+      - PUBLIC
+      - PUBLIC_RESUME
+      - INTERNE
+      - PRIVE
+      type: string
+      description: |-
+        * `PUBLIC` - Public
+        * `PUBLIC_RESUME` - Public – résumé seul
+        * `INTERNE` - Interne
+        * `PRIVE` - Privé / embargo
   securitySchemes:
     cookieAuth:
       type: apiKey
