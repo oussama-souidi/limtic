@@ -10,6 +10,9 @@ import "./globals.css";
 const sans = Inter({ variable: "--font-sans", subsets: ["latin"] });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
 
+// Every page reads live data from the API, which is not reachable at build time.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { default: `${t.common.labName} — ISI`, template: `%s · ${t.common.labName}` },
   description: t.common.labFullName,

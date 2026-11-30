@@ -5,7 +5,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -526,6 +526,13 @@ class CompletudeView(APIView):
 
 
 # --- generation & download (§17.4–17.5) ------------------------------------------------------
+class FormatSerializer(serializers.Serializer):
+    format = serializers.CharField()
+    nom = serializers.CharField()
+    size = serializers.IntegerField()
+    sha256 = serializers.CharField()
+
+
 class RapportSerializer(serializers.ModelSerializer):
     annee = serializers.IntegerField(source="campagne.annee", read_only=True)
     genere_par_email = serializers.EmailField(source="genere_par.email", read_only=True,
@@ -540,7 +547,8 @@ class RapportSerializer(serializers.ModelSerializer):
         fields = ["id", "annee", "version", "nature", "avec_cin", "remplace", "genere_le",
                   "genere_par_email", "formats", "nb_telechargements"]
 
-    def get_formats(self, obj) -> list[dict]:
+    @extend_schema_field(FormatSerializer(many=True))
+    def get_formats(self, obj):
         return [{"format": k, "nom": v["nom"], "size": v["size"], "sha256": v["sha256"]}
                 for k, v in obj.fichiers.items()]
 

@@ -5641,6 +5641,22 @@ components:
         * `JOURNEE` - Journée de recherche
         * `SEMINAIRE` - Séminaire
         * `ATELIER` - Atelier
+    Format:
+      type: object
+      properties:
+        format:
+          type: string
+        nom:
+          type: string
+        size:
+          type: integer
+        sha256:
+          type: string
+      required:
+      - format
+      - nom
+      - sha256
+      - size
     Gabarit:
       type: object
       properties:
@@ -8235,8 +8251,7 @@ components:
         formats:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/Format'
           readOnly: true
         nb_telechargements:
           type: integer

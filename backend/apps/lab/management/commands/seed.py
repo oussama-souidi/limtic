@@ -50,6 +50,18 @@ class Command(BaseCommand):
         random.seed(42)
 
         if reset:
+            from apps.reports.models import (
+                Brevet,
+                Campagne,
+                Convention,
+                Projet,
+                RapportGenere,
+                StructureIdentite,
+            )
+
+            RapportGenere.objects.all().delete()
+            for model in (Brevet, Convention, Projet, Campagne, StructureIdentite):
+                model.objects.all().delete()
             Publication.objects.all().delete()
             Evenement.objects.all().delete()
             Encadrement.objects.all().delete()
@@ -148,7 +160,7 @@ class Command(BaseCommand):
              "VISAPP", "B"),
             ("Conference on Knowledge-Based and Intelligent Information Systems", "KES", "B"),
         ]]
-        mots = [MotCle.objects.create(libelle=w) for w in [
+        mots = [MotCle.objects.get_or_create(libelle=w)[0] for w in [
             "deep learning", "segmentation", "IoT", "encryption", "transformer", "GNN",
             "explainability", "cloud", "watermarking", "medical imaging", "NLP", "optimisation",
         ]]
@@ -205,6 +217,8 @@ class Command(BaseCommand):
                                        affiliation="Université de Tunis El Manar",
                                        titre_intervention=random.choice(TOPICS))
 
+        self._seed_report(directeur, chercheurs, axes, admin)
+
         chercheur_demo = chercheurs[1]
         email = os.environ.get("SEED_CHERCHEUR_EMAIL", "chercheur@limtic.local")
         if not User.objects.filter(email=email).exists():
@@ -229,3 +243,48 @@ class Command(BaseCommand):
                 first_name="Admin", last_name="LIMTIC",
             )
         return user
+
+    def _seed_report(self, directeur, chercheurs, axes, admin):
+        """Part 2 demo: an open 2025 campaign with identity, summary, budget and a few records."""
+        from apps.reports import rules
+        from apps.reports.models import (
+            Brevet,
+            Campagne,
+            Convention,
+            LigneBudget,
+            Projet,
+            ResumeActivites,
+            StructureIdentite,
+        )
+
+        annee = 2025
+        StructureIdentite.objects.update_or_create(pk=1, defaults={
+            "code": "LR16ES06", "chef": directeur, "email": "limtic@isi.utm.tn",
+            "site_web": "http://localhost", "telephone": "+216 71 000 000"})
+        c = Campagne.objects.create(annee=annee, statut=Campagne.Statut.SAISIE_OUVERTE)
+        ResumeActivites.objects.create(
+            campagne=c, thematiques=rules.thematiques_proposees(),
+            historique="L'équipe de recherche fondée en 2003 à l'ISI a évolué vers le "
+                       "laboratoire LIMTIC (données de démonstration).",
+            bilan="")
+        for i, r in enumerate(LigneBudget.Rubrique.values):
+            LigneBudget.objects.create(campagne=c, rubrique=r,
+                                       credits_disponibles=1000 * (i + 1),
+                                       credits_engages=600 * (i + 1))
+        v = WorkflowStatut.VALIDE
+        b = Brevet.objects.create(annee=annee, type="INNORPI", reference="TN-DEMO-001",
+                                  intitule="Procédé de chiffrement léger (démo)", statut=v,
+                                  cree_par=admin)
+        b.inventeurs.set(chercheurs[:2])
+        Convention.objects.create(annee=annee, reference="Convention démo — entreprise",
+                                  type="SOCIO_ECONOMIQUE", partenaire="Entreprise X",
+                                  statut=v, cree_par=admin)
+        Convention.objects.create(annee=annee, reference="Accord démo — université étrangère",
+                                  type="COOP_INTERNATIONALE", partenaire="Université Y",
+                                  pays="Corée du Sud", statut=WorkflowStatut.SOUMIS,
+                                  cree_par=admin)
+        p = Projet.objects.create(annee=annee - 1, intitule="Projet PRIMA (démo)",
+                                  type="INTERNATIONAL", coordinateur=chercheurs[2],
+                                  date_debut="2024-01-01", date_fin="2027-12-31", axe=axes[3],
+                                  statut=v, cree_par=admin)
+        p.membres.set(chercheurs[2:5])

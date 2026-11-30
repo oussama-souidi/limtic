@@ -1982,6 +1982,12 @@ export interface components {
          * @enum {string}
          */
         EvenementTypeEnum: "CONFERENCE" | "JOURNEE" | "SEMINAIRE" | "ATELIER";
+        Format: {
+            format: string;
+            nom: string;
+            size: number;
+            sha256: string;
+        };
         Gabarit: {
             readonly id: number;
             version: string;
@@ -2962,9 +2968,7 @@ export interface components {
             readonly genere_le: string;
             /** Format: email */
             readonly genere_par_email: string;
-            readonly formats: {
-                [key: string]: unknown;
-            }[];
+            readonly formats: components["schemas"]["Format"][];
             readonly nb_telechargements: number;
         };
         /**

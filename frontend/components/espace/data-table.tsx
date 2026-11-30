@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Page } from "@/lib/api/send";
+import { cn } from "@/lib/utils";
 import { t } from "@/messages/fr";
 
 export type Column<T> = { header: string; cell: (row: T) => React.ReactNode; className?: string };
@@ -83,7 +84,7 @@ export function DataTable<T extends { id?: number | string }>({
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                 >
                   {columns.map((c) => (
-                    <TableCell key={c.header} className={c.className}>{c.cell(row)}</TableCell>
+                    <TableCell key={c.header} className={cn("whitespace-normal", c.className)}>{c.cell(row)}</TableCell>
                   ))}
                 </TableRow>
               ))
