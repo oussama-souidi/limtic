@@ -1,0 +1,86 @@
+name: limtic
+
+x-backend-env: &backend-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,api}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost}
+  POSTGRES_HOST: db
+  POSTGRES_DB: ${POSTGRES_DB:-limtic}
+  POSTGRES_USER: ${POSTGRES_USER:-limtic}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  CIN_ENCRYPTION_KEY: ${CIN_ENCRYPTION_KEY:?set CIN_ENCRYPTION_KEY in .env}
+  SMTP_HOST: mail
+  SMTP_PORT: 1025
+  MEDIA_ROOT: /data/media
+  PRIVATE_ROOT: /data/private
+  SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@limtic.local}
+  SEED_CHERCHEUR_EMAIL: ${SEED_CHERCHEUR_EMAIL:-chercheur@limtic.local}
+  SEED_PASSWORD: ${SEED_PASSWORD:-limtic-dev-password}
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    ports: ["${HTTP_PORT:-80}:80"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+    depends_on: [web, api]
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - media:/data/media
+      - private:/data/private
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/stats/')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  # Dev B: add the `worker` service here (same image as api, runs the document-processing queue).
+
+  db:
+    # Postgres 18 + pg_search (BM25) + pgvector. Pinned: upgrading pg_search may need a reindex.
+    image: paradedb/paradedb:0.27.1-pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-limtic}
+      POSTGRES_USER: ${POSTGRES_USER:-limtic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  mail:
+    image: axllent/mailpit:v1.29
+    ports: ["127.0.0.1:8025:8025"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  media:
+  private:

@@ -1,0 +1,35 @@
+export const common = {
+  labName: "LIMTIC",
+  labFullName:
+    "Laboratoire d'Informatique, Modélisation et Traitement de l'Information et de la Connaissance",
+  institution: "Institut Supérieur d'Informatique — Université de Tunis El Manar",
+  nav: {
+    home: "Accueil",
+    researchers: "Chercheurs",
+    publications: "Publications",
+    axes: "Axes de recherche",
+    events: "Événements",
+    search: "Recherche documentaire",
+    contact: "Contact",
+    login: "Connexion",
+    myspace: "Mon espace",
+    logout: "Déconnexion",
+    menu: "Menu",
+    skip: "Aller au contenu",
+  },
+  actions: {
+    search: "Rechercher",
+    filter: "Filtrer",
+    reset: "Réinitialiser",
+    seeAll: "Tout voir",
+    previous: "Précédent",
+    next: "Suivant",
+  },
+  states: {
+    empty: "Aucun résultat.",
+    error: "Une erreur est survenue. Réessayez plus tard.",
+    loading: "Chargement…",
+  },
+  theme: { toggle: "Changer de thème" },
+  footer: { rights: "Tous droits réservés." },
+} as const;

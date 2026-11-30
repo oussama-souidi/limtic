@@ -1,0 +1,19 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Django: API, Swagger, admin and its static files
+	@django path /api/* /django-admin/* /static/*
+	handle @django {
+		reverse_proxy api:8000
+	}
+
+	# Public media only (photos, logos). Private files are never in this folder.
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

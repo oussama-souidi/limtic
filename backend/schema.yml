@@ -1,0 +1,1537 @@
+openapi: 3.0.3
+info:
+  title: LIMTIC API
+  version: 0.1.0
+paths:
+  /api/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      description: Sets the csrftoken cookie; the frontend sends it back in X-CSRFToken.
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/axes/:
+    get:
+      operationId: axes_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - axes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Axe'
+          description: ''
+  /api/axes/{slug}/:
+    get:
+      operationId: axes_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - axes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Axe'
+          description: ''
+  /api/etablissements/:
+    get:
+      operationId: etablissements_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - etablissements
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Etablissement'
+          description: ''
+  /api/etablissements/{id}/:
+    get:
+      operationId: etablissements_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) etablissement.
+        required: true
+      tags:
+      - etablissements
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Etablissement'
+          description: ''
+  /api/evenements/:
+    get:
+      operationId: evenements_list
+      parameters:
+      - in: query
+        name: a_venir
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - ATELIER
+          - CONFERENCE
+          - JOURNEE
+          - SEMINAIRE
+        description: |-
+          * `CONFERENCE` - Conférence
+          * `JOURNEE` - Journée de recherche
+          * `SEMINAIRE` - Séminaire
+          * `ATELIER` - Atelier
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEvenementListList'
+          description: ''
+  /api/evenements/{slug}/:
+    get:
+      operationId: evenements_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvenementDetail'
+          description: ''
+  /api/membres/:
+    get:
+      operationId: membres_list
+      parameters:
+      - in: query
+        name: annee_inscription
+        schema:
+          type: integer
+      - in: query
+        name: axe
+        schema:
+          type: string
+      - in: query
+        name: categorie
+        schema:
+          type: string
+          enum:
+          - CADRE_ASSIMILE
+          - DOCTORANT
+          - ENSEIGNANT_CHERCHEUR
+          - MASTERIEN
+        description: |-
+          * `ENSEIGNANT_CHERCHEUR` - Enseignant-chercheur permanent
+          * `CADRE_ASSIMILE` - Cadre équivalent assistant
+          * `DOCTORANT` - Doctorant
+          * `MASTERIEN` - Étudiant en mastère de recherche
+      - in: query
+        name: encadrant
+        schema:
+          type: string
+      - in: query
+        name: est_directeur
+        schema:
+          type: boolean
+      - in: query
+        name: grade
+        schema:
+          type: string
+          enum:
+          - ASSISTANT
+          - ASSISTANT_TECHNOLOGUE
+          - AUTRE
+          - MA
+          - MC
+          - MT
+          - PES
+          - TECHNOLOGUE
+        description: |-
+          * `PES` - Professeur d'Enseignement Supérieur
+          * `MC` - Maître de Conférences
+          * `MT` - Maître Technologue
+          * `MA` - Maître Assistant
+          * `TECHNOLOGUE` - Technologue
+          * `ASSISTANT_TECHNOLOGUE` - Assistant Technologue
+          * `ASSISTANT` - Assistant
+          * `AUTRE` - Autre
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: promotion
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - ACTIF
+          - PARTI
+          - RETRAITE
+        description: |-
+          * `ACTIF` - Actif
+          * `RETRAITE` - Retraité
+          * `PARTI` - Parti
+      tags:
+      - membres
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMembreListList'
+          description: ''
+  /api/membres/{slug}/:
+    get:
+      operationId: membres_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - membres
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembreDetail'
+          description: ''
+  /api/publications/:
+    get:
+      operationId: publications_list
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - in: query
+        name: annee_max
+        schema:
+          type: integer
+      - in: query
+        name: annee_min
+        schema:
+          type: integer
+      - in: query
+        name: auteur
+        schema:
+          type: string
+      - in: query
+        name: axe
+        schema:
+          type: string
+      - in: query
+        name: classement
+        schema:
+          type: string
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - CHAPITRE
+          - CONF_INT
+          - CONF_NAT
+          - JOURNAL
+          - OUVRAGE
+          - RAPPORT
+        description: |-
+          * `JOURNAL` - Article de journal
+          * `CONF_INT` - Conférence internationale
+          * `CONF_NAT` - Conférence nationale
+          * `CHAPITRE` - Chapitre d'ouvrage
+          * `OUVRAGE` - Ouvrage scientifique
+          * `RAPPORT` - Rapport technique
+      tags:
+      - publications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicationListList'
+          description: ''
+  /api/publications/{id}/:
+    get:
+      operationId: publications_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - publications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationDetail'
+          description: ''
+  /api/stats/:
+    get:
+      operationId: stats_retrieve
+      tags:
+      - stats
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+          description: ''
+  /api/venues/:
+    get:
+      operationId: venues_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - venues
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVenueList'
+          description: ''
+  /api/venues/{id}/:
+    get:
+      operationId: venues_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) venue.
+        required: true
+      tags:
+      - venues
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+          description: ''
+components:
+  schemas:
+    Auteur:
+      type: object
+      properties:
+        ordre:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        membre:
+          allOf:
+          - $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        nom_externe:
+          type: string
+          maxLength: 255
+      required:
+      - membre
+      - ordre
+    Axe:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        responsables:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        actif:
+          type: boolean
+        nb_membres:
+          type: integer
+          readOnly: true
+        nb_publications:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - intitule
+      - nb_membres
+      - nb_publications
+      - responsables
+      - slug
+    AxeLite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        intitule:
+          type: string
+          maxLength: 255
+      required:
+      - id
+      - intitule
+      - slug
+    BlankEnum:
+      enum:
+      - ''
+    Encadrement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/EncadrementTypeEnum'
+        sujet:
+          type: string
+          maxLength: 500
+        etudiant:
+          allOf:
+          - $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        encadrants:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreLite'
+          readOnly: true
+        annee_premiere_inscription:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        promotion:
+          type: string
+          description: Ex. 2025-2026 (mastère).
+          maxLength: 20
+        statut:
+          $ref: '#/components/schemas/EncadrementStatutEnum'
+        date_soutenance:
+          type: string
+          format: date
+          nullable: true
+        mention:
+          type: string
+          maxLength: 60
+      required:
+      - annee_premiere_inscription
+      - encadrants
+      - etudiant
+      - id
+      - sujet
+      - type
+    EncadrementStatutEnum:
+      enum:
+      - EN_COURS
+      - SOUTENU
+      - ABANDON
+      type: string
+      description: |-
+        * `EN_COURS` - En cours
+        * `SOUTENU` - Soutenu / diplômé
+        * `ABANDON` - Abandon
+    EncadrementTypeEnum:
+      enum:
+      - THESE
+      - MASTERE
+      type: string
+      description: |-
+        * `THESE` - Thèse de doctorat
+        * `MASTERE` - Mastère de recherche
+    Etablissement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 255
+        universite:
+          type: string
+          maxLength: 255
+        ville:
+          type: string
+          maxLength: 120
+      required:
+      - id
+      - nom
+      - universite
+    EvenementDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 300
+          pattern: ^[-a-zA-Z0-9_]+$
+        titre:
+          type: string
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        image:
+          type: string
+          format: uri
+          nullable: true
+        statut:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          description: HTML (éditeur riche)
+        programme:
+          type: string
+          description: HTML
+        programme_pdf:
+          type: string
+          format: uri
+          nullable: true
+        organise_par_labo:
+          type: boolean
+        organisateurs:
+          type: string
+          maxLength: 255
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Photo'
+          readOnly: true
+        intervenants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Intervenant'
+          readOnly: true
+      required:
+      - date_debut
+      - id
+      - intervenants
+      - photos
+      - slug
+      - statut
+      - titre
+      - type
+      - type_label
+    EvenementList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 300
+          pattern: ^[-a-zA-Z0-9_]+$
+        titre:
+          type: string
+          maxLength: 300
+        type:
+          $ref: '#/components/schemas/EvenementTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        date_debut:
+          type: string
+          format: date-time
+        date_fin:
+          type: string
+          format: date-time
+          nullable: true
+        lieu:
+          type: string
+          maxLength: 255
+        image:
+          type: string
+          format: uri
+          nullable: true
+        statut:
+          type: string
+          readOnly: true
+      required:
+      - date_debut
+      - id
+      - slug
+      - statut
+      - titre
+      - type
+      - type_label
+    EvenementTypeEnum:
+      enum:
+      - CONFERENCE
+      - JOURNEE
+      - SEMINAIRE
+      - ATELIER
+      type: string
+      description: |-
+        * `CONFERENCE` - Conférence
+        * `JOURNEE` - Journée de recherche
+        * `SEMINAIRE` - Séminaire
+        * `ATELIER` - Atelier
+    GradeEnum:
+      enum:
+      - PES
+      - MC
+      - MT
+      - MA
+      - TECHNOLOGUE
+      - ASSISTANT_TECHNOLOGUE
+      - ASSISTANT
+      - AUTRE
+      type: string
+      description: |-
+        * `PES` - Professeur d'Enseignement Supérieur
+        * `MC` - Maître de Conférences
+        * `MT` - Maître Technologue
+        * `MA` - Maître Assistant
+        * `TECHNOLOGUE` - Technologue
+        * `ASSISTANT_TECHNOLOGUE` - Assistant Technologue
+        * `ASSISTANT` - Assistant
+        * `AUTRE` - Autre
+    IndexationEnum:
+      enum:
+      - WOS_JCR
+      - SCOPUS
+      - AUTRE
+      - AUCUNE
+      type: string
+      description: |-
+        * `WOS_JCR` - WOS / JCR
+        * `SCOPUS` - Scopus
+        * `AUTRE` - Autre
+        * `AUCUNE` - Aucune
+    Intervenant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nom:
+          type: string
+          maxLength: 255
+        affiliation:
+          type: string
+          maxLength: 255
+        titre_intervention:
+          type: string
+          maxLength: 500
+      required:
+      - id
+      - nom
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: E-mail
+        first_name:
+          type: string
+          readOnly: true
+          title: Prénom
+        last_name:
+          type: string
+          readOnly: true
+          title: Nom
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        membre_slug:
+          type: string
+          readOnly: true
+      required:
+      - email
+      - first_name
+      - id
+      - last_name
+      - membre_slug
+      - role
+    MembreCategorieEnum:
+      enum:
+      - ENSEIGNANT_CHERCHEUR
+      - CADRE_ASSIMILE
+      - DOCTORANT
+      - MASTERIEN
+      type: string
+      description: |-
+        * `ENSEIGNANT_CHERCHEUR` - Enseignant-chercheur permanent
+        * `CADRE_ASSIMILE` - Cadre équivalent assistant
+        * `DOCTORANT` - Doctorant
+        * `MASTERIEN` - Étudiant en mastère de recherche
+    MembreDetail:
+      type: object
+      description: Public profile. Never includes CIN.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          maxLength: 120
+        prenom:
+          type: string
+          maxLength: 120
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        grade_label:
+          type: string
+          readOnly: true
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        categorie_label:
+          type: string
+          readOnly: true
+        specialite:
+          type: string
+          maxLength: 255
+        statut:
+          $ref: '#/components/schemas/MembreStatutEnum'
+        est_directeur:
+          type: boolean
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeLite'
+          readOnly: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        telephone:
+          type: string
+          maxLength: 30
+        bureau:
+          type: string
+          maxLength: 60
+        biographie:
+          type: string
+        mot_du_directeur:
+          type: string
+          description: HTML, page du directeur uniquement.
+        orcid:
+          type: string
+          maxLength: 40
+        google_scholar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        researchgate_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        etablissement:
+          allOf:
+          - $ref: '#/components/schemas/Etablissement'
+          readOnly: true
+        encadrements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Encadrement'
+          readOnly: true
+        inscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Encadrement'
+          readOnly: true
+      required:
+      - axes
+      - categorie
+      - categorie_label
+      - encadrements
+      - etablissement
+      - grade_label
+      - id
+      - inscriptions
+      - nom
+      - prenom
+      - slug
+    MembreList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          maxLength: 120
+        prenom:
+          type: string
+          maxLength: 120
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        grade_label:
+          type: string
+          readOnly: true
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        categorie_label:
+          type: string
+          readOnly: true
+        specialite:
+          type: string
+          maxLength: 255
+        statut:
+          $ref: '#/components/schemas/MembreStatutEnum'
+        est_directeur:
+          type: boolean
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeLite'
+          readOnly: true
+      required:
+      - axes
+      - categorie
+      - categorie_label
+      - grade_label
+      - id
+      - nom
+      - prenom
+      - slug
+    MembreLite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        nom:
+          type: string
+          maxLength: 120
+        prenom:
+          type: string
+          maxLength: 120
+        grade:
+          oneOf:
+          - $ref: '#/components/schemas/GradeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        grade_label:
+          type: string
+          readOnly: true
+        categorie:
+          $ref: '#/components/schemas/MembreCategorieEnum'
+        photo:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - categorie
+      - grade_label
+      - id
+      - nom
+      - prenom
+      - slug
+    MembreStatutEnum:
+      enum:
+      - ACTIF
+      - RETRAITE
+      - PARTI
+      type: string
+      description: |-
+        * `ACTIF` - Actif
+        * `RETRAITE` - Retraité
+        * `PARTI` - Parti
+    PaginatedEvenementListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvenementList'
+    PaginatedMembreListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreList'
+    PaginatedPublicationListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicationList'
+    PaginatedVenueList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Venue'
+    Photo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+        legende:
+          type: string
+          maxLength: 255
+        ordre:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - image
+    PublicationDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/PublicationTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 700
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        venue:
+          allOf:
+          - $ref: '#/components/schemas/Venue'
+          readOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Auteur'
+          readOnly: true
+        doi:
+          type: string
+          nullable: true
+          maxLength: 255
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        classement:
+          type: string
+          description: Q1–Q4, A*, A, B, C
+          maxLength: 4
+        source_classement:
+          type: string
+          maxLength: 40
+        citations:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        featured:
+          type: boolean
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeLite'
+          readOnly: true
+        resume:
+          type: string
+        volume:
+          type: string
+          maxLength: 30
+        numero:
+          type: string
+          maxLength: 30
+        pages:
+          type: string
+          maxLength: 30
+        lieu:
+          type: string
+          maxLength: 255
+        editeur:
+          type: string
+          maxLength: 255
+        titre_ouvrage:
+          type: string
+          maxLength: 500
+        isbn:
+          type: string
+          maxLength: 20
+        numero_rapport:
+          type: string
+          maxLength: 60
+        institution:
+          type: string
+          maxLength: 255
+        indexation:
+          oneOf:
+          - $ref: '#/components/schemas/IndexationEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        mots_cles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - annee
+      - auteurs
+      - axes
+      - id
+      - mots_cles
+      - titre
+      - type
+      - type_label
+      - venue
+    PublicationList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/PublicationTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 700
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        venue:
+          allOf:
+          - $ref: '#/components/schemas/Venue'
+          readOnly: true
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Auteur'
+          readOnly: true
+        doi:
+          type: string
+          nullable: true
+          maxLength: 255
+        url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        classement:
+          type: string
+          description: Q1–Q4, A*, A, B, C
+          maxLength: 4
+        source_classement:
+          type: string
+          maxLength: 40
+        citations:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        featured:
+          type: boolean
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxeLite'
+          readOnly: true
+      required:
+      - annee
+      - auteurs
+      - axes
+      - id
+      - titre
+      - type
+      - type_label
+      - venue
+    PublicationTypeEnum:
+      enum:
+      - JOURNAL
+      - CONF_INT
+      - CONF_NAT
+      - CHAPITRE
+      - OUVRAGE
+      - RAPPORT
+      type: string
+      description: |-
+        * `JOURNAL` - Article de journal
+        * `CONF_INT` - Conférence internationale
+        * `CONF_NAT` - Conférence nationale
+        * `CHAPITRE` - Chapitre d'ouvrage
+        * `OUVRAGE` - Ouvrage scientifique
+        * `RAPPORT` - Rapport technique
+    RoleEnum:
+      enum:
+      - SUPER_ADMIN
+      - ADMIN
+      - CHERCHEUR
+      - MEMBRE
+      type: string
+      description: |-
+        * `SUPER_ADMIN` - Super-administrateur
+        * `ADMIN` - Administrateur
+        * `CHERCHEUR` - Chercheur
+        * `MEMBRE` - Membre (visiteur authentifié)
+    Stats:
+      type: object
+      properties:
+        chercheurs:
+          type: integer
+        doctorants:
+          type: integer
+        masteriens:
+          type: integer
+        publications:
+          type: integer
+        evenements_a_venir:
+          type: integer
+        axes:
+          type: integer
+      required:
+      - axes
+      - chercheurs
+      - doctorants
+      - evenements_a_venir
+      - masteriens
+      - publications
+    Venue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/VenueTypeEnum'
+        nom:
+          type: string
+          maxLength: 500
+        acronyme:
+          type: string
+          maxLength: 40
+        issn:
+          type: string
+          maxLength: 20
+        facteur_impact:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,3})?$
+          nullable: true
+        quartile:
+          type: string
+          description: Q1–Q4 (Scimago)
+          maxLength: 2
+        snip:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,3})?$
+          nullable: true
+        classement_core:
+          type: string
+          description: A*, A, B, C
+          maxLength: 3
+      required:
+      - id
+      - nom
+      - type
+    VenueTypeEnum:
+      enum:
+      - JOURNAL
+      - CONFERENCE
+      type: string
+      description: |-
+        * `JOURNAL` - Journal
+        * `CONFERENCE` - Conférence
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

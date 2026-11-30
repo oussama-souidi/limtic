@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { Inter, Source_Serif_4 } from "next/font/google";
+import { Footer } from "@/components/site/footer";
+import { Header } from "@/components/site/header";
+import { ThemeProvider } from "@/components/site/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { t } from "@/messages/fr";
+import "./globals.css";
+
+const sans = Inter({ variable: "--font-sans", subsets: ["latin"] });
+const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: { default: `${t.common.labName} — ISI`, template: `%s · ${t.common.labName}` },
+  description: t.common.labFullName,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="fr" suppressHydrationWarning className={`${sans.variable} ${serif.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <ThemeProvider>
+          <a
+            href="#contenu"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2"
+          >
+            {t.common.nav.skip}
+          </a>
+          <Header />
+          <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+            {children}
+          </main>
+          <Footer />
+          <Toaster />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
