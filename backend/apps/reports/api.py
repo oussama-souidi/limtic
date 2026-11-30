@@ -706,3 +706,56 @@ class ImportView(APIView):
         audit(request.user, "import", entity=f"reports.{categorie}",
               diff={"importees": result["importees"], "lignes": len(result["lignes"])})
         return Response(result)
+
+
+class MyActivityView(APIView):
+    """Individual activity sheet (§17.6, RA-28): own validated contributions, never CIN."""
+
+    permission_classes = [IsStaffRole]
+
+    @extend_schema(responses={(200, "application/octet-stream"): bytes})
+    def get(self, request):
+        import io
+
+        from django.http import HttpResponse
+        from docx import Document
+
+        from apps.lab.models import Encadrement
+
+        m = request.user.membre
+        if not m:
+            return Response({"detail": "Aucune fiche membre liée à ce compte."}, status=404)
+        annee = int(request.query_params.get("year") or timezone.now().year)
+        ok = [S.VALIDE, S.VERROUILLE]
+        doc = Document()
+        doc.add_heading(f"Fiche d'activité {annee} — {m.prenom} {m.nom.upper()}", level=0)
+        doc.add_paragraph("Document personnel — ne fait pas partie du rapport officiel.")
+
+        def section(title, items):
+            doc.add_heading(f"{title} ({len(items)})", level=1)
+            for it in items:
+                doc.add_paragraph(it, style="List Bullet")
+            if not items:
+                doc.add_paragraph("—")
+
+        pubs = Publication.objects.filter(annee=annee, statut__in=ok,
+                                          auteurs__membre=m).distinct().select_related("venue")
+        section("Publications", [f"{p.titre}. {p.venue.nom if p.venue else p.titre_ouvrage} "
+                                 f"({p.annee}) — {p.get_type_display()}" for p in pubs])
+        section("Brevets", [f"{b.reference} — {b.intitule}" for b in Brevet.objects.filter(
+            annee=annee, statut__in=ok, inventeurs=m)])
+        enc = Encadrement.objects.filter(encadrants=m).select_related("etudiant")
+        section("Thèses encadrées", [f"{e.etudiant.prenom} {e.etudiant.nom} — {e.sujet} "
+                                     f"({e.get_statut_display()})" for e in enc.filter(type="THESE")])
+        section("Mastères encadrés", [f"{e.etudiant.prenom} {e.etudiant.nom} — {e.sujet} "
+                                      f"({e.get_statut_display()})"
+                                      for e in enc.filter(type="MASTERE")])
+        section("Projets coordonnés", [p.intitule for p in Projet.objects.filter(
+            coordinateur=m, statut__in=ok)])
+        buf = io.BytesIO()
+        doc.save(buf)
+        resp = HttpResponse(buf.getvalue(), content_type="application/vnd.openxmlformats-"
+                            "officedocument.wordprocessingml.document")
+        resp["Content-Disposition"] = f'attachment; filename="fiche_activite_{annee}_{m.slug}.docx"'
+        audit(request.user, "download", m, diff={"fiche_activite": annee})
+        return resp

@@ -267,3 +267,13 @@ def test_import_reports_bad_lines(superadmin):
                         {"fichier": SimpleUploadedFile("p.csv", csv_.encode())},
                         format="multipart")
     assert r.json()["importees"] == 0 and r.json()["lignes"][0]["statut"] == "rejetee"
+
+
+def test_my_activity_sheet(dataset):
+    a1 = dataset["directeur"]
+    User.objects.create_user("me@x.tn", "s3cret-pass!", role=User.Role.CHERCHEUR, membre=a1)
+    api = login(client_(), "me@x.tn")
+    r = api.get(f"/api/report/me/activity/?year={N}")
+    assert r.status_code == 200
+    text = "\n".join(p.text for p in Document(io.BytesIO(r.content)).paragraphs)
+    assert "Publications (3)" in text and "10000001" not in text

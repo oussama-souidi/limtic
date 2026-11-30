@@ -4586,6 +4586,23 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/report/me/activity/:
+    get:
+      operationId: report_me_activity_retrieve
+      description: 'Individual activity sheet (§17.6, RA-28): own validated contributions,
+        never CIN.'
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/stats/:
     get:
       operationId: stats_retrieve

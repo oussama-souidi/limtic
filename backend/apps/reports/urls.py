@@ -27,5 +27,6 @@ urlpatterns = [
     path("<int:annee>/tables/<str:code>/csv/", api.TableCsvView.as_view()),
     path("files/<int:pk>/download/", api.DownloadView.as_view()),
     path("import/<str:categorie>/", api.ImportView.as_view()),
+    path("me/activity/", api.MyActivityView.as_view()),
     *router.urls,
 ]

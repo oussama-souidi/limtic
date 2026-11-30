@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { TextAreaField, TextField, formValues } from "@/components/espace/fields";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { send, type FieldErrors } from "@/lib/api/send";
@@ -43,6 +44,9 @@ export default function ProfilPage() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <EspaceTitle title={`${me.prenom} ${me.nom}`}>
+        <a href={`/api/report/me/activity/?year=${new Date().getFullYear()}`} className={buttonVariants({ variant: "outline" })}>
+          <Download /> {p.activity(new Date().getFullYear())}
+        </a>
         <Button type="submit" disabled={pending}>{pending ? t.espace.actions.saving : t.espace.actions.save}</Button>
       </EspaceTitle>
       <p className="text-sm text-muted-foreground">{p.help}</p>

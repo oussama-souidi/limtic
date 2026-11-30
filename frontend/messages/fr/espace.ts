@@ -207,6 +207,7 @@ export const espace = {
   profile: {
     title: "Ma fiche",
     help: "Ces informations apparaissent sur votre page publique.",
+    activity: (y: number) => `Fiche d'activité ${y}`,
     noMember: "Aucune fiche membre n'est liée à votre compte. Contactez un administrateur.",
   },
 } as const;
