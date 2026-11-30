@@ -85,6 +85,8 @@ export const espace = {
     axes: "Axes de recherche",
     account: "Compte",
     importReport: "Rapport d'import",
+    motDirecteur: "Mot du directeur",
+    motDirecteurHelp: "Affiché sur la page « Directeur » si ce membre est le directeur. Paragraphes séparés par une ligne vide.",
     line: "Ligne",
   },
   publications: {

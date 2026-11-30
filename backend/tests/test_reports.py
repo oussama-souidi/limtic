@@ -216,3 +216,20 @@ def test_budget_and_fiche_workflow(dataset, superadmin):
     s = {x["code"]: x["valeur"] for x in superadmin.get(f"/api/report/{N}/summary/").json()}
     assert s["brevets"] == "1"
     assert r.post("/api/report/fiches/conventions/", {}, format="json").status_code == 403
+
+
+def test_deadline_reminders(dataset):
+    from datetime import timedelta
+
+    from django.core import mail
+    from django.core.management import call_command
+    from django.utils import timezone
+
+    Campagne.objects.create(annee=N, statut="SAISIE_OUVERTE",
+                            date_echeance=timezone.localdate() + timedelta(days=7))
+    lazy = mk("Lazy", "ENSEIGNANT_CHERCHEUR", "MA")
+    User.objects.create_user("lazy@x.tn", "x", role=User.Role.CHERCHEUR, membre=lazy)
+    User.objects.create_user("busy@x.tn", "x", role=User.Role.CHERCHEUR,
+                             membre=Membre.objects.get(nom="Prof"))  # has validated pubs
+    call_command("rappels_campagne")
+    assert [m.to for m in mail.outbox] == [["lazy@x.tn"]]

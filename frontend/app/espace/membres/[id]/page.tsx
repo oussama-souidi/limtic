@@ -103,6 +103,7 @@ export default function MembreFormPage() {
         <TextField name="researchgate_url" type="url" label="ResearchGate" defaultValue={v?.researchgate_url} errors={errors} />
         <TextField name="linkedin_url" type="url" label="LinkedIn" defaultValue={v?.linkedin_url} errors={errors} />
         <TextAreaField name="biographie" label={m.biographie} defaultValue={v?.biographie} errors={errors} className="md:col-span-2" />
+        <TextAreaField name="mot_du_directeur" label={m.motDirecteur} help={m.motDirecteurHelp} rows={8} defaultValue={v?.mot_du_directeur} errors={errors} className="md:col-span-2" />
       </section>
     </form>
   );

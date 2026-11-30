@@ -29,6 +29,10 @@ make seed            # or: docker compose exec api python manage.py seed
 | http://localhost/django-admin/ | Django admin (raw data, super-admin only) |
 | http://localhost:8025 | Mailpit (e-mails sent by the app) |
 
+Optional environment variables:
+- `SITE_URL`: public URL used in e-mail links. The default is `http://localhost`.
+- `GOTENBERG_URL`: set by Compose to the `gotenberg` service, which converts DOCX to PDF. If it is empty, PDF generation is skipped.
+
 Demo accounts (fake data, dev only):
 - `admin@limtic.local` is the super-admin.
 - `chercheur@limtic.local` is a researcher.
@@ -73,6 +77,7 @@ Useful commands:
 | `make test-back` | pytest (needs `docker compose up -d db`) |
 | `make test-front` | lint + typecheck + production build |
 | `make schema` | regenerate `backend/schema.yml` and `frontend/lib/api/schema.d.ts` after API changes |
+| `docker compose exec api python manage.py rappels_campagne` | send report-deadline reminders (run daily, e.g. from cron) |
 
 ## Repository layout
 
@@ -84,6 +89,7 @@ backend/   Django project
   apps/lab       Membre, Etablissement, AxeRecherche, Encadrement, seed command
   apps/publications  Publication, PublicationAuteur, Venue, MotCle
   apps/events    Evenement, Photo, Intervenant
+  apps/reports   Part 2: campaigns, report forms, rules/checks, DOCX/PDF/XLSX generation
 frontend/  Next.js app
   app/           routes (public pages, /connexion, /espace back-office)
   components/site     public UI building blocks

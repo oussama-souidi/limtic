@@ -4,6 +4,7 @@ import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { ThemeProvider } from "@/components/site/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { api } from "@/lib/api/server";
 import { t } from "@/messages/fr";
 import "./globals.css";
 
@@ -13,10 +14,16 @@ const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
 // Every page reads live data from the API, which is not reachable at build time.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { default: `${t.common.labName} — ISI`, template: `%s · ${t.common.labName}` },
-  description: t.common.labFullName,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // SEO fields are editable in /espace/parametres (§4.3.6); fall back to static strings.
+  const { data: s } = await api.GET("/api/parametres/").catch(() => ({ data: undefined }));
+  const name = s?.nom_labo || t.common.labName;
+  return {
+    title: { default: s?.seo_titre || `${name} — ISI`, template: `%s · ${name}` },
+    description: s?.seo_description || s?.nom_complet || t.common.labFullName,
+    keywords: s?.seo_mots_cles || undefined,
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
