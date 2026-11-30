@@ -893,18 +893,6 @@ paths:
         description: Quel champ utiliser pour classer les résultats.
         schema:
           type: string
-      - name: page
-        required: false
-        in: query
-        description: Un numéro de page de l'ensemble des résultats.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Nombre de résultats à retourner par page.
-        schema:
-          type: integer
       - name: search
         required: false
         in: query
@@ -951,7 +939,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedPhotoList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photo'
           description: ''
   /api/membres/:
     get:
@@ -3010,29 +3000,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MembreList'
-    PaginatedPhotoList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/Photo'
     PaginatedPublicationListList:
       type: object
       required:

@@ -95,7 +95,7 @@ class EvenementViewSet(viewsets.ModelViewSet):
         return Response(PhotoSerializer(photo, context={"request": request}).data)
 
     @extend_schema(request=OrdreSerializer, responses=PhotoSerializer(many=True))
-    @action(detail=True, methods=["post"], url_path="photos/ordre")
+    @action(detail=True, methods=["post"], url_path="photos/ordre", pagination_class=None)
     @transaction.atomic
     def ordre(self, request, slug=None):
         """Reorder the gallery: `ids` in the new order."""

@@ -50,6 +50,8 @@ export const events = {
     speaker: { nom: "Nom", affiliation: "Affiliation", titre: "Titre de l'intervention" },
     addSpeaker: "Ajouter un intervenant",
     remove: "Retirer",
+    moveUp: "Déplacer avant",
+    moveDown: "Déplacer après",
     photos: "Photos",
     addPhotos: "Ajouter des photos",
     caption: "Légende",

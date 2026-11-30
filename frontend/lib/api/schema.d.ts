@@ -1219,21 +1219,6 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["MembreList"][];
         };
-        PaginatedPhotoList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["Photo"][];
-        };
         PaginatedPublicationListList: {
             /** @example 123 */
             count: number;
@@ -2280,10 +2265,6 @@ export interface operations {
                 a_venir?: boolean;
                 /** @description Quel champ utiliser pour classer les résultats. */
                 ordering?: string;
-                /** @description Un numéro de page de l'ensemble des résultats. */
-                page?: number;
-                /** @description Nombre de résultats à retourner par page. */
-                page_size?: number;
                 /** @description Un terme de recherche. */
                 search?: string;
                 /**
@@ -2313,7 +2294,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedPhotoList"];
+                    "application/json": components["schemas"]["Photo"][];
                 };
             };
         };
