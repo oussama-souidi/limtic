@@ -199,7 +199,8 @@ def extract_metadata(path, extracted: Extracted, *, is_thesis=False, detect=None
         sizes = [s for _, s in lines]
         biggest = max(sizes)
         title_idx = [i for i, (_, s) in enumerate(lines) if s >= biggest - 0.5]
-        meta.titre = " ".join(lines[i][0] for i in title_idx)[:700]
+        meta.titre = re.sub(r"(\w)- (\w)", r"\1-\2",
+                            " ".join(lines[i][0] for i in title_idx))[:700]
         median = sorted(sizes)[len(sizes) // 2]
         meta.confiance["titre"] = "vert" if biggest >= 1.3 * median and len(meta.titre) > 8 \
             else "orange"

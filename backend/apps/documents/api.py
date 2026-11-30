@@ -1,9 +1,6 @@
-import hashlib
-from pathlib import Path
 
 import django_filters
 from django.conf import settings
-from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -15,14 +12,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.audit import audit
-from apps.core.files import private_path, signed_url
+from apps.core.files import signed_url
 from apps.lab.models import AxeRecherche
 from apps.publications.models import MotCle
 
 from . import search as engine
 from .access import can_download, can_edit, is_admin, searchable_documents, visible_documents
-from .models import Document, DocumentAuteur, DocumentFichier
-from .pipeline import enqueue, resume_step
+from .models import Document, DocumentAuteur
+from .pipeline import enqueue, resume_step, store_upload
 from .serializers import (
     DocumentDetailSerializer,
     DocumentEditSerializer,
@@ -117,7 +114,7 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             if head != b"%PDF-":
                 errors.append(f"{f.name} : ce n'est pas un fichier PDF.")
                 continue
-            doc, dup = self._store(f, data.validated_data["type"])
+            doc, dup = store_upload(request.user, f, data.validated_data["type"])
             created.append(doc)
             if dup:
                 warnings.append(f"{f.name} : fichier identique déjà déposé (document #{dup}).")
@@ -128,28 +125,6 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             "avertissements": warnings, "erreurs": errors,
         }, status=status_code)
 
-    @transaction.atomic
-    def _store(self, f, doc_type):
-        sha = hashlib.sha256()
-        for chunk in f.chunks():
-            sha.update(chunk)
-        digest = sha.hexdigest()
-        dup = DocumentFichier.objects.filter(sha256=digest).values_list("document_id",
-                                                                         flat=True).first()
-        doc = Document.objects.create(type=doc_type, cree_par=self.request.user)
-        rel = f"documents/{doc.pk}/v1-{digest[:16]}.pdf"
-        path = private_path(rel)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("wb") as out:
-            for chunk in f.chunks():
-                out.write(chunk)
-        DocumentFichier.objects.create(
-            document=doc, chemin=rel, nom_original=Path(f.name).name[:255], taille_octets=f.size,
-            sha256=digest, televerse_par=self.request.user,
-        )
-        audit(self.request.user, "upload", doc, diff={"fichier": f.name, "sha256": digest})
-        enqueue(doc)
-        return doc, dup
 
     def partial_update(self, request, *args, **kwargs):
         doc = self._editable()

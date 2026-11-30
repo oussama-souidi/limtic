@@ -5,15 +5,18 @@ Each step is one `TraitementJob` row. The worker locks a pending row with
 retried up to 3 times, then the document goes to ECHEC; reprocessing resumes at that step.
 """
 
+import hashlib
 import logging
 from datetime import timedelta
 from functools import cache
+from pathlib import Path
 
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.audit import audit
 from apps.core.files import private_path
 
 from . import extraction
@@ -21,6 +24,7 @@ from .models import (
     PIPELINE_VERSION,
     Document,
     DocumentAuteur,
+    DocumentFichier,
     DocumentMotCle,
     Passage,
     TraitementJob,
@@ -135,6 +139,31 @@ def resume_step(doc: Document) -> str:
     return failed.etape if failed else TraitementJob.Etape.EXTRACTION
 
 
+@transaction.atomic
+def store_upload(user, f, doc_type):
+    """Save an uploaded PDF under PRIVATE_ROOT, create the document and queue it."""
+    sha = hashlib.sha256()
+    for chunk in f.chunks():
+        sha.update(chunk)
+    digest = sha.hexdigest()
+    dup = DocumentFichier.objects.filter(sha256=digest).values_list("document_id",
+                                                                     flat=True).first()
+    doc = Document.objects.create(type=doc_type, cree_par=user)
+    rel = f"documents/{doc.pk}/v1-{digest[:16]}.pdf"
+    path = private_path(rel)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as out:
+        for chunk in f.chunks():
+            out.write(chunk)
+    DocumentFichier.objects.create(
+        document=doc, chemin=rel, nom_original=Path(f.name).name[:255], taille_octets=f.size,
+        sha256=digest, televerse_par=user,
+    )
+    audit(user, "upload", doc, diff={"fichier": f.name, "sha256": digest})
+    enqueue(doc)
+    return doc, dup
+
+
 def _notify(doc: Document):
     user = doc.cree_par
     if not (user and user.email):
@@ -193,8 +222,6 @@ def process_one() -> bool:
 
 def lift_embargoes() -> int:
     """Switch documents whose embargo ended to their planned visibility (§23.2)."""
-    from apps.core.audit import audit
-
     today = timezone.localdate()
     count = 0
     due = Document.objects.filter(date_fin_embargo__lte=today).exclude(visibilite_apres_embargo="")
