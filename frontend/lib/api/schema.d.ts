@@ -1980,44 +1980,7 @@ export interface operations {
     };
     documents_similar_list: {
         parameters: {
-            query?: {
-                annee?: number;
-                cree_par?: number;
-                langue?: string;
-                mine?: boolean;
-                /** @description Quel champ utiliser pour classer les résultats. */
-                ordering?: string;
-                /** @description Un numéro de page de l'ensemble des résultats. */
-                page?: number;
-                /** @description Nombre de résultats à retourner par page. */
-                page_size?: number;
-                /** @description Un terme de recherche. */
-                search?: string;
-                /**
-                 * @description * `TELEVERSE` - Téléversé
-                 *     * `EN_TRAITEMENT` - En traitement
-                 *     * `A_VERIFIER` - À vérifier
-                 *     * `PUBLIE` - Publié
-                 *     * `ECHEC` - Échec de traitement
-                 *     * `RETIRE` - Retiré
-                 */
-                statut?: "A_VERIFIER" | "ECHEC" | "EN_TRAITEMENT" | "PUBLIE" | "RETIRE" | "TELEVERSE";
-                /**
-                 * @description * `ARTICLE` - Article de journal ou de conférence
-                 *     * `CHAPITRE` - Chapitre d'ouvrage
-                 *     * `THESE` - Thèse de doctorat
-                 *     * `MASTERE` - Mémoire de mastère de recherche
-                 *     * `RAPPORT` - Rapport technique
-                 */
-                type?: "ARTICLE" | "CHAPITRE" | "MASTERE" | "RAPPORT" | "THESE";
-                /**
-                 * @description * `PUBLIC` - Public
-                 *     * `PUBLIC_RESUME` - Public – résumé seul
-                 *     * `INTERNE` - Interne
-                 *     * `PRIVE` - Privé / embargo
-                 */
-                visibilite?: "INTERNE" | "PRIVE" | "PUBLIC" | "PUBLIC_RESUME";
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description Un(une) valeur entière unique identifiant ce(cette) document. */
@@ -2032,7 +1995,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedDocumentListList"];
+                    "application/json": components["schemas"]["DocumentList"][];
                 };
             };
         };

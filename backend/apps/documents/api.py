@@ -190,7 +190,7 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         return Response({"url": signed_url(fichier.chemin, filename=name)})
 
     @extend_schema(responses=DocumentListSerializer(many=True))
-    @action(detail=True, methods=["get"])
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def similar(self, request, pk=None):
         """Lexical stand-in for §26.6: shared keywords and axes, visible documents only."""
         doc = self.get_object()

@@ -529,100 +529,12 @@ paths:
       description: 'Lexical stand-in for §26.6: shared keywords and axes, visible
         documents only.'
       parameters:
-      - in: query
-        name: annee
-        schema:
-          type: integer
-      - in: query
-        name: cree_par
-        schema:
-          type: number
       - in: path
         name: id
         schema:
           type: integer
         description: Un(une) valeur entière unique identifiant ce(cette) document.
         required: true
-      - in: query
-        name: langue
-        schema:
-          type: string
-      - in: query
-        name: mine
-        schema:
-          type: boolean
-      - name: ordering
-        required: false
-        in: query
-        description: Quel champ utiliser pour classer les résultats.
-        schema:
-          type: string
-      - name: page
-        required: false
-        in: query
-        description: Un numéro de page de l'ensemble des résultats.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Nombre de résultats à retourner par page.
-        schema:
-          type: integer
-      - name: search
-        required: false
-        in: query
-        description: Un terme de recherche.
-        schema:
-          type: string
-      - in: query
-        name: statut
-        schema:
-          type: string
-          enum:
-          - A_VERIFIER
-          - ECHEC
-          - EN_TRAITEMENT
-          - PUBLIE
-          - RETIRE
-          - TELEVERSE
-        description: |-
-          * `TELEVERSE` - Téléversé
-          * `EN_TRAITEMENT` - En traitement
-          * `A_VERIFIER` - À vérifier
-          * `PUBLIE` - Publié
-          * `ECHEC` - Échec de traitement
-          * `RETIRE` - Retiré
-      - in: query
-        name: type
-        schema:
-          type: string
-          enum:
-          - ARTICLE
-          - CHAPITRE
-          - MASTERE
-          - RAPPORT
-          - THESE
-        description: |-
-          * `ARTICLE` - Article de journal ou de conférence
-          * `CHAPITRE` - Chapitre d'ouvrage
-          * `THESE` - Thèse de doctorat
-          * `MASTERE` - Mémoire de mastère de recherche
-          * `RAPPORT` - Rapport technique
-      - in: query
-        name: visibilite
-        schema:
-          type: string
-          enum:
-          - INTERNE
-          - PRIVE
-          - PUBLIC
-          - PUBLIC_RESUME
-        description: |-
-          * `PUBLIC` - Public
-          * `PUBLIC_RESUME` - Public – résumé seul
-          * `INTERNE` - Interne
-          * `PRIVE` - Privé / embargo
       tags:
       - documents
       security:
@@ -633,7 +545,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedDocumentListList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentList'
           description: ''
   /api/etablissements/:
     get:
