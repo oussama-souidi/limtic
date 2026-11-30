@@ -20,3 +20,40 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.user} {self.action} {self.entity}"
+
+
+class SiteSettings(models.Model):
+    """Global site parameters (§4.3.6). Singleton: always use `SiteSettings.load()`."""
+
+    nom_labo = models.CharField(max_length=60, default="LIMTIC")
+    nom_complet = models.CharField(
+        max_length=255,
+        default="Laboratoire d'Informatique, Modélisation et Traitement de l'Information et de "
+        "la Connaissance",
+    )
+    logo = models.ImageField(upload_to="site/", blank=True)
+    couleur_primaire = models.CharField(max_length=7, blank=True, help_text="#RRGGBB (optionnel)")
+    seo_titre = models.CharField(max_length=120, blank=True)
+    seo_description = models.CharField(max_length=300, blank=True)
+    seo_mots_cles = models.CharField(max_length=300, blank=True)
+    adresse = models.TextField(blank=True, default="Institut Supérieur d'Informatique, Ariana")
+    telephone = models.CharField(max_length=40, blank=True)
+    email_contact = models.EmailField(blank=True)
+    site_web = models.URLField(blank=True)
+    facebook_url = models.URLField(blank=True)
+    linkedin_url = models.URLField(blank=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "paramètres du site"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+    def __str__(self):
+        return self.nom_labo

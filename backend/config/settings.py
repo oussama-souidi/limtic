@@ -35,7 +35,7 @@ INSTALLED_APPS = [
     "apps.lab",
     "apps.publications",
     "apps.events",
-    # Dev A: Part 2 (annual report) — add "apps.reports" here
+    "apps.reports",  # Dev A: Part 2 (annual report)
     # Dev B: Part 3 (documents & search) — add "apps.documents" here
 ]
 
@@ -121,6 +121,8 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "LIMTIC <no-reply@limtic.local>")
 # Public URL of the site, used in e-mails (invitation, password reset).
 SITE_URL = env("SITE_URL", "http://localhost").rstrip("/")
 PASSWORD_RESET_TIMEOUT = 3 * 24 * 3600
+# DOCX → PDF conversion service (Part 2). Empty = PDF generation disabled.
+GOTENBERG_URL = env("GOTENBERG_URL", "")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -134,6 +136,8 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "config.pagination.PageNumberPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # `?format=docx|pdf|zip` is a business parameter (§17.7), not DRF content negotiation.
+    "URL_FORMAT_OVERRIDE": None,
     "DEFAULT_THROTTLE_RATES": {"login": "10/min", "contact": "5/min"},
 }
 

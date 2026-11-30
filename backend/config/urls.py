@@ -3,6 +3,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
+from apps.core.api import PublicSettingsView
 from apps.core.files import PrivateFileView
 from apps.events.api import EvenementViewSet
 from apps.lab.api import (
@@ -29,10 +30,11 @@ urlpatterns = [
     path("api/auth/", include("apps.accounts.urls")),
     path("api/stats/", StatsView.as_view(), name="stats"),
     path("api/directeur/", DirecteurView.as_view(), name="directeur"),  # Dev A
+    path("api/parametres/", PublicSettingsView.as_view(), name="settings"),  # Dev A
     path("api/files/<str:token>/", PrivateFileView.as_view(), name="private-file"),
     path("api/gestion/", include("config.gestion_urls")),  # Dev A: back-office
     path("api/", include(router.urls)),
-    # path("api/", include("apps.reports.urls")),    # Dev A
+    path("api/report/", include("apps.reports.urls")),  # Dev A
     # path("api/", include("apps.documents.urls")),  # Dev B
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),

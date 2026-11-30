@@ -163,6 +163,8 @@ class Encadrement(models.Model):
     etudiant = models.ForeignKey(Membre, on_delete=models.CASCADE, related_name="inscriptions")
     type = models.CharField(max_length=10, choices=Type.choices)
     sujet = models.CharField(max_length=500)
+    # Final title of the thesis / dissertation once defended (F13 / F14).
+    titre = models.CharField(max_length=500, blank=True)
     encadrants = models.ManyToManyField(Membre, related_name="encadrements")
     annee_premiere_inscription = models.PositiveIntegerField()
     promotion = models.CharField(max_length=20, blank=True, help_text="Ex. 2025-2026 (mastère).")

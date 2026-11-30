@@ -192,7 +192,7 @@ class EncadrementWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Encadrement
         fields = [
-            "id", "etudiant", "etudiant_detail", "type", "sujet", "encadrants",
+            "id", "etudiant", "etudiant_detail", "type", "sujet", "titre", "encadrants",
             "encadrants_detail", "annee_premiere_inscription", "promotion", "statut",
             "date_soutenance", "mention",
         ]

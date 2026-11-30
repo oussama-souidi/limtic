@@ -11,6 +11,7 @@ x-backend-env: &backend-env
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
   CIN_ENCRYPTION_KEY: ${CIN_ENCRYPTION_KEY:?set CIN_ENCRYPTION_KEY in .env}
   SMTP_HOST: mail
+  GOTENBERG_URL: http://gotenberg:3000
   SMTP_PORT: 1025
   MEDIA_ROOT: /data/media
   PRIVATE_ROOT: /data/private
@@ -73,6 +74,11 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+    restart: unless-stopped
+
+  # Dev A: DOCX → PDF conversion for the annual report (LibreOffice inside).
+  gotenberg:
+    image: gotenberg/gotenberg:8
     restart: unless-stopped
 
   mail:

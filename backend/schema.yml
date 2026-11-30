@@ -1051,6 +1051,88 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/gestion/journal/:
+    get:
+      operationId: gestion_journal_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: depuis
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: entity
+        schema:
+          type: string
+      - in: query
+        name: jusqu
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: user
+        schema:
+          type: integer
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/gestion/journal/{id}/:
+    get:
+      operationId: gestion_journal_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) audit log.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
   /api/gestion/membres/:
     get:
       operationId: gestion_membres_list
@@ -1362,6 +1444,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/MembreSelf'
           description: ''
+  /api/gestion/parametres/:
+    get:
+      operationId: gestion_parametres_retrieve
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
+    patch:
+      operationId: gestion_parametres_partial_update
+      tags:
+      - gestion
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
   /api/gestion/publications/:
     get:
       operationId: gestion_publications_list
@@ -1667,6 +1787,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+  /api/gestion/tableau-de-bord/:
+    get:
+      operationId: gestion_tableau_de_bord_retrieve
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
           description: ''
   /api/gestion/venues/:
     get:
@@ -1981,6 +2115,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/MembreDetail'
           description: ''
+  /api/parametres/:
+    get:
+      operationId: parametres_retrieve
+      tags:
+      - parametres
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
   /api/publications/:
     get:
       operationId: publications_list
@@ -2115,6 +2264,2296 @@ paths:
               schema:
                 type: string
           description: ''
+  /api/report/{annee}/budget/:
+    get:
+      operationId: report_budget_list
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LigneBudget'
+          description: ''
+    put:
+      operationId: report_budget_update
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/LigneBudgetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/LigneBudgetRequest'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/LigneBudgetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LigneBudget'
+          description: ''
+  /api/report/{annee}/checks/:
+    get:
+      operationId: report_checks_retrieve
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/report/{annee}/completude/:
+    get:
+      operationId: report_completude_retrieve
+      description: Completeness per category and per researcher (RA-19).
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/report/{annee}/generate/:
+    post:
+      operationId: report_generate_create
+      description: Director / super-admin only (§17.4). Final = closed campaign +
+        no blocking check.
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rapport'
+          description: ''
+  /api/report/{annee}/preview/:
+    get:
+      operationId: report_preview_retrieve
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/report/{annee}/resume/:
+    get:
+      operationId: report_resume_retrieve
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resume'
+          description: ''
+    patch:
+      operationId: report_resume_partial_update
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedResumeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedResumeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedResumeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resume'
+          description: ''
+  /api/report/{annee}/summary/:
+    get:
+      operationId: report_summary_retrieve
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/report/{annee}/tables/{code}/csv/:
+    get:
+      operationId: report_tables_csv_retrieve
+      description: CSV export of one table (RA-14). CIN only for super-admins.
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/report/{annee}/telechargements/:
+    get:
+      operationId: report_telechargements_retrieve
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/report/{annee}/versions/:
+    get:
+      operationId: report_versions_list
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rapport'
+          description: ''
+  /api/report/campagnes/:
+    get:
+      operationId: report_campagnes_list
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campagne'
+          description: ''
+    post:
+      operationId: report_campagnes_create
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampagneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampagneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampagneRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campagne'
+          description: ''
+  /api/report/campagnes/{annee}/:
+    get:
+      operationId: report_campagnes_retrieve
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campagne'
+          description: ''
+    put:
+      operationId: report_campagnes_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampagneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampagneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampagneRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campagne'
+          description: ''
+    patch:
+      operationId: report_campagnes_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCampagneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCampagneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCampagneRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campagne'
+          description: ''
+    delete:
+      operationId: report_campagnes_destroy
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/campagnes/{annee}/statut/:
+    patch:
+      operationId: report_campagnes_statut_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStatutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStatutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStatutRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campagne'
+          description: ''
+  /api/report/correspondances/:
+    get:
+      operationId: report_correspondances_list
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: table
+        schema:
+          type: string
+          enum:
+          - CONVENTION_RUBRIQUE
+          - GRADE_CORPS
+          - INDEXATION_IMPACTEE
+        description: |-
+          * `GRADE_CORPS` - Grade → corps
+          * `INDEXATION_IMPACTEE` - Indexation → publication impactée
+          * `CONVENTION_RUBRIQUE` - Type de convention → rubrique
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Correspondance'
+          description: ''
+    post:
+      operationId: report_correspondances_create
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrespondanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CorrespondanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CorrespondanceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correspondance'
+          description: ''
+  /api/report/correspondances/{id}/:
+    get:
+      operationId: report_correspondances_retrieve
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) table correspondance.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correspondance'
+          description: ''
+    put:
+      operationId: report_correspondances_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) table correspondance.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrespondanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CorrespondanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CorrespondanceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correspondance'
+          description: ''
+    patch:
+      operationId: report_correspondances_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) table correspondance.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCorrespondanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCorrespondanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCorrespondanceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Correspondance'
+          description: ''
+    delete:
+      operationId: report_correspondances_destroy
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) table correspondance.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/fiches/brevets/:
+    get:
+      operationId: report_fiches_brevets_list
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - VERROUILLE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `SOUMIS` - Soumis
+          * `VALIDE` - Validé / publié
+          * `VERROUILLE` - Verrouillé
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBrevetList'
+          description: ''
+    post:
+      operationId: report_fiches_brevets_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrevetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrevetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrevetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+  /api/report/fiches/brevets/{id}/:
+    get:
+      operationId: report_fiches_brevets_retrieve
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+    put:
+      operationId: report_fiches_brevets_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrevetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrevetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrevetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+    patch:
+      operationId: report_fiches_brevets_partial_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBrevetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBrevetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBrevetRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+    delete:
+      operationId: report_fiches_brevets_destroy
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/fiches/brevets/{id}/rejeter/:
+    post:
+      operationId: report_fiches_brevets_rejeter_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+  /api/report/fiches/brevets/{id}/soumettre/:
+    post:
+      operationId: report_fiches_brevets_soumettre_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+  /api/report/fiches/brevets/{id}/valider/:
+    post:
+      operationId: report_fiches_brevets_valider_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) brevet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brevet'
+          description: ''
+  /api/report/fiches/conventions/:
+    get:
+      operationId: report_fiches_conventions_list
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - VERROUILLE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `SOUMIS` - Soumis
+          * `VALIDE` - Validé / publié
+          * `VERROUILLE` - Verrouillé
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConventionList'
+          description: ''
+    post:
+      operationId: report_fiches_conventions_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConventionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConventionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConventionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+  /api/report/fiches/conventions/{id}/:
+    get:
+      operationId: report_fiches_conventions_retrieve
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+    put:
+      operationId: report_fiches_conventions_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConventionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConventionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConventionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+    patch:
+      operationId: report_fiches_conventions_partial_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConventionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedConventionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedConventionRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+    delete:
+      operationId: report_fiches_conventions_destroy
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/fiches/conventions/{id}/rejeter/:
+    post:
+      operationId: report_fiches_conventions_rejeter_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+  /api/report/fiches/conventions/{id}/soumettre/:
+    post:
+      operationId: report_fiches_conventions_soumettre_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+  /api/report/fiches/conventions/{id}/valider/:
+    post:
+      operationId: report_fiches_conventions_valider_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) convention.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convention'
+          description: ''
+  /api/report/fiches/habilitations/:
+    get:
+      operationId: report_fiches_habilitations_list
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - VERROUILLE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `SOUMIS` - Soumis
+          * `VALIDE` - Validé / publié
+          * `VERROUILLE` - Verrouillé
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHabilitationList'
+          description: ''
+    post:
+      operationId: report_fiches_habilitations_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabilitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HabilitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HabilitationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+  /api/report/fiches/habilitations/{id}/:
+    get:
+      operationId: report_fiches_habilitations_retrieve
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+    put:
+      operationId: report_fiches_habilitations_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabilitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HabilitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HabilitationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+    patch:
+      operationId: report_fiches_habilitations_partial_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHabilitationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHabilitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHabilitationRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+    delete:
+      operationId: report_fiches_habilitations_destroy
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/fiches/habilitations/{id}/rejeter/:
+    post:
+      operationId: report_fiches_habilitations_rejeter_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+  /api/report/fiches/habilitations/{id}/soumettre/:
+    post:
+      operationId: report_fiches_habilitations_soumettre_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+  /api/report/fiches/habilitations/{id}/valider/:
+    post:
+      operationId: report_fiches_habilitations_valider_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) habilitation.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habilitation'
+          description: ''
+  /api/report/fiches/obtentions/:
+    get:
+      operationId: report_fiches_obtentions_list
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - VERROUILLE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `SOUMIS` - Soumis
+          * `VALIDE` - Validé / publié
+          * `VERROUILLE` - Verrouillé
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedObtentionVegetaleList'
+          description: ''
+    post:
+      operationId: report_fiches_obtentions_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObtentionVegetaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ObtentionVegetaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ObtentionVegetaleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+  /api/report/fiches/obtentions/{id}/:
+    get:
+      operationId: report_fiches_obtentions_retrieve
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+    put:
+      operationId: report_fiches_obtentions_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObtentionVegetaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ObtentionVegetaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ObtentionVegetaleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+    patch:
+      operationId: report_fiches_obtentions_partial_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedObtentionVegetaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedObtentionVegetaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedObtentionVegetaleRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+    delete:
+      operationId: report_fiches_obtentions_destroy
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/fiches/obtentions/{id}/rejeter/:
+    post:
+      operationId: report_fiches_obtentions_rejeter_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+  /api/report/fiches/obtentions/{id}/soumettre/:
+    post:
+      operationId: report_fiches_obtentions_soumettre_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+  /api/report/fiches/obtentions/{id}/valider/:
+    post:
+      operationId: report_fiches_obtentions_valider_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) obtention
+          vegetale.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObtentionVegetale'
+          description: ''
+  /api/report/fiches/projets/:
+    get:
+      operationId: report_fiches_projets_list
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: query
+        name: annee
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: statut
+        schema:
+          type: string
+          enum:
+          - BROUILLON
+          - SOUMIS
+          - VALIDE
+          - VERROUILLE
+        description: |-
+          * `BROUILLON` - Brouillon
+          * `SOUMIS` - Soumis
+          * `VALIDE` - Validé / publié
+          * `VERROUILLE` - Verrouillé
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjetList'
+          description: ''
+    post:
+      operationId: report_fiches_projets_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProjetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProjetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+  /api/report/fiches/projets/{id}/:
+    get:
+      operationId: report_fiches_projets_retrieve
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+    put:
+      operationId: report_fiches_projets_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProjetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProjetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+    patch:
+      operationId: report_fiches_projets_partial_update
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProjetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProjetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProjetRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+    delete:
+      operationId: report_fiches_projets_destroy
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/fiches/projets/{id}/rejeter/:
+    post:
+      operationId: report_fiches_projets_rejeter_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MotifRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+  /api/report/fiches/projets/{id}/soumettre/:
+    post:
+      operationId: report_fiches_projets_soumettre_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+  /api/report/fiches/projets/{id}/valider/:
+    post:
+      operationId: report_fiches_projets_valider_create
+      description: 'Researchers: their own drafts (draft → submit). Admins: everything
+        + validate/reject.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) projet.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projet'
+          description: ''
+  /api/report/files/{id}/download/:
+    get:
+      operationId: report_files_download_retrieve
+      description: Returns a 10-minute signed link; 403 if the role may not get this
+        version (§17.4).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/report/gabarits/:
+    get:
+      operationId: report_gabarits_list
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Gabarit'
+          description: ''
+    post:
+      operationId: report_gabarits_create
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GabaritRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GabaritRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GabaritRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gabarit'
+          description: ''
+  /api/report/gabarits/{id}/:
+    get:
+      operationId: report_gabarits_retrieve
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) gabarit rapport.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gabarit'
+          description: ''
+    put:
+      operationId: report_gabarits_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) gabarit rapport.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GabaritRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GabaritRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GabaritRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gabarit'
+          description: ''
+    patch:
+      operationId: report_gabarits_partial_update
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) gabarit rapport.
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGabaritRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGabaritRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGabaritRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gabarit'
+          description: ''
+    delete:
+      operationId: report_gabarits_destroy
+      description: 'DRF mixin: logs create / update / destroy with a field-level diff.
+        CIN is masked.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) gabarit rapport.
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/report/identite/:
+    get:
+      operationId: report_identite_retrieve
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identite'
+          description: ''
+    patch:
+      operationId: report_identite_partial_update
+      tags:
+      - report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIdentiteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIdentiteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIdentiteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identite'
+          description: ''
   /api/stats/:
     get:
       operationId: stats_retrieve
@@ -2192,6 +4631,40 @@ paths:
           description: ''
 components:
   schemas:
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        user_email:
+          type: string
+          format: email
+          readOnly: true
+        action:
+          type: string
+          maxLength: 40
+        entity:
+          type: string
+          maxLength: 80
+        entity_id:
+          type: string
+          maxLength: 64
+        label:
+          type: string
+          maxLength: 255
+        diff:
+          nullable: true
+      required:
+      - action
+      - created_at
+      - entity
+      - id
+      - user_email
     Auteur:
       type: object
       properties:
@@ -2429,6 +4902,415 @@ components:
     BlankEnum:
       enum:
       - ''
+    Brevet:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        statut:
+          type: string
+          readOnly: true
+        motif_rejet:
+          type: string
+          readOnly: true
+        cree_par_email:
+          type: string
+          format: email
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        valide_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/BrevetTypeEnum'
+        reference:
+          type: string
+          maxLength: 60
+        intitule:
+          type: string
+          maxLength: 500
+        inventeurs_externes:
+          type: string
+          maxLength: 500
+        etat:
+          oneOf:
+          - $ref: '#/components/schemas/EtatEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        cree_par:
+          type: integer
+          readOnly: true
+          nullable: true
+        inventeurs:
+          type: array
+          items:
+            type: integer
+      required:
+      - annee
+      - cree_le
+      - cree_par
+      - cree_par_email
+      - id
+      - intitule
+      - inventeurs
+      - modifie_le
+      - motif_rejet
+      - reference
+      - statut
+      - type
+      - valide_le
+    BrevetRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        type:
+          $ref: '#/components/schemas/BrevetTypeEnum'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 60
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 500
+        inventeurs_externes:
+          type: string
+          maxLength: 500
+        etat:
+          oneOf:
+          - $ref: '#/components/schemas/EtatEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        inventeurs:
+          type: array
+          items:
+            type: integer
+      required:
+      - annee
+      - intitule
+      - inventeurs
+      - reference
+      - type
+    BrevetTypeEnum:
+      enum:
+      - INNORPI
+      - PCT
+      - AUTRE
+      type: string
+      description: |-
+        * `INNORPI` - INNORPI
+        * `PCT` - PCT
+        * `AUTRE` - Autre
+    Campagne:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        statut:
+          allOf:
+          - $ref: '#/components/schemas/StatutE20Enum'
+          readOnly: true
+        date_debut_saisie:
+          type: string
+          format: date
+          nullable: true
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        date_arrete_budget:
+          type: string
+          format: date
+          nullable: true
+        doctorants_soutenus_dans_effectif:
+          type: boolean
+        ii3_inclut_articles_non_impactes:
+          type: boolean
+        iii3_inclut_projets:
+          type: boolean
+        soumis_bloquant:
+          type: boolean
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - annee
+      - cree_le
+      - id
+      - statut
+    CampagneRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        date_debut_saisie:
+          type: string
+          format: date
+          nullable: true
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        date_arrete_budget:
+          type: string
+          format: date
+          nullable: true
+        doctorants_soutenus_dans_effectif:
+          type: boolean
+        ii3_inclut_articles_non_impactes:
+          type: boolean
+        iii3_inclut_projets:
+          type: boolean
+        soumis_bloquant:
+          type: boolean
+      required:
+      - annee
+    Convention:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        statut:
+          type: string
+          readOnly: true
+        motif_rejet:
+          type: string
+          readOnly: true
+        cree_par_email:
+          type: string
+          format: email
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        valide_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/ConventionTypeEnum'
+        partenaire:
+          type: string
+          maxLength: 255
+        pays:
+          type: string
+          maxLength: 80
+        secteur:
+          type: string
+          maxLength: 120
+        objet:
+          type: string
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        fichier:
+          type: string
+          maxLength: 255
+        cree_par:
+          type: integer
+          readOnly: true
+          nullable: true
+        responsable:
+          type: integer
+          nullable: true
+      required:
+      - annee
+      - cree_le
+      - cree_par
+      - cree_par_email
+      - id
+      - modifie_le
+      - motif_rejet
+      - reference
+      - statut
+      - type
+      - valide_le
+    ConventionRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/ConventionTypeEnum'
+        partenaire:
+          type: string
+          maxLength: 255
+        pays:
+          type: string
+          maxLength: 80
+        secteur:
+          type: string
+          maxLength: 120
+        objet:
+          type: string
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        fichier:
+          type: string
+          maxLength: 255
+        responsable:
+          type: integer
+          nullable: true
+      required:
+      - annee
+      - reference
+      - type
+    ConventionTypeEnum:
+      enum:
+      - SOCIO_ECONOMIQUE
+      - COOP_INTERNATIONALE
+      - AUTRE
+      type: string
+      description: |-
+        * `SOCIO_ECONOMIQUE` - Milieu socio-économique
+        * `COOP_INTERNATIONALE` - Coopération scientifique internationale
+        * `AUTRE` - Autre
+    Correspondance:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        table:
+          $ref: '#/components/schemas/TableEnum'
+        cle:
+          type: string
+          maxLength: 40
+        valeur:
+          type: string
+          maxLength: 40
+      required:
+      - cle
+      - id
+      - table
+      - valeur
+    CorrespondanceRequest:
+      type: object
+      properties:
+        table:
+          $ref: '#/components/schemas/TableEnum'
+        cle:
+          type: string
+          minLength: 1
+          maxLength: 40
+        valeur:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - cle
+      - table
+      - valeur
+    Dashboard:
+      type: object
+      properties:
+        publications_par_type:
+          type: object
+          additionalProperties:
+            type: integer
+        membres_par_categorie:
+          type: object
+          additionalProperties:
+            type: integer
+        theses_en_cours:
+          type: integer
+        a_valider:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardItem'
+        mes_brouillons:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardItem'
+        evenements_a_venir:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardItem'
+        dernieres_modifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardItem'
+      required:
+      - a_valider
+      - dernieres_modifications
+      - evenements_a_venir
+      - membres_par_categorie
+      - mes_brouillons
+      - publications_par_type
+      - theses_en_cours
+    DashboardItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        titre:
+          type: string
+        statut:
+          type: string
+        date:
+          type: string
+        detail:
+          type: string
+      required:
+      - date
+      - detail
+      - id
+      - statut
+      - titre
     Encadrement:
       type: object
       properties:
@@ -2438,6 +5320,9 @@ components:
         type:
           $ref: '#/components/schemas/EncadrementTypeEnum'
         sujet:
+          type: string
+          maxLength: 500
+        titre:
           type: string
           maxLength: 500
         etudiant:
@@ -2508,6 +5393,9 @@ components:
         sujet:
           type: string
           maxLength: 500
+        titre:
+          type: string
+          maxLength: 500
         encadrants:
           type: array
           items:
@@ -2553,6 +5441,9 @@ components:
         sujet:
           type: string
           minLength: 1
+          maxLength: 500
+        titre:
+          type: string
           maxLength: 500
         encadrants:
           type: array
@@ -2617,6 +5508,14 @@ components:
       required:
       - nom
       - universite
+    EtatEnum:
+      enum:
+      - DEPOSE
+      - DELIVRE
+      type: string
+      description: |-
+        * `DEPOSE` - Déposé
+        * `DELIVRE` - Délivré
     EvenementDetail:
       type: object
       properties:
@@ -2742,6 +5641,52 @@ components:
         * `JOURNEE` - Journée de recherche
         * `SEMINAIRE` - Séminaire
         * `ATELIER` - Atelier
+    Gabarit:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        version:
+          type: string
+          maxLength: 40
+        structure: {}
+        actif:
+          type: boolean
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cree_le
+      - id
+      - structure
+      - version
+    GabaritRequest:
+      type: object
+      properties:
+        version:
+          type: string
+          minLength: 1
+          maxLength: 40
+        structure: {}
+        actif:
+          type: boolean
+      required:
+      - structure
+      - version
+    GenerateRequest:
+      type: object
+      properties:
+        final:
+          type: boolean
+          default: false
+        avec_cin:
+          type: boolean
+          default: false
+        inclure_soumis:
+          type: boolean
+          default: false
     GradeEnum:
       enum:
       - PES
@@ -2762,6 +5707,144 @@ components:
         * `ASSISTANT_TECHNOLOGUE` - Assistant Technologue
         * `ASSISTANT` - Assistant
         * `AUTRE` - Autre
+    Habilitation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        statut:
+          type: string
+          readOnly: true
+        motif_rejet:
+          type: string
+          readOnly: true
+        cree_par_email:
+          type: string
+          format: email
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        valide_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 500
+        nature:
+          $ref: '#/components/schemas/HabilitationNatureEnum'
+        cree_par:
+          type: integer
+          readOnly: true
+          nullable: true
+        titulaire:
+          type: integer
+        encadreur:
+          type: integer
+      required:
+      - annee
+      - cree_le
+      - cree_par
+      - cree_par_email
+      - encadreur
+      - id
+      - modifie_le
+      - motif_rejet
+      - nature
+      - statut
+      - titre
+      - titulaire
+      - valide_le
+    HabilitationNatureEnum:
+      enum:
+      - HABILITATION
+      - AGREGATION_HU
+      type: string
+      description: |-
+        * `HABILITATION` - Habilitation universitaire
+        * `AGREGATION_HU` - Agrégation hospitalo-universitaire
+    HabilitationRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 500
+        nature:
+          $ref: '#/components/schemas/HabilitationNatureEnum'
+        titulaire:
+          type: integer
+        encadreur:
+          type: integer
+      required:
+      - annee
+      - encadreur
+      - nature
+      - titre
+      - titulaire
+    Identite:
+      type: object
+      properties:
+        chef_nom:
+          type: string
+          readOnly: true
+        universite:
+          type: string
+          maxLength: 255
+        etablissement:
+          type: string
+          maxLength: 255
+        denomination:
+          type: string
+          maxLength: 255
+        code:
+          type: string
+          description: Format LRnnESnn
+          maxLength: 20
+        fonction_administrative:
+          type: string
+          maxLength: 255
+        telephone:
+          type: string
+          maxLength: 30
+        fax:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        site_web:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        chef:
+          type: integer
+          nullable: true
+      required:
+      - chef_nom
     IndexationEnum:
       enum:
       - WOS_JCR
@@ -2792,6 +5875,49 @@ components:
       required:
       - id
       - nom
+    LigneBudget:
+      type: object
+      properties:
+        rubrique:
+          allOf:
+          - $ref: '#/components/schemas/RubriqueEnum'
+          readOnly: true
+        rubrique_label:
+          type: string
+          readOnly: true
+        credits_disponibles:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        credits_engages:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        reliquat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          readOnly: true
+      required:
+      - credits_disponibles
+      - credits_engages
+      - reliquat
+      - rubrique
+      - rubrique_label
+    LigneBudgetRequest:
+      type: object
+      properties:
+        credits_disponibles:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        credits_engages:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+      required:
+      - credits_disponibles
+      - credits_engages
     LoginRequest:
       type: object
       properties:
@@ -3386,6 +6512,155 @@ components:
           minLength: 3
       required:
       - motif
+    ObtentionVegetale:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        statut:
+          type: string
+          readOnly: true
+        motif_rejet:
+          type: string
+          readOnly: true
+        cree_par_email:
+          type: string
+          format: email
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        valide_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+        titre:
+          type: string
+          maxLength: 500
+        reference:
+          type: string
+          maxLength: 60
+        obtenteurs:
+          type: string
+          maxLength: 500
+        cree_par:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - annee
+      - cree_le
+      - cree_par
+      - cree_par_email
+      - id
+      - modifie_le
+      - motif_rejet
+      - reference
+      - statut
+      - titre
+      - valide_le
+    ObtentionVegetaleRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 500
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 60
+        obtenteurs:
+          type: string
+          maxLength: 500
+      required:
+      - annee
+      - reference
+      - titre
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedBrevetList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Brevet'
+    PaginatedConventionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Convention'
     PaginatedEncadrementWriteList:
       type: object
       required:
@@ -3432,6 +6707,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EvenementList'
+    PaginatedHabilitationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Habilitation'
     PaginatedMembreAdminList:
       type: object
       required:
@@ -3478,6 +6776,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MembreList'
+    PaginatedObtentionVegetaleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObtentionVegetale'
+    PaginatedProjetList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Projet'
     PaginatedPublicationListList:
       type: object
       required:
@@ -3621,6 +6965,112 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+    PatchedBrevetRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        type:
+          $ref: '#/components/schemas/BrevetTypeEnum'
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 60
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 500
+        inventeurs_externes:
+          type: string
+          maxLength: 500
+        etat:
+          oneOf:
+          - $ref: '#/components/schemas/EtatEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        inventeurs:
+          type: array
+          items:
+            type: integer
+    PatchedCampagneRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        date_debut_saisie:
+          type: string
+          format: date
+          nullable: true
+        date_echeance:
+          type: string
+          format: date
+          nullable: true
+        date_arrete_budget:
+          type: string
+          format: date
+          nullable: true
+        doctorants_soutenus_dans_effectif:
+          type: boolean
+        ii3_inclut_articles_non_impactes:
+          type: boolean
+        iii3_inclut_projets:
+          type: boolean
+        soumis_bloquant:
+          type: boolean
+    PatchedConventionRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/ConventionTypeEnum'
+        partenaire:
+          type: string
+          maxLength: 255
+        pays:
+          type: string
+          maxLength: 80
+        secteur:
+          type: string
+          maxLength: 120
+        objet:
+          type: string
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        fichier:
+          type: string
+          maxLength: 255
+        responsable:
+          type: integer
+          nullable: true
+    PatchedCorrespondanceRequest:
+      type: object
+      properties:
+        table:
+          $ref: '#/components/schemas/TableEnum'
+        cle:
+          type: string
+          minLength: 1
+          maxLength: 40
+        valeur:
+          type: string
+          minLength: 1
+          maxLength: 40
     PatchedEncadrementWriteRequest:
       type: object
       properties:
@@ -3631,6 +7081,9 @@ components:
         sujet:
           type: string
           minLength: 1
+          maxLength: 500
+        titre:
+          type: string
           maxLength: 500
         encadrants:
           type: array
@@ -3667,6 +7120,78 @@ components:
         ville:
           type: string
           maxLength: 120
+    PatchedGabaritRequest:
+      type: object
+      properties:
+        version:
+          type: string
+          minLength: 1
+          maxLength: 40
+        structure: {}
+        actif:
+          type: boolean
+    PatchedHabilitationRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 500
+        nature:
+          $ref: '#/components/schemas/HabilitationNatureEnum'
+        titulaire:
+          type: integer
+        encadreur:
+          type: integer
+    PatchedIdentiteRequest:
+      type: object
+      properties:
+        universite:
+          type: string
+          minLength: 1
+          maxLength: 255
+        etablissement:
+          type: string
+          minLength: 1
+          maxLength: 255
+        denomination:
+          type: string
+          minLength: 1
+          maxLength: 255
+        code:
+          type: string
+          description: Format LRnnESnn
+          maxLength: 20
+        fonction_administrative:
+          type: string
+          maxLength: 255
+        telephone:
+          type: string
+          maxLength: 30
+        fax:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        site_web:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        chef:
+          type: integer
+          nullable: true
     PatchedMembreAdminRequest:
       type: object
       properties:
@@ -3809,6 +7334,61 @@ components:
         mot_du_directeur:
           type: string
           description: HTML, page du directeur uniquement.
+    PatchedObtentionVegetaleRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 500
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 60
+        obtenteurs:
+          type: string
+          maxLength: 500
+    PatchedProjetRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 500
+        coordinateur_externe:
+          type: string
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/ProjetTypeEnum'
+        financeur:
+          type: string
+          maxLength: 255
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        coordinateur:
+          type: integer
+          nullable: true
+        axe:
+          type: integer
+          nullable: true
+        membres:
+          type: array
+          items:
+            type: integer
     PatchedPublicationWriteRequest:
       type: object
       properties:
@@ -3901,6 +7481,82 @@ components:
           items:
             $ref: '#/components/schemas/AuteurWriteRequest'
           writeOnly: true
+    PatchedResumeRequest:
+      type: object
+      properties:
+        historique:
+          type: string
+          maxLength: 500
+        thematiques:
+          type: string
+        bilan:
+          type: string
+          maxLength: 500
+    PatchedSiteSettingsRequest:
+      type: object
+      properties:
+        nom_labo:
+          type: string
+          minLength: 1
+          maxLength: 60
+        nom_complet:
+          type: string
+          minLength: 1
+          maxLength: 255
+        logo:
+          type: string
+          format: binary
+        couleur_primaire:
+          type: string
+          description: '#RRGGBB (optionnel)'
+          maxLength: 7
+        seo_titre:
+          type: string
+          maxLength: 120
+        seo_description:
+          type: string
+          maxLength: 300
+        seo_mots_cles:
+          type: string
+          maxLength: 300
+        adresse:
+          type: string
+        telephone:
+          type: string
+          maxLength: 40
+        email_contact:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        site_web:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        facebook_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+    PatchedStatutRequest:
+      type: object
+      properties:
+        statut:
+          $ref: '#/components/schemas/StatutE20Enum'
     PatchedUserAdminRequest:
       type: object
       properties:
@@ -3980,6 +7636,135 @@ components:
       required:
       - id
       - image
+    Projet:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        statut:
+          type: string
+          readOnly: true
+        motif_rejet:
+          type: string
+          readOnly: true
+        cree_par_email:
+          type: string
+          format: email
+          readOnly: true
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        valide_le:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cree_le:
+          type: string
+          format: date-time
+          readOnly: true
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+        intitule:
+          type: string
+          maxLength: 500
+        coordinateur_externe:
+          type: string
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/ProjetTypeEnum'
+        financeur:
+          type: string
+          maxLength: 255
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        cree_par:
+          type: integer
+          readOnly: true
+          nullable: true
+        coordinateur:
+          type: integer
+          nullable: true
+        axe:
+          type: integer
+          nullable: true
+        membres:
+          type: array
+          items:
+            type: integer
+      required:
+      - annee
+      - cree_le
+      - cree_par
+      - cree_par_email
+      - id
+      - intitule
+      - modifie_le
+      - motif_rejet
+      - statut
+      - type
+      - valide_le
+    ProjetRequest:
+      type: object
+      properties:
+        annee:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        intitule:
+          type: string
+          minLength: 1
+          maxLength: 500
+        coordinateur_externe:
+          type: string
+          maxLength: 255
+        type:
+          $ref: '#/components/schemas/ProjetTypeEnum'
+        financeur:
+          type: string
+          maxLength: 255
+        date_debut:
+          type: string
+          format: date
+          nullable: true
+        date_fin:
+          type: string
+          format: date
+          nullable: true
+        coordinateur:
+          type: integer
+          nullable: true
+        axe:
+          type: integer
+          nullable: true
+        membres:
+          type: array
+          items:
+            type: integer
+      required:
+      - annee
+      - intitule
+      - type
+    ProjetTypeEnum:
+      enum:
+      - NATIONAL
+      - INTERNATIONAL
+      - CONTRAT
+      type: string
+      description: |-
+        * `NATIONAL` - National
+        * `INTERNATIONAL` - International
+        * `CONTRAT` - Contrat
     PublicationDetail:
       type: object
       properties:
@@ -4420,6 +8205,79 @@ components:
         * `SOUMIS` - Soumis
         * `VALIDE` - Validé / publié
         * `VERROUILLE` - Verrouillé
+    Rapport:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        annee:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        nature:
+          $ref: '#/components/schemas/RapportNatureEnum'
+        avec_cin:
+          type: boolean
+        remplace:
+          type: boolean
+        genere_le:
+          type: string
+          format: date-time
+          readOnly: true
+        genere_par_email:
+          type: string
+          format: email
+          readOnly: true
+        formats:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        nb_telechargements:
+          type: integer
+          readOnly: true
+      required:
+      - annee
+      - formats
+      - genere_le
+      - genere_par_email
+      - id
+      - nature
+      - nb_telechargements
+      - version
+    RapportNatureEnum:
+      enum:
+      - PROVISOIRE
+      - FINALE
+      type: string
+      description: |-
+        * `PROVISOIRE` - Provisoire
+        * `FINALE` - Finale
+    Resume:
+      type: object
+      properties:
+        historique:
+          type: string
+          maxLength: 500
+        thematiques:
+          type: string
+        bilan:
+          type: string
+          maxLength: 500
+        bilan_propose:
+          type: string
+          readOnly: true
+        thematiques_proposees:
+          type: string
+          readOnly: true
+      required:
+      - bilan_propose
+      - thematiques_proposees
     RoleEnum:
       enum:
       - SUPER_ADMIN
@@ -4432,6 +8290,99 @@ components:
         * `ADMIN` - Administrateur
         * `CHERCHEUR` - Chercheur
         * `MEMBRE` - Membre (visiteur authentifié)
+    RubriqueEnum:
+      enum:
+      - EQUIPEMENTS
+      - SOUS_TRAITANCE
+      - CONSOMMABLES
+      - MISSIONS
+      - STAGES
+      - DEPLACEMENT
+      - MANIFESTATIONS
+      - VACATIONS
+      - DOCUMENTATION
+      - MAINTENANCE
+      type: string
+      description: |-
+        * `EQUIPEMENTS` - Équipements
+        * `SOUS_TRAITANCE` - Sous-traitance
+        * `CONSOMMABLES` - Consommables et petits matériels
+        * `MISSIONS` - Missions
+        * `STAGES` - Stages
+        * `DEPLACEMENT` - Déplacement et hébergement
+        * `MANIFESTATIONS` - Manifestations scientifiques
+        * `VACATIONS` - Vacations
+        * `DOCUMENTATION` - Documentation et réseaux
+        * `MAINTENANCE` - Maintenance et divers
+    SiteSettings:
+      type: object
+      properties:
+        smtp_host:
+          type: string
+          readOnly: true
+        nom_labo:
+          type: string
+          maxLength: 60
+        nom_complet:
+          type: string
+          maxLength: 255
+        logo:
+          type: string
+          format: uri
+          nullable: true
+        couleur_primaire:
+          type: string
+          description: '#RRGGBB (optionnel)'
+          maxLength: 7
+        seo_titre:
+          type: string
+          maxLength: 120
+        seo_description:
+          type: string
+          maxLength: 300
+        seo_mots_cles:
+          type: string
+          maxLength: 300
+        adresse:
+          type: string
+        telephone:
+          type: string
+          maxLength: 40
+        email_contact:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        site_web:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        facebook_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - modifie_le
+      - smtp_host
     Stats:
       type: object
       properties:
@@ -4454,6 +8405,28 @@ components:
       - evenements_a_venir
       - masteriens
       - publications
+    StatutE20Enum:
+      enum:
+      - PREPARATION
+      - SAISIE_OUVERTE
+      - REVUE
+      - CLOTUREE
+      type: string
+      description: |-
+        * `PREPARATION` - Préparation
+        * `SAISIE_OUVERTE` - Saisie ouverte
+        * `REVUE` - Revue
+        * `CLOTUREE` - Clôturée
+    TableEnum:
+      enum:
+      - GRADE_CORPS
+      - INDEXATION_IMPACTEE
+      - CONVENTION_RUBRIQUE
+      type: string
+      description: |-
+        * `GRADE_CORPS` - Grade → corps
+        * `INDEXATION_IMPACTEE` - Indexation → publication impactée
+        * `CONVENTION_RUBRIQUE` - Type de convention → rubrique
     UserAdmin:
       type: object
       properties:

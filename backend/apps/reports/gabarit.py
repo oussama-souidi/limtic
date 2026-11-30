@@ -1,0 +1,92 @@
+"""Default report template ("Modèle 2025", §13, §17.1). Numbers (I-1, II-3…) are generated from the
+order below — never stored — so summary and detail always share the same numbering (Annex D-2)."""
+
+PERSONNE = [["nom", "Nom et prénom"], ["cin", "N° CIN"], ["etablissement", "Établissement"],
+            ["universite", "Université"]]
+GRADE_PERSONNE = [["grade", "Grade"], *PERSONNE]
+
+MODELE_2025 = {
+    "entete": [
+        "RÉPUBLIQUE TUNISIENNE",
+        "Ministère de l'Enseignement Supérieur et de la Recherche Scientifique",
+        "Direction Générale de la Recherche Scientifique — Direction des Structures de Recherche",
+    ],
+    "titre": "RAPPORT D'ACTIVITÉS {annee}",
+    "sections": [
+        {"code": "I", "titre": "Ressources humaines et espace de recherche", "tableaux": [
+            {"code": "ec_a", "titre": "Enseignants-chercheurs permanents du corps A",
+             "colonnes": GRADE_PERSONNE, "total": "Nombre total des enseignants-chercheurs corps A"},
+            {"code": "ec_b", "titre": "Enseignants-chercheurs permanents du corps B",
+             "colonnes": GRADE_PERSONNE, "total": "Nombre total des enseignants-chercheurs corps B"},
+            {"code": "doctorants", "titre": "Doctorants", "colonnes": PERSONNE,
+             "total": "Nombre total des doctorants"},
+            {"code": "masteriens", "titre": "Étudiants en mastère de recherche",
+             "colonnes": PERSONNE, "total": "Nombre total des étudiants en mastère de recherche"},
+            {"code": "cadres", "titre": "Cadres ayant un grade équivalent au grade d'assistant",
+             "colonnes": GRADE_PERSONNE, "total": "Nombre total des cadres"},
+        ]},
+        {"code": "II", "titre": "Production scientifique", "tableaux": [
+            {"code": "impactees", "titre": "Publications impactées parues en {annee} (JCR)",
+             "colonnes": [["titre", "Titre"], ["revue", "Titre du journal"], ["annee", "Année"],
+                          ["indexation", "Indexation"], ["auteurs", "Auteurs"]],
+             "total": "Nombre total des publications impactées"},
+            {"code": "ouvrages", "titre": "Ouvrages scientifiques édités en {annee}",
+             "colonnes": [["titre", "Titre"], ["annee", "Année"], ["editeur", "Éditeur"],
+                          ["edition", "Édition"], ["auteurs", "Auteurs"]],
+             "total": "Nombre total des ouvrages"},
+            {"code": "chapitres",
+             "titre": "Articles (indexés ou nationaux) et chapitres d'ouvrage édités en {annee}",
+             "colonnes": [["titre", "Titre"], ["annee", "Année"], ["editeur", "Éditeur"],
+                          ["edition", "Édition"], ["auteurs", "Auteurs"]],
+             "total": "Nombre total des articles et chapitres"},
+            {"code": "brevets", "titre": "Brevets d'invention (INNORPI, PCT et autres) déposés en {annee}",
+             "colonnes": [["type", "Type"], ["annee", "Année"], ["reference", "Référence"]],
+             "total": "Nombre total des brevets"},
+            {"code": "obtentions", "titre": "Obtentions végétales enregistrées en {annee}",
+             "colonnes": [["titre", "Titre"], ["annee", "Année"], ["reference", "Référence"]],
+             "total": "Nombre total des obtentions végétales"},
+            {"code": "habilitations",
+             "titre": "Habilitations universitaires et agrégations HU soutenues en {annee}",
+             "colonnes": [["titre", "Titre"], ["titulaire", "Nom et prénom du titulaire"],
+                          ["annee", "Année"], ["encadreur", "Encadreur"]],
+             "total": "Nombre total des habilitations et agrégations"},
+            {"code": "theses", "titre": "Thèses de doctorat soutenues en {annee}",
+             "colonnes": [["titre", "Titre"], ["annee", "Année"],
+                          ["inscription", "Année de la première inscription"],
+                          ["sujet", "Sujet"], ["encadrants", "Encadrant"]],
+             "total": "Nombre total des thèses soutenues"},
+            {"code": "masteres", "titre": "Mastères de recherche soutenus en {annee}",
+             "colonnes": [["annee", "Année"], ["inscription", "Année de la première inscription"],
+                          ["sujet", "Sujet"], ["encadrants", "Encadrant"]],
+             "total": "Nombre total des mastères soutenus"},
+        ]},
+        {"code": "III", "titre": "Ouverture sur l'environnement", "tableaux": [
+            {"code": "seminaires",
+             "titre": "Séminaires, journées et ateliers scientifiques organisés en {annee}",
+             "colonnes": [["titre", "Titre"], ["annee", "Année"],
+                          ["organisateurs", "Organisateurs"], ["lieu", "Lieu"]],
+             "total": "Nombre total des manifestations"},
+            {"code": "conventions",
+             "titre": "Conventions signées avec des entreprises et partenaires socio-économiques",
+             "colonnes": [["annee", "Année"], ["reference", "Référence"], ["type", "Type"]],
+             "total": "Nombre total des conventions"},
+            {"code": "cooperation", "titre": "Conventions et projets de coopération internationale",
+             "colonnes": [["intitule", "Intitulé"], ["coordinateur", "Coordinateur du projet"]],
+             "total": "Nombre total des projets et conventions de coopération"},
+        ]},
+        {"code": "IV", "titre": "Reliquat du budget arrêté au {date_arrete}", "tableaux": [
+            {"code": "budget", "titre": "Situation du reliquat (hors crédit alloué au titre de l'année)",
+             "colonnes": [["rubrique", "Rubrique"], ["disponibles", "Crédits disponibles (1)"],
+                          ["engages", "Crédits engagés (2)"], ["reliquat", "Reliquat (3 = 1 − 2)"]],
+             "total": None},
+        ]},
+    ],
+}
+
+CORRESPONDANCES_INITIALES = {
+    "GRADE_CORPS": {"PES": "A", "MC": "A", "MT": "A", "MA": "B", "TECHNOLOGUE": "B",
+                    "ASSISTANT_TECHNOLOGUE": "B", "ASSISTANT": "B"},
+    "INDEXATION_IMPACTEE": {"WOS_JCR": "oui", "SCOPUS": "non", "AUTRE": "non", "AUCUNE": "non"},
+    "CONVENTION_RUBRIQUE": {"SOCIO_ECONOMIQUE": "conventions",
+                            "COOP_INTERNATIONALE": "cooperation", "AUTRE": ""},
+}
