@@ -1,0 +1,51 @@
+type;titre;annee;revue;indexation;editeur;titre_ouvrage;auteurs
+CONF_INT;Publication de démonstration 1;2025;Revue démo 0;WOS_JCR;;;JLASSI Karim B.|Co-Author 0
+JOURNAL;Publication de démonstration 2;2025;Revue démo 1;WOS_JCR;;;JLASSI Ines B.|Co-Author 1
+JOURNAL;Publication de démonstration 3;2025;Revue démo 2;WOS_JCR;;;SASSI Mehdi M.|Co-Author 2
+CONF_INT;Publication de démonstration 4;2025;Revue démo 3;WOS_JCR;;;KHALFA Zied A.|Co-Author 3
+JOURNAL;Publication de démonstration 5;2025;Revue démo 4;WOS_JCR;;;HAMDI Leila A.|Co-Author 4
+JOURNAL;Publication de démonstration 6;2025;Revue démo 5;WOS_JCR;;;GHARBI Fares A.|Co-Author 5
+CONF_INT;Publication de démonstration 7;2025;Revue démo 6;WOS_JCR;;;BOUAZIZ Nour A.|Co-Author 6
+JOURNAL;Publication de démonstration 8;2025;Revue démo 7;WOS_JCR;;;SASSI Karim A.|Co-Author 7
+JOURNAL;Publication de démonstration 9;2025;Revue démo 8;WOS_JCR;;;BEN ALI Mehdi M.|Co-Author 8
+CONF_INT;Publication de démonstration 10;2025;Revue démo 0;WOS_JCR;;;DRIDI Rim A.|Co-Author 9
+JOURNAL;Publication de démonstration 11;2025;Revue démo 1;WOS_JCR;;;MANSOUR Nour|Co-Author 10
+JOURNAL;Publication de démonstration 12;2025;Revue démo 2;WOS_JCR;;;TRABELSI Hedi A.|Co-Author 11
+CONF_INT;Publication de démonstration 13;2025;Revue démo 3;WOS_JCR;;;JEBALI Sami|Co-Author 12
+JOURNAL;Publication de démonstration 14;2025;Revue démo 4;WOS_JCR;;;SASSI Karim A.|Co-Author 13
+JOURNAL;Publication de démonstration 15;2025;Revue démo 5;WOS_JCR;;;KHALFA Walid|Co-Author 14
+CONF_INT;Publication de démonstration 16;2025;Revue démo 6;WOS_JCR;;;JEBALI Yosra B.|Co-Author 15
+JOURNAL;Publication de démonstration 17;2025;Revue démo 7;WOS_JCR;;;BEN ALI Hedi M.|Co-Author 16
+JOURNAL;Publication de démonstration 18;2025;Revue démo 8;WOS_JCR;;;TRABELSI Asma M.|Co-Author 17
+CONF_INT;Publication de démonstration 19;2025;Revue démo 0;WOS_JCR;;;DRIDI Zied A.|Co-Author 18
+JOURNAL;Publication de démonstration 20;2025;Revue démo 1;WOS_JCR;;;BOUAZIZ Zied|Co-Author 19
+JOURNAL;Publication de démonstration 21;2025;Revue démo 2;WOS_JCR;;;KHALFA Dorra A.|Co-Author 20
+CONF_INT;Publication de démonstration 22;2025;Revue démo 3;WOS_JCR;;;FERCHICHI Zied M.|Co-Author 21
+JOURNAL;Publication de démonstration 23;2025;Revue démo 4;WOS_JCR;;;BOUAZIZ Nour A.|Co-Author 22
+JOURNAL;Publication de démonstration 24;2025;Revue démo 5;WOS_JCR;;;GHARBI Bilel|Co-Author 23
+CONF_INT;Publication de démonstration 25;2025;Revue démo 6;WOS_JCR;;;KHALFA Nour M.|Co-Author 24
+JOURNAL;Publication de démonstration 26;2025;Revue démo 7;WOS_JCR;;;SASSI Rim|Co-Author 25
+JOURNAL;Publication de démonstration 27;2025;Revue démo 8;WOS_JCR;;;CHERIF Zied|Co-Author 26
+CONF_INT;Publication de démonstration 28;2025;Revue démo 0;WOS_JCR;;;CHERIF Karim B.|Co-Author 27
+JOURNAL;Publication de démonstration 29;2025;Revue démo 1;WOS_JCR;;;JLASSI Bilel M.|Co-Author 28
+JOURNAL;Publication de démonstration 30;2025;Revue démo 2;WOS_JCR;;;GHARBI Fares A.|Co-Author 29
+CONF_INT;Publication de démonstration 31;2025;Revue démo 3;WOS_JCR;;;JEBALI Sami|Co-Author 30
+JOURNAL;Publication de démonstration 32;2025;Revue démo 4;WOS_JCR;;;SASSI Mehdi M.|Co-Author 31
+JOURNAL;Publication de démonstration 33;2025;Revue démo 5;WOS_JCR;;;KHALFA Ines M.|Co-Author 32
+CONF_INT;Publication de démonstration 34;2025;Revue démo 6;WOS_JCR;;;KHALFA Nour M.|Co-Author 33
+JOURNAL;Publication de démonstration 35;2025;Revue démo 7;WOS_JCR;;;FERCHICHI Amel|Co-Author 34
+JOURNAL;Publication de démonstration 36;2025;Revue démo 8;WOS_JCR;;;KHALFA Zied A.|Co-Author 35
+CONF_INT;Publication de démonstration 37;2025;Revue démo 0;WOS_JCR;;;GUESMI Hedi M.|Co-Author 36
+JOURNAL;Publication de démonstration 38;2025;Revue démo 1;WOS_JCR;;;DRIDI Hedi A.|Co-Author 37
+JOURNAL;Publication de démonstration 39;2025;Revue démo 2;WOS_JCR;;;CHERIF Zied|Co-Author 38
+CONF_INT;Publication de démonstration 40;2025;Revue démo 3;WOS_JCR;;;HAJJI Sami A.|Co-Author 39
+JOURNAL;Publication de démonstration 41;2025;Revue démo 4;WOS_JCR;;;KHALFA Amel B.|Co-Author 40
+JOURNAL;Publication de démonstration 42;2025;Revue démo 5;WOS_JCR;;;KHALFA Amel B.|Co-Author 41
+CONF_INT;Publication de démonstration 43;2025;Revue démo 6;WOS_JCR;;;KHALFA Nour M.|Co-Author 42
+JOURNAL;Publication de démonstration 44;2025;Revue démo 7;WOS_JCR;;;HAMDI Leila A.|Co-Author 43
+JOURNAL;Publication de démonstration 45;2025;Revue démo 8;WOS_JCR;;;SASSI Mehdi M.|Co-Author 44
+CONF_INT;Publication de démonstration 46;2025;Revue démo 0;WOS_JCR;;;HAMDI Leila|Co-Author 45
+JOURNAL;Publication de démonstration 47;2025;Revue démo 1;WOS_JCR;;;SASSI Karim A.|Co-Author 46
+CHAPITRE;Chapitre de démonstration 1;2025;;AUTRE;Springer;Ouvrage collectif;CHERIF Karim B.
+CHAPITRE;Chapitre de démonstration 2;2025;;AUTRE;Springer;Ouvrage collectif;HAMDI Leila
+CHAPITRE;Chapitre de démonstration 3;2025;;AUTRE;Springer;Ouvrage collectif;SASSI Karim A.

@@ -186,7 +186,7 @@ def test_expired_link_refused(dataset, superadmin, client, monkeypatch):
     open_campaign(superadmin)
     rid = superadmin.post(f"/api/report/{N}/generate/", {}, format="json").json()["id"]
     url = superadmin.get(f"/api/report/files/{rid}/download/").json()["url"]
-    import apps.core.files as files
+    from apps.core import files
 
     monkeypatch.setattr(files, "DEFAULT_MAX_AGE", -1)
     assert client.get(url).status_code == 403
@@ -233,3 +233,37 @@ def test_deadline_reminders(dataset):
                              membre=Membre.objects.get(nom="Prof"))  # has validated pubs
     call_command("rappels_campagne")
     assert [m.to for m in mail.outbox] == [["lazy@x.tn"]]
+
+
+def test_annexe_e_import_reproduces_2025_totals(superadmin):
+    """Annex E: after importing the (anonymised) 2025 tables, the summary matches the report."""
+    from pathlib import Path
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    folder = Path(__file__).parents[1] / "apps/reports/fixtures/annexe_e"
+    for cat in ("membres", "encadrements", "publications", "conventions", "projets",
+                "evenements"):
+        r = superadmin.post(f"/api/report/import/{cat}/", {"fichier": SimpleUploadedFile(
+            f"{cat}.csv", (folder / f"{cat}.csv").read_bytes())}, format="multipart")
+        rejected = [x for x in r.json()["lignes"] if x["statut"] != "importee"]
+        assert not rejected, (cat, rejected[:3])
+    # §15.6 open points, set to reproduce the 2025 figures
+    superadmin.post("/api/report/campagnes/", {"annee": N, "iii3_inclut_projets": False},
+                    format="json")
+    s = {x["code"]: int(float(x["valeur"]))
+         for x in superadmin.get(f"/api/report/{N}/summary/").json()}
+    assert s == {"ec_a": 12, "ec_b": 30, "doctorants": 27, "masteriens": 15, "cadres": 15,
+                 "impactees": 47, "ouvrages": 0, "chapitres": 3, "brevets": 0, "obtentions": 0,
+                 "habilitations": 0, "theses": 7, "masteres": 14, "seminaires": 1,
+                 "conventions": 5, "cooperation": 0, "budget": 0}
+
+
+def test_import_reports_bad_lines(superadmin):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    csv_ = "type;titre;annee;revue;indexation;auteurs\nJOURNAL;Sans année;;R;WOS_JCR;X Y\n"
+    r = superadmin.post("/api/report/import/publications/",
+                        {"fichier": SimpleUploadedFile("p.csv", csv_.encode())},
+                        format="multipart")
+    assert r.json()["importees"] == 0 and r.json()["lignes"][0]["statut"] == "rejetee"

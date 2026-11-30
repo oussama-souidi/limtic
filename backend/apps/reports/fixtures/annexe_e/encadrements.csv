@@ -1,0 +1,43 @@
+etudiant;type;sujet;titre;annee_premiere_inscription;statut;date_soutenance;encadrants
+KHALFA Rim;THESE;Sujet de thèse 1;Thèse 1;2020;SOUTENU;2025-06-15;FERCHICHI Nour M.
+KAROUI Fares M.;THESE;Sujet de thèse 2;Thèse 2;2021;SOUTENU;2025-06-15;SASSI Rim B.
+HAMDI Mehdi;THESE;Sujet de thèse 3;Thèse 3;2022;SOUTENU;2025-06-15;KHALFA Nour M.
+BOUAZIZ Ines;THESE;Sujet de thèse 4;Thèse 4;2023;SOUTENU;2025-06-15;SASSI Rim B.
+TRABELSI Bilel A.;THESE;Sujet de thèse 5;Thèse 5;2024;SOUTENU;2025-06-15;CHERIF Zied
+JEBALI Yosra M.;THESE;Sujet de thèse 6;Thèse 6;2020;SOUTENU;2025-06-15;KHALFA Nour M.
+GUESMI Amel;THESE;Sujet de thèse 7;Thèse 7;2021;SOUTENU;2025-06-15;TRABELSI Asma M.
+SASSI Amel A.;THESE;Sujet de thèse 8;;2022;EN_COURS;;GHARBI Bilel
+BEN ALI Ines;THESE;Sujet de thèse 9;;2023;EN_COURS;;SASSI Asma B.
+BEN ALI Ines A.;THESE;Sujet de thèse 10;;2024;EN_COURS;;DRIDI Rim A.
+KAROUI Ines;THESE;Sujet de thèse 11;;2020;EN_COURS;;HAMDI Leila
+TRABELSI Leila A.;THESE;Sujet de thèse 12;;2021;EN_COURS;;KHALFA Nour M.
+JEBALI Nour B.;THESE;Sujet de thèse 13;;2022;EN_COURS;;SASSI Asma B.
+FERCHICHI Ines B.;THESE;Sujet de thèse 14;;2023;EN_COURS;;BEN ALI Mehdi M.
+HAJJI Fares A.;THESE;Sujet de thèse 15;;2024;EN_COURS;;SASSI Rim B.
+DRIDI Leila A.;THESE;Sujet de thèse 16;;2020;EN_COURS;;SASSI Asma B.
+HAMDI Walid B.;THESE;Sujet de thèse 17;;2021;EN_COURS;;BOUAZIZ Rim A.
+MANSOUR Dorra B.;THESE;Sujet de thèse 18;;2022;EN_COURS;;KHALFA Walid
+TRABELSI Karim A.;THESE;Sujet de thèse 19;;2023;EN_COURS;;HAMDI Leila A.
+HAMDI Sami B.;THESE;Sujet de thèse 20;;2024;EN_COURS;;KHALFA Dorra A.
+SASSI Leila M.;THESE;Sujet de thèse 21;;2020;EN_COURS;;FERCHICHI Amel
+HAJJI Dorra;THESE;Sujet de thèse 22;;2021;EN_COURS;;TRABELSI Asma M.
+DRIDI Dorra A.;THESE;Sujet de thèse 23;;2022;EN_COURS;;FERCHICHI Zied M.
+FERCHICHI Karim;THESE;Sujet de thèse 24;;2023;EN_COURS;;JLASSI Bilel M.
+DRIDI Hedi;THESE;Sujet de thèse 25;;2024;EN_COURS;;JLASSI Bilel M.
+BEN ALI Rim;THESE;Sujet de thèse 26;;2020;EN_COURS;;FERCHICHI Nour M.
+CHERIF Walid B.;THESE;Sujet de thèse 27;;2021;EN_COURS;;KHALFA Amel B.
+BEN ALI Dorra;MASTERE;Sujet de mastère 1;;2024;SOUTENU;2025-07-01;JLASSI Ines B.
+SASSI Zied B.;MASTERE;Sujet de mastère 2;;2024;SOUTENU;2025-07-01;DRIDI Zied A.
+BOUAZIZ Leila;MASTERE;Sujet de mastère 3;;2024;SOUTENU;2025-07-01;BEN ALI Nour A.
+JLASSI Karim;MASTERE;Sujet de mastère 4;;2024;SOUTENU;2025-07-01;HAMDI Leila
+CHERIF Hedi A.;MASTERE;Sujet de mastère 5;;2024;SOUTENU;2025-07-01;DRIDI Zied A.
+HAMDI Yosra A.;MASTERE;Sujet de mastère 6;;2024;SOUTENU;2025-07-01;HAJJI Sami A.
+HAJJI Karim M.;MASTERE;Sujet de mastère 7;;2024;SOUTENU;2025-07-01;JLASSI Bilel M.
+JEBALI Walid A.;MASTERE;Sujet de mastère 8;;2024;SOUTENU;2025-07-01;MANSOUR Nour
+HAMDI Sami M.;MASTERE;Sujet de mastère 9;;2024;SOUTENU;2025-07-01;KHALFA Ines M.
+SASSI Walid A.;MASTERE;Sujet de mastère 10;;2024;SOUTENU;2025-07-01;FERCHICHI Amel
+JEBALI Bilel M.;MASTERE;Sujet de mastère 11;;2024;SOUTENU;2025-07-01;SASSI Amel B.
+CHERIF Walid A.;MASTERE;Sujet de mastère 12;;2024;SOUTENU;2025-07-01;DRIDI Rim A.
+FERCHICHI Walid A.;MASTERE;Sujet de mastère 13;;2024;SOUTENU;2025-07-01;SASSI Rim
+JLASSI Walid A.;MASTERE;Sujet de mastère 14;;2024;SOUTENU;2025-07-01;MANSOUR Nour
+JLASSI Mehdi A.;MASTERE;Sujet de mastère 15;;2024;EN_COURS;;JLASSI Ines B.

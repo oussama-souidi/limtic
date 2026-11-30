@@ -4554,6 +4554,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Identite'
           description: ''
+  /api/report/import/{categorie}/:
+    post:
+      operationId: report_import_create
+      description: POST /api/report/import/{categorie}/ — CSV with a line-by-line
+        report (§17.8).
+      parameters:
+      - in: path
+        name: categorie
+        schema:
+          type: string
+        required: true
+      tags:
+      - report
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                fichier:
+                  type: string
+                  format: binary
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/stats/:
     get:
       operationId: stats_retrieve

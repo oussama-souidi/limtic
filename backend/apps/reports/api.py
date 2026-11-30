@@ -684,3 +684,25 @@ class TableCsvView(APIView):
         resp = HttpResponse("﻿" + buf.getvalue(), content_type="text/csv; charset=utf-8")
         resp["Content-Disposition"] = f'attachment; filename="{table["numero"]}_{code}.csv"'
         return resp
+
+
+class ImportView(APIView):
+    """POST /api/report/import/{categorie}/ — CSV with a line-by-line report (§17.8)."""
+
+    permission_classes = [IsAdminRole]
+
+    @extend_schema(request={"multipart/form-data": {"type": "object", "properties": {
+        "fichier": {"type": "string", "format": "binary"}}}}, responses=dict)
+    def post(self, request, categorie):
+        from .importer import CATEGORIES, import_csv
+
+        if categorie not in CATEGORIES:
+            return Response({"detail": f"Catégorie inconnue. Valeurs : {', '.join(CATEGORIES)}"},
+                            status=404)
+        f = request.FILES.get("fichier")
+        if not f:
+            return Response({"detail": "Fichier manquant."}, status=400)
+        result = import_csv(categorie, f.read().decode("utf-8-sig"), request.user)
+        audit(request.user, "import", entity=f"reports.{categorie}",
+              diff={"importees": result["importees"], "lignes": len(result["lignes"])})
+        return Response(result)

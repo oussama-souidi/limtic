@@ -1573,6 +1573,23 @@ export interface paths {
         patch: operations["report_identite_partial_update"];
         trace?: never;
     };
+    "/api/report/import/{categorie}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST /api/report/import/{categorie}/ — CSV with a line-by-line report (§17.8). */
+        post: operations["report_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/stats/": {
         parameters: {
             query?: never;
@@ -7041,6 +7058,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Identite"];
+                };
+            };
+        };
+    };
+    report_import_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categorie: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    fichier?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
