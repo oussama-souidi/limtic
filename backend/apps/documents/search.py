@@ -274,7 +274,7 @@ def did_you_mean(user, q: str) -> str:
     vocab = vocabulary(user)
     fixed = q
     for term in terms:
-        if term.lower() in vocab:
+        if len(term) < 3 or term.lower() in vocab:
             continue
         match = difflib.get_close_matches(term.lower(), vocab, n=1, cutoff=0.75)
         if match:
