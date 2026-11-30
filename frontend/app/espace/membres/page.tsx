@@ -1,0 +1,95 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { Download, Plus, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DataTable } from "@/components/espace/data-table";
+import { selectClass } from "@/components/espace/fields";
+import { EspaceTitle } from "@/components/espace/page-title";
+import { useList } from "@/components/espace/use-list";
+import { send } from "@/lib/api/send";
+import type { Schemas } from "@/lib/api/types";
+import { categories, categoryLabel, grades } from "@/lib/labels";
+import { t } from "@/messages/fr";
+
+type Row = Schemas["MembreAdmin"];
+const PAGE_SIZE = 25;
+const gradeLabel = Object.fromEntries(grades);
+
+export default function MembresPage() {
+  const router = useRouter();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [categorie, setCategorie] = useState("");
+  const { data, error, reload } = useList<Row>("/api/gestion/membres/", {
+    page, page_size: PAGE_SIZE, search, categorie, ordering: "nom",
+  });
+  const file = useRef<HTMLInputElement>(null);
+  const [report, setReport] = useState<{ ligne: number; statut: string; erreurs?: unknown }[] | null>(null);
+  const m = t.espace.members;
+
+  async function importCsv(f: File) {
+    const fd = new FormData();
+    fd.append("fichier", f);
+    const r = await send<{ importees: number; lignes: typeof report }>("/api/gestion/membres/import/", "POST", fd);
+    if (r.ok) {
+      toast.success(t.espace.toast.imported(r.data.importees));
+      setReport(r.data.lignes);
+      reload();
+    } else toast.error(r.errors.detail ?? t.espace.toast.error);
+  }
+
+  return (
+    <div>
+      <EspaceTitle title={m.title}>
+        <a href={`/api/gestion/membres/export/csv/?categorie=${categorie}`} className={buttonVariants({ variant: "outline" })}>
+          <Download /> {t.espace.actions.export}
+        </a>
+        <Button variant="outline" onClick={() => file.current?.click()}>
+          <Upload /> {t.espace.actions.import}
+        </Button>
+        <input ref={file} type="file" accept=".csv,text/csv" hidden onChange={(e) => e.target.files?.[0] && importCsv(e.target.files[0])} />
+        <Link href="/espace/membres/nouveau" className={buttonVariants()}>
+          <Plus /> {t.espace.actions.new}
+        </Link>
+      </EspaceTitle>
+      {report && (
+        <details open className="mb-4 rounded-lg border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">{m.importReport}</summary>
+          <ul className="mt-2 max-h-48 overflow-y-auto">
+            {report.map((r) => (
+              <li key={r.ligne} className={r.statut === "importee" ? "text-success" : "text-destructive"}>
+                {m.line} {r.ligne} : {r.statut} {r.erreurs ? JSON.stringify(r.erreurs) : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <DataTable<Row>
+        data={data}
+        error={error}
+        page={page}
+        pageSize={PAGE_SIZE}
+        onPage={setPage}
+        search={search}
+        onSearch={(q) => { setSearch(q); setPage(1); }}
+        onRowClick={(r) => router.push(`/espace/membres/${r.id}`)}
+        toolbar={
+          <select aria-label={m.categorie} className={`${selectClass} sm:w-56`} value={categorie} onChange={(e) => { setCategorie(e.target.value); setPage(1); }}>
+            <option value="">{t.espace.all}</option>
+            {categories.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        }
+        columns={[
+          { header: m.nom, cell: (r) => <span className="font-medium">{r.nom.toUpperCase()} {r.prenom}</span> },
+          { header: m.categorie, cell: (r) => categoryLabel[r.categorie] },
+          { header: m.grade, cell: (r) => (r.grade ? gradeLabel[r.grade] : t.espace.none), className: "hidden md:table-cell" },
+          { header: m.statut, cell: (r) => r.statut, className: "hidden md:table-cell" },
+          { header: m.account, cell: (r) => (r.a_un_compte ? t.espace.yes : t.espace.no), className: "hidden lg:table-cell" },
+        ]}
+      />
+    </div>
+  );
+}

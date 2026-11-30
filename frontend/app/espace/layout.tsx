@@ -11,7 +11,7 @@ import { hardNavigate, MeProvider, useFetchMe } from "@/lib/auth";
 export default function EspaceLayout({ children }: LayoutProps<"/espace">) {
   const me = useFetchMe();
   useEffect(() => {
-    if (me === null) hardNavigate("/connexion?next=/espace");
+    if (me === null) hardNavigate(`/connexion?next=${encodeURIComponent(window.location.pathname)}`);
   }, [me]);
   if (!me) return <Skeleton className="h-64 w-full" />;
   return (
