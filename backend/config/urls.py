@@ -25,7 +25,8 @@ urlpatterns = [
     path("api/files/<str:token>/", PrivateFileView.as_view(), name="private-file"),
     path("api/", include(router.urls)),
     # path("api/", include("apps.reports.urls")),    # Dev A
-    # path("api/", include("apps.documents.urls")),  # Dev B
+    path("api/", include("apps.documents.urls")),  # Dev B
+    path("api/", include("apps.contact.urls")),  # Dev B
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
 ]
