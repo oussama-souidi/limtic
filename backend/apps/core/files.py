@@ -45,9 +45,11 @@ def read_private(relative: str, *, encrypted=False) -> bytes:
     return _fernet().decrypt(data) if encrypted else data
 
 
-def signed_url(relative: str, *, filename: str | None = None, encrypted=False) -> str:
-    token = signing.dumps({"p": relative, "n": filename, "e": encrypted}, salt=SIGNER_SALT,
-                          compress=True)
+def signed_url(relative: str, user, *, filename: str | None = None, encrypted=False) -> str:
+    """Link valid 10 minutes, and only for `user` (anonymous → anyone: public files only)."""
+    uid = user.pk if getattr(user, "is_authenticated", False) else None
+    token = signing.dumps({"p": relative, "n": filename, "e": encrypted, "u": uid},
+                          salt=SIGNER_SALT, compress=True)
     return reverse("private-file", args=[token])
 
 
@@ -66,6 +68,8 @@ class PrivateFileView(View):
             return HttpResponseForbidden("Lien expiré.")
         except signing.BadSignature:
             raise Http404
+        if data.get("u") is not None and data["u"] != request.user.pk:
+            return HttpResponseForbidden("Lien réservé à la personne qui l'a demandé.")
         path = private_path(data["p"])
         if not path.is_file():
             raise Http404

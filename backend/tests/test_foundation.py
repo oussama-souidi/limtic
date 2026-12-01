@@ -73,7 +73,7 @@ def test_private_file_signed_link(api, settings, tmp_path):
 
     settings.PRIVATE_ROOT = tmp_path
     (tmp_path / "r.pdf").write_bytes(b"%PDF-1.4 test")
-    res = api.get(signed_url("r.pdf"))
+    res = api.get(signed_url("r.pdf", None))
     assert res.status_code == 200 and b"".join(res.streaming_content) == b"%PDF-1.4 test"
     assert api.get("/api/files/forged/").status_code == 404
     expired = signing.dumps({"p": "r.pdf", "n": None}, salt=SIGNER_SALT, compress=True)
@@ -81,3 +81,38 @@ def test_private_file_signed_link(api, settings, tmp_path):
         signing.loads(expired, salt=SIGNER_SALT, max_age=-1)
     with pytest.raises(ValueError):
         private_path("../etc/passwd")
+
+
+def test_audit_log_is_append_only():
+    from django.db import DatabaseError, transaction
+
+    from apps.core.audit import audit
+    from apps.core.models import AuditLog
+
+    u = User.objects.create_user("gone@x.tn", "s3cret-pass!")
+    log = audit(u, "login", u)
+    for op in (lambda: AuditLog.objects.filter(pk=log.pk).update(action="x"),
+               lambda: AuditLog.objects.filter(pk=log.pk).delete()):
+        with pytest.raises(DatabaseError), transaction.atomic():
+            op()
+    u.delete()  # SET_NULL on the FK is still allowed
+    log.refresh_from_db()
+    assert log.user_id is None and log.action == "login"
+
+
+def test_signed_link_bound_to_requester(settings, tmp_path):
+    from rest_framework.test import APIClient
+
+    from apps.core.files import signed_url
+
+    settings.PRIVATE_ROOT = tmp_path
+    (tmp_path / "r.pdf").write_bytes(b"%PDF-1.4")
+    owner = User.objects.create_user("o@x.tn", "s3cret-pass!")
+    url = signed_url("r.pdf", owner)
+    assert APIClient().get(url).status_code == 403  # leaked link, anonymous
+    other = APIClient()
+    other.force_login(User.objects.create_user("p@x.tn", "s3cret-pass!"))
+    assert other.get(url).status_code == 403
+    mine = APIClient()
+    mine.force_login(owner)
+    assert mine.get(url).status_code == 200

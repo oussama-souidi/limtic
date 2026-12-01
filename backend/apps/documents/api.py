@@ -188,7 +188,7 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise PermissionDenied("Ce fichier n'est pas téléchargeable.")
         audit(request.user, "download", doc)
         name = f"{(doc.titre or 'document')[:80]}.pdf"
-        return Response({"url": signed_url(fichier.chemin, filename=name)})
+        return Response({"url": signed_url(fichier.chemin, request.user, filename=name)})
 
     @extend_schema(responses=DocumentListSerializer(many=True))
     @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])

@@ -145,8 +145,9 @@ def test_close_locks_records_and_final_generation(dataset, superadmin, admin_api
     assert admin_api.get(f"/api/report/{N}/versions/").json() == []
     assert admin_api.get(f"/api/report/files/{rid}/download/").status_code == 403
     dl = superadmin.get(f"/api/report/files/{rid}/download/?format=docx").json()
-    body = b"".join(client.get(dl["url"]).streaming_content) if hasattr(
-        client.get(dl["url"]), "streaming_content") else client.get(dl["url"]).content
+    assert client.get(dl["url"]).status_code == 403  # link bound to the requester
+    resp = superadmin.get(dl["url"])
+    body = b"".join(resp.streaming_content) if hasattr(resp, "streaming_content") else resp.content
     assert hashlib.sha256(body).hexdigest() == dl["sha256"]
     text = "\n".join(p.text for p in Document(io.BytesIO(body)).paragraphs)
     assert "PROVISOIRE" not in text
@@ -172,7 +173,7 @@ def test_provisional_has_watermark_and_no_cin(dataset, superadmin, admin_api, cl
     final = superadmin.post(f"/api/report/{N}/generate/", {"final": True}, format="json")
     assert final.status_code == 400  # campaign not closed
     dl = admin_api.get(f"/api/report/files/{r.json()['id']}/download/?format=docx").json()
-    resp = client.get(dl["url"])
+    resp = admin_api.get(dl["url"])
     body = b"".join(resp.streaming_content)
     doc = Document(io.BytesIO(body))
     assert "PROVISOIRE" in doc.sections[0].header.paragraphs[0].text
@@ -182,14 +183,16 @@ def test_provisional_has_watermark_and_no_cin(dataset, superadmin, admin_api, cl
     assert hist[0]["utilisateur"] == "ad@x.tn" and hist[0]["format"] == "docx"
 
 
-def test_expired_link_refused(dataset, superadmin, client, monkeypatch):
+def test_expired_link_refused(dataset, superadmin, monkeypatch):
     open_campaign(superadmin)
     rid = superadmin.post(f"/api/report/{N}/generate/", {}, format="json").json()["id"]
     url = superadmin.get(f"/api/report/files/{rid}/download/").json()["url"]
+    assert superadmin.get(url).status_code == 200
     from apps.core import files
 
     monkeypatch.setattr(files, "DEFAULT_MAX_AGE", -1)
-    assert client.get(url).status_code == 403
+    resp = superadmin.get(url)  # same user, only the age differs
+    assert resp.status_code == 403 and b"expir" in resp.content
 
 
 def test_budget_and_fiche_workflow(dataset, superadmin):

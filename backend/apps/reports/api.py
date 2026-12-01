@@ -637,7 +637,7 @@ class DownloadView(APIView):
         TelechargementRapport.objects.create(rapport=rapport, utilisateur=request.user,
                                              format=fmt)
         audit(request.user, "download", rapport, diff={"format": fmt})
-        return Response({"url": signed_url(f["path"], filename=f["nom"],
+        return Response({"url": signed_url(f["path"], request.user, filename=f["nom"],
                                            encrypted=rapport.avec_cin),
                          "sha256": f["sha256"], "expire_dans": 600})
 
