@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/actualites/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Home news feed (§3.1): validated publications, past events, documents published for
+         *     visitors and defended theses, newest first. Only public data, whoever asks.
+         */
+        get: operations["actualites_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/csrf/": {
         parameters: {
             query?: never;
@@ -1963,6 +1983,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description One item of the home news feed (§3.1): a record from one of four sources. */
+        Actualite: {
+            type: components["schemas"]["ActualiteTypeEnum"];
+            /** Format: date */
+            date: string;
+            titre: string;
+            detail: string;
+            rang: string;
+            url: string;
+        };
+        /**
+         * @description * `publication` - publication
+         *     * `evenement` - evenement
+         *     * `document` - document
+         *     * `soutenance` - soutenance
+         * @enum {string}
+         */
+        ActualiteTypeEnum: "publication" | "evenement" | "document" | "soutenance";
         AuditLog: {
             readonly id: number;
             /** Format: date-time */
@@ -3878,6 +3916,7 @@ export interface components {
             publications: number;
             evenements_a_venir: number;
             axes: number;
+            projets_en_cours: number;
         };
         /**
          * @description * `PREPARATION` - Préparation
@@ -4052,6 +4091,25 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    actualites_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Actualite"][];
+                };
+            };
+        };
+    };
     auth_csrf_retrieve: {
         parameters: {
             query?: never;

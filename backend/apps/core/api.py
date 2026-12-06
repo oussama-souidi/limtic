@@ -24,7 +24,8 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
     def get_smtp_host(self, obj) -> str:
         from django.conf import settings
 
-        return f"{settings.EMAIL_HOST}:{settings.EMAIL_PORT}"
+        opts = settings.MAILERS["default"].get("OPTIONS", {})
+        return f"{opts.get('host', '')}:{opts.get('port', '')}"
 
     def validate_couleur_primaire(self, v):
         if v and not re.fullmatch(r"#[0-9a-fA-F]{6}", v):

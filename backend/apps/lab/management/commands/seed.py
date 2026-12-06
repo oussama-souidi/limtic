@@ -183,6 +183,7 @@ class Command(BaseCommand):
                                           Publication.Indexation.SCOPUS]),
                 citations=random.randint(0, 60), featured=i < 3,
                 statut=WorkflowStatut.VALIDE if i < 33 else WorkflowStatut.SOUMIS,
+                valide_le=timezone.now() - timedelta(days=random.randint(3, 400)) if i < 33 else None,
                 cree_par=admin,
             )
             pub.est_impactee = pub.indexation == Publication.Indexation.WOS_JCR

@@ -3,6 +3,26 @@ info:
   title: LIMTIC API
   version: 0.1.0
 paths:
+  /api/actualites/:
+    get:
+      operationId: actualites_list
+      description: |-
+        Home news feed (§3.1): validated publications, past events, documents published for
+        visitors and defended theses, newest first. Only public data, whoever asks.
+      tags:
+      - actualites
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Actualite'
+          description: ''
   /api/auth/csrf/:
     get:
       operationId: auth_csrf_retrieve
@@ -5473,6 +5493,43 @@ paths:
           description: ''
 components:
   schemas:
+    Actualite:
+      type: object
+      description: 'One item of the home news feed (§3.1): a record from one of four
+        sources.'
+      properties:
+        type:
+          $ref: '#/components/schemas/ActualiteTypeEnum'
+        date:
+          type: string
+          format: date
+        titre:
+          type: string
+        detail:
+          type: string
+        rang:
+          type: string
+        url:
+          type: string
+      required:
+      - date
+      - detail
+      - rang
+      - titre
+      - type
+      - url
+    ActualiteTypeEnum:
+      enum:
+      - publication
+      - evenement
+      - document
+      - soutenance
+      type: string
+      description: |-
+        * `publication` - publication
+        * `evenement` - evenement
+        * `document` - document
+        * `soutenance` - soutenance
     AuditLog:
       type: object
       properties:
@@ -10531,12 +10588,15 @@ components:
           type: integer
         axes:
           type: integer
+        projets_en_cours:
+          type: integer
       required:
       - axes
       - chercheurs
       - doctorants
       - evenements_a_venir
       - masteriens
+      - projets_en_cours
       - publications
     StatutE20Enum:
       enum:

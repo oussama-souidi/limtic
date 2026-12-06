@@ -10,11 +10,12 @@ Le menu principal contient : **Accueil**, **Chercheurs**, **Publications**, **Ax
 ## 1. Page d'accueil
 
 La page **Accueil** présente :
-- le **Fonds du laboratoire** : nombre de chercheurs, doctorants, mastériens, publications et axes. Chaque ligne ouvre la liste correspondante ;
-- une barre **Rechercher** dans les documents du laboratoire. Tapez une requête puis cliquez sur la flèche ; une barre vide ouvre la page **Recherche** ;
-- les **Dernières publications**. Chaque notice affiche sa cote (par exemple `LIM·REV·2025·040`), ses auteurs, son support, son année et son classement (Q1 à Q4, CORE) ;
-- l'**Agenda** des prochains événements ;
-- la liste **Nos axes de recherche**.
+- une présentation du laboratoire et une barre **Rechercher** dans ses documents. Tapez une requête puis cliquez sur la flèche ; une barre vide ouvre la page **Recherche** ;
+- le **Prochain rendez-vous** : le premier événement à venir, avec sa date, son type et son lieu ;
+- les compteurs du laboratoire : chercheurs, doctorants, publications, projets en cours et axes de recherche. Chaque compteur ouvre la liste correspondante ;
+- le **Fil d'actualités** : les dix dernières nouvelles, toutes sources confondues (publications validées, documents mis en ligne, soutenances de thèse ou de mastère, événements passés). Chaque ligne indique sa date et son type ; les publications affichent leur classement (Q1 à Q4, CORE) ;
+- l'**Agenda** des événements suivants et la liste **Nos axes de recherche** ;
+- un extrait du **Mot du directeur**, avec un lien vers sa page.
 
 ---
 

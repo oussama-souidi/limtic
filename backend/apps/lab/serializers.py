@@ -87,3 +87,15 @@ class StatsSerializer(serializers.Serializer):
     publications = serializers.IntegerField()
     evenements_a_venir = serializers.IntegerField()
     axes = serializers.IntegerField()
+    projets_en_cours = serializers.IntegerField()
+
+
+class ActualiteSerializer(serializers.Serializer):
+    """One item of the home news feed (§3.1): a record from one of four sources."""
+
+    type = serializers.ChoiceField(choices=["publication", "evenement", "document", "soutenance"])
+    date = serializers.DateField()
+    titre = serializers.CharField()
+    detail = serializers.CharField(allow_blank=True)
+    rang = serializers.CharField(allow_blank=True)
+    url = serializers.CharField()

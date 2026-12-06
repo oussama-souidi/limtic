@@ -7,6 +7,7 @@ from apps.core.api import PublicSettingsView
 from apps.core.files import PrivateFileView
 from apps.events.api import EvenementViewSet
 from apps.lab.api import (
+    ActualitesView,
     AxeViewSet,
     DirecteurView,
     EtablissementViewSet,
@@ -29,6 +30,7 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/stats/", StatsView.as_view(), name="stats"),
+    path("api/actualites/", ActualitesView.as_view(), name="actualites"),  # Dev A
     path("api/directeur/", DirecteurView.as_view(), name="directeur"),  # Dev A
     path("api/parametres/", PublicSettingsView.as_view(), name="settings"),  # Dev A
     path("api/files/<str:token>/", PrivateFileView.as_view(), name="private-file"),

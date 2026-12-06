@@ -1,5 +1,7 @@
+from urllib.parse import quote
+
 import django_filters
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, F, Prefetch, Q
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, viewsets
@@ -11,6 +13,7 @@ from apps.publications.models import PUBLIC_STATUTS, Publication
 
 from .models import AxeRecherche, Encadrement, Etablissement, Membre
 from .serializers import (
+    ActualiteSerializer,
     AxeDetailSerializer,
     AxeSerializer,
     EtablissementSerializer,
@@ -99,8 +102,70 @@ class StatsView(APIView):
                     date_debut__gt=timezone.now()
                 ).count(),
                 "axes": AxeRecherche.objects.filter(actif=True).count(),
+                "projets_en_cours": projets_en_cours(),
             }
         )
+
+
+def projets_en_cours() -> int:
+    """Validated projects (F17) running today: started, and not finished."""
+    from apps.reports.models import Projet
+
+    today = timezone.localdate()
+    return (Projet.objects.filter(statut__in=PUBLIC_STATUTS)
+            .filter(Q(date_debut__isnull=True) | Q(date_debut__lte=today))
+            .filter(Q(date_fin__isnull=True) | Q(date_fin__gte=today)).count())
+
+
+class ActualitesView(APIView):
+    """Home news feed (§3.1): validated publications, past events, documents published for
+    visitors and defended theses, newest first. Only public data, whoever asks."""
+
+    permission_classes = [permissions.AllowAny]
+    LIMIT, PER_SOURCE = 10, 4
+
+    @extend_schema(responses=ActualiteSerializer(many=True))
+    def get(self, request):
+        from django.contrib.auth.models import AnonymousUser
+
+        from apps.documents.access import visible_documents
+
+        # Each source gives at most PER_SOURCE items, so one busy source cannot fill the feed.
+        n, now = self.PER_SOURCE, timezone.now()
+        public_docs = visible_documents(AnonymousUser())
+        doc_of_pub = dict(public_docs.filter(publication__isnull=False)
+                          .values_list("publication_id", "id"))
+        items = []
+        pubs = (Publication.objects.filter(statut__in=PUBLIC_STATUTS)
+                .select_related("venue").order_by(F("valide_le").desc(nulls_last=True), "-cree_le")[:n])
+        for p in pubs:
+            url = (f"/documents/{doc_of_pub[p.id]}" if p.id in doc_of_pub
+                   else f"/publications?q={quote(p.titre)}")
+            items.append({"type": "publication", "date": (p.valide_le or p.cree_le).date(),
+                          "titre": p.titre, "rang": p.classement,
+                          "detail": " · ".join(filter(None, [p.get_type_display(),
+                                                             p.venue.nom if p.venue else ""])),
+                          "url": url})
+        for e in Evenement.objects.filter(date_debut__lte=now).order_by("-date_debut")[:n]:
+            items.append({"type": "evenement", "date": timezone.localdate(e.date_debut),
+                          "titre": e.titre, "rang": "", "url": f"/evenements/{e.slug}",
+                          "detail": " · ".join(filter(None, [e.get_type_display(), e.lieu]))})
+        docs = (public_docs.filter(statut="PUBLIE", publie_le__isnull=False)
+                .exclude(publication__isnull=False).order_by("-publie_le")[:n])
+        for d in docs:
+            items.append({"type": "document", "date": timezone.localdate(d.publie_le),
+                          "titre": d.titre, "rang": "", "url": f"/documents/{d.id}",
+                          "detail": d.get_type_display()})
+        sout = (Encadrement.objects.filter(statut=Encadrement.Statut.SOUTENU,
+                                           date_soutenance__isnull=False)
+                .select_related("etudiant").order_by("-date_soutenance")[:n])
+        for s in sout:
+            items.append({"type": "soutenance", "date": s.date_soutenance,
+                          "titre": s.titre or s.sujet, "rang": "",
+                          "url": f"/chercheurs/{s.etudiant.slug}",
+                          "detail": f"{s.get_type_display()} · {s.etudiant.nom_complet}"})
+        items.sort(key=lambda i: i["date"], reverse=True)
+        return Response(ActualiteSerializer(items[:self.LIMIT], many=True).data)
 
 
 class DirecteurView(APIView):

@@ -165,3 +165,11 @@ def test_director_and_axe_detail(api):
     d.axes.add(axe)
     assert api.get("/api/directeur/").json()["slug"] == d.slug
     assert api.get(f"/api/axes/{axe.slug}/").json()["membres"][0]["slug"] == d.slug
+
+
+def test_settings_page_shows_smtp_server(api, settings):
+    settings.MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend",
+                                    "OPTIONS": {"host": "mail", "port": 1025}}}
+    api.force_authenticate(User.objects.create_user("root@t.local", "x", role="SUPER_ADMIN"))
+    res = api.get("/api/gestion/parametres/")
+    assert res.status_code == 200 and res.json()["smtp_host"] == "mail:1025"
