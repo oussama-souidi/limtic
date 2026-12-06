@@ -1,11 +1,11 @@
 from django.conf import settings
-from django.core.mail import send_mail
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from apps.accounts.permissions import IsAdminRole
+from apps.core.mail import notify
 
 from .models import ContactMessage
 
@@ -56,9 +56,6 @@ class ContactMessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
         if ser.validated_data.pop("site_web", ""):
             return Response(status=status.HTTP_201_CREATED)  # silently drop bots
         msg = ser.save()
-        send_mail(
-            f"[Contact LIMTIC] {msg.sujet}",
-            f"De : {msg.nom} <{msg.email}>\n\n{msg.message}",
-            settings.DEFAULT_FROM_EMAIL, [settings.CONTACT_EMAIL], fail_silently=True,
-        )
+        notify(f"[Contact LIMTIC] {msg.sujet}", f"De : {msg.nom} <{msg.email}>\n\n{msg.message}",
+               [settings.CONTACT_EMAIL])
         return Response(status=status.HTTP_201_CREATED)

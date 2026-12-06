@@ -11,13 +11,12 @@ from datetime import timedelta
 from functools import cache
 from pathlib import Path
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 
 from apps.core.audit import audit
 from apps.core.files import private_path
+from apps.core.mail import notify
 
 from . import extraction
 from .enrichment import step_vectors
@@ -174,7 +173,7 @@ def _notify(doc: Document):
     subject = "Document prêt à vérifier" if ok else "Échec du traitement d'un document"
     body = (f"Le traitement du document « {doc} » est terminé : {doc.get_statut_display()}."
             + (f"\n\nMotif : {doc.message_erreur}" if not ok else ""))
-    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
+    notify(subject, body, [user.email])
 
 
 def process_one() -> bool:

@@ -117,8 +117,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # CIN encryption (RA-08). Fernet key: 32 url-safe base64 bytes.
 CIN_ENCRYPTION_KEY = env("CIN_ENCRYPTION_KEY", "")
 
-EMAIL_HOST = env("SMTP_HOST", "localhost")
-EMAIL_PORT = int(env("SMTP_PORT", 1025))
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {"host": env("SMTP_HOST", "localhost"), "port": int(env("SMTP_PORT", 1025))},
+    },
+}
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "LIMTIC <no-reply@limtic.local>")
 # Public URL of the site, used in e-mails (invitation, password reset).
 SITE_URL = env("SITE_URL", "http://localhost").rstrip("/")

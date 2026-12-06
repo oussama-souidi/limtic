@@ -10,7 +10,13 @@ import "./globals.css";
 
 // Catalogue type: Atkinson Hyperlegible for reading, Jost for labels and titles,
 // Red Hat Mono only for call numbers and data.
-const sans = Atkinson_Hyperlegible_Next({ variable: "--font-sans", subsets: ["latin"] });
+// Next ships no fallback metrics for this font: use a plain system fallback instead.
+const sans = Atkinson_Hyperlegible_Next({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  adjustFontFallback: false,
+  fallback: ["system-ui", "Arial", "sans-serif"],
+});
 const display = Jost({ variable: "--font-display", subsets: ["latin"] });
 const mono = Red_Hat_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
