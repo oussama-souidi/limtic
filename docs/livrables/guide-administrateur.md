@@ -2,11 +2,21 @@
 
 Ce guide s'adresse aux rôles **Administrateur** et **Super-administrateur**. Le back-office se trouve dans **Mon espace** (`/espace`).
 
+Le menu latéral est regroupé :
+- **Mon espace** : **Tableau de bord**, **Mon profil** ;
+- **Laboratoire** : **Publications**, **Encadrements**, **Membres**, **Axes de recherche**, **Documents**, **Événements**, **Messages** ;
+- **Campagne** : **Rapport d'activité** ;
+- **Administration** : **Comptes** ; **Journal d'audit** et **Paramètres** pour le super-administrateur.
+
+Un compteur apparaît à côté de **Publications**, **Documents** et **Messages** : publications soumises, documents à vérifier, messages non lus.
+
+Le **Tableau de bord** regroupe dans **À traiter** une seule file : publications soumises (avec auteurs et déposant), documents à vérifier et fiches d'activité soumises, chacun avec un lien. Une carte de campagne propose **Ouvrir la campagne**. **Dernières modifications** est en français, sans connexions ni téléchargements.
+
 Compte de démonstration (fausses données, environnement de développement uniquement) :
 - e-mail : `admin@limtic.local` (variable `SEED_ADMIN_EMAIL` du fichier `.env`), rôle **Super-administrateur** ;
 - mot de passe : valeur de `SEED_PASSWORD` dans `.env`, soit `limtic-dev-password` avec le fichier `.env.example` fourni.
 
-Le jeu de démonstration ne crée pas de compte **Administrateur** simple. Pour tester ce rôle, invitez un compte (section 2).
+Le jeu de démonstration ne crée pas de compte **Administrateur** simple. Pour tester ce rôle, le super-administrateur invite un compte (section 2).
 
 La connexion et le mot de passe oublié fonctionnent comme pour les chercheurs (voir `guide-chercheur.md`, sections 1 et 2).
 
@@ -16,13 +26,14 @@ La connexion et le mot de passe oublié fonctionnent comme pour les chercheurs (
 
 | Rôle | Peut faire |
 |---|---|
-| **Membre** | se connecter ; voir le **Tableau de bord** et les documents **Interne** |
-| **Chercheur** | gérer sa fiche, ses publications, ses encadrements, ses dépôts de PDF et ses fiches du rapport annuel (**Mes fiches d'activité**) |
-| **Administrateur** | tout ce que fait un chercheur, plus : **Membres**, **Axes de recherche**, validation des **Publications**, tous les **Encadrements**, publication des **Documents**, **Événements**, **Messages**, consultation du **Rapport d'activité** |
-| **Super-administrateur** | tout ce que fait un administrateur, plus : **Comptes**, **Journal d'audit**, **Paramètres**, pilotage des campagnes du rapport, génération des rapports, données CIN |
+| **Membre** | se connecter ; voir le **Tableau de bord** (qui rappelle l'accès aux documents **Interne**, avec un lien vers la recherche) ; gérer son **Mot de passe** et sa **Double authentification** dans **Mon profil** |
+| **Chercheur** | gérer son profil, ses publications, ses encadrements, ses dépôts de PDF et ses fiches du rapport annuel (**Mes fiches d'activité**) |
+| **Administrateur** | tout ce que fait un chercheur, plus : **Comptes** (inviter et gérer les comptes **Chercheur** et **Membre**), **Membres**, **Axes de recherche**, validation des **Publications**, tous les **Encadrements**, publication des **Documents**, **Événements**, **Messages**, consultation du **Rapport d'activité** |
+| **Super-administrateur** | tout ce que fait un administrateur, plus : tous les comptes et tous les rôles, suppression des comptes, **Journal d'audit**, **Paramètres**, pilotage des campagnes du rapport, génération des rapports, données CIN |
 
 Actions réservées au **Super-administrateur** :
-- menus **Comptes**, **Journal d'audit** et **Paramètres** ;
+- attribuer les rôles **Administrateur** et **Super-administrateur**, et **supprimer** un compte ;
+- menus **Journal d'audit** et **Paramètres** ;
 - création d'une campagne et tous ses changements de statut ;
 - saisie des formulaires F1, F2 et F18 ;
 - **Générer un rapport** et **Historique des téléchargements** ;
@@ -31,17 +42,21 @@ Actions réservées au **Super-administrateur** :
 
 ---
 
-## 2. Comptes utilisateurs (super-administrateur)
+## 2. Comptes utilisateurs
+
+Le menu **Comptes** (groupe **Administration**) est ouvert aux administrateurs et au super-administrateur. Un administrateur ne voit que les comptes **Chercheur** et **Membre**, et ne peut leur donner que ces deux rôles. Le super-administrateur gère tous les comptes.
 
 ### Inviter un utilisateur
 
 1. Cliquez sur **Comptes**. La page **Comptes utilisateurs** s'affiche.
 2. Cliquez sur **Inviter un utilisateur**.
 3. Remplissez **E-mail**, **Prénom** et **Nom**.
-4. Choisissez le **Rôle** : Super-administrateur, Administrateur, Chercheur ou Membre.
+4. Choisissez le **Rôle** : Chercheur ou Membre ; le super-administrateur dispose aussi d'Administrateur et de Super-administrateur.
 5. Choisissez la **Fiche membre liée** (une fiche ne peut être liée qu'à un seul compte).
 6. Laissez **Actif** coché.
 7. Cliquez sur **Enregistrer**. Le message « Invitation envoyée par e-mail. » s'affiche.
+
+Raccourci : à côté d'un membre sans compte, le lien **Créer son compte** ouvre ce formulaire déjà rempli (e-mail, nom, fiche liée). Il se trouve dans la liste des **Membres**, sur la page d'un membre et dans l'onglet **Complétude** d'une campagne.
 
 L'utilisateur reçoit un lien pour choisir son mot de passe. Le lien est valable 3 jours. En développement, l'e-mail arrive dans Mailpit (http://localhost:8025).
 
@@ -52,11 +67,11 @@ L'utilisateur reçoit un lien pour choisir son mot de passe. Le lien est valable
    - changez le **Rôle** ou la **Fiche membre liée**, puis cliquez sur **Enregistrer** ;
    - décochez **Actif** pour bloquer le compte, ou cochez-le pour le réactiver, puis cliquez sur **Enregistrer** ;
    - cliquez sur **Renvoyer l'invitation** si le lien a expiré ;
-   - cliquez sur **Supprimer** pour supprimer le compte.
+   - **Supprimer** (super-administrateur uniquement) supprime le compte.
 
 Garde-fou : vous ne pouvez pas désactiver, rétrograder ni supprimer votre propre compte.
 
-Chaque compte peut activer la **double authentification** depuis **Ma fiche** (voir le guide du chercheur, § 4). Elle est recommandée pour les administrateurs.
+Chaque compte peut activer la **double authentification** depuis **Mon profil** (voir le guide du chercheur, § 4). Elle est recommandée pour les administrateurs. **Configurer** affiche un QR code à scanner (la clé reste affichée) ; après l'activation, 8 **Codes de secours** sont montrés une seule fois (**Copier les codes**) : chacun remplace une fois le code de l'application. Si un utilisateur perd son téléphone et ses codes, un administrateur système désactive la double authentification avec `docker compose exec api python manage.py desactiver_2fa <email>`.
 
 Le tableau affiche aussi la **Dernière connexion** (« Jamais » si l'utilisateur ne s'est jamais connecté).
 
@@ -67,13 +82,15 @@ Le tableau affiche aussi la **Dernière connexion** (« Jamais » si l'utilisate
 ### Créer ou modifier un membre
 
 1. Cliquez sur **Membres**.
-2. Filtrez si besoin par catégorie, ou cherchez un nom.
+2. Filtrez si besoin par **Catégorie** et par **Statut** (**Actif** par défaut), ou cherchez un nom. Le menu **Trier par** propose : Nom (A → Z), Nom (Z → A), Catégorie, Grade, Arrivée la plus récente. Le tableau affiche aussi l'**E-mail**.
 3. Cliquez sur **Nouveau**, ou sur une ligne existante.
 4. Remplissez les blocs **Identité**, **Situation** et **Coordonnées et profils** :
    **Nom**, **Prénom**, **N° CIN**, **Photo**, **Catégorie**, **Grade**, **Spécialité**, **Statut**, **Établissement**, **Date d'entrée**, **Date de sortie**, **Directeur du laboratoire**, **Axes de recherche**, **E-mail**, **Téléphone**, **Bureau**, ORCID, Google Scholar, ResearchGate, LinkedIn, **Biographie**, **Mot du directeur**.
 5. Cliquez sur **Enregistrer**.
 
-Le champ **Mot du directeur** s'affiche sur la page publique `/directeur` si le membre est coché **Directeur du laboratoire**.
+Le formulaire n'affiche que les champs utiles :
+- **Grade** : seulement pour les enseignants-chercheurs et les cadres assimilés ;
+- **Mot du directeur** : seulement quand **Directeur du laboratoire** est coché. Il s'affiche sur la page publique `/directeur`.
 
 ### Numéro CIN
 
@@ -115,17 +132,20 @@ Une thèse en cours depuis plus de 3 ans porte la mention **Au-delà de 3 ans** 
 
 ## 6. Validation des publications
 
-1. Cliquez sur **Publications**. L'onglet **À valider** liste les publications **Soumis**. Le **Tableau de bord** les montre aussi.
-2. Ouvrez une publication et vérifiez-la.
-3. Pour l'accepter, cliquez sur **Valider**. Elle devient **Validé** et s'affiche sur le site public.
-4. Pour la refuser :
+1. Cliquez sur **Publications**. L'onglet **À valider** liste les publications **Soumis**, avec leur nombre. Le **Tableau de bord** les montre aussi, dans **À traiter**.
+2. Pour valider plusieurs publications d'un coup, cochez-les (ou **Tout sélectionner**) puis cliquez sur **Valider la sélection (n)**.
+3. Sinon, ouvrez une publication : le bandeau indique « Soumise par … le … ». Corrigez-la si besoin.
+4. Pour l'accepter, cliquez sur **Valider**, ou sur **Enregistrer et valider** (enregistre vos corrections puis valide). Elle devient **Validé** et s'affiche sur le site public.
+5. Pour la refuser :
    1. saisissez le **Motif du rejet** (3 caractères minimum) ;
    2. cliquez sur **Rejeter**.
    La publication revient en **Brouillon**. L'auteur voit le motif.
 
 Une publication que vous créez vous-même passe directement en **Validé** quand vous cliquez sur **Valider**. Vous pouvez aussi cocher **Comptée comme publication impactée (rapport annuel)** et **Mise en avant sur l'accueil**.
 
-Une publication **Verrouillé** (campagne clôturée) n'est modifiable que par le super-administrateur. Elle reste affichée sur le site public et comptée dans les chiffres.
+**Supprimer** se trouve en bas de la page.
+
+Une publication **Verrouillé** (campagne clôturée) n'est modifiable que par le super-administrateur. Elle reste affichée sur le site public et comptée dans les chiffres ; la page indique pourquoi elle est verrouillée (« Verrouillée : la campagne de l'année est clôturée. »).
 
 ---
 
@@ -192,7 +212,7 @@ Les changements de visibilité, publications, retraits et relances sont inscrits
 
 1. Cliquez sur **Paramètres**. La page **Paramètres du site** s'affiche.
 2. Modifiez les blocs :
-   - **Identité** : **Sigle du laboratoire**, **Nom complet**, **Logo**, **Couleur principale** (format `#RRGGBB`, vide = couleur par défaut) ;
+   - **Identité** : **Sigle du laboratoire**, **Nom complet**, **Logo** (sélecteur de fichier avec aperçu) ;
    - **Référencement (SEO)** : **Titre**, **Description**, **Mots-clés** ;
    - **Contact et réseaux** : **Adresse postale**, **Téléphone**, **E-mail de contact**, **Site web**, Facebook, LinkedIn.
 3. Cliquez sur **Enregistrer**.
@@ -215,7 +235,8 @@ Les documents Interne, Privé, en embargo, non publiés ou « résumé seul » n
 
 1. Cliquez sur **Journal d'audit**.
 2. Le tableau affiche **Date**, **Utilisateur**, **Action**, **Élément** et **Détail**.
-3. Utilisez le champ de recherche pour retrouver une action.
+3. Utilisez le champ de recherche pour retrouver une action. Les actions et les types d'élément sont en français.
+4. Filtrez par **Action** et par date (**Du** / **Au**). La case **Masquer connexions et téléchargements** est cochée par défaut : décochez-la pour les voir.
 
 Sont journalisés, entre autres : créations, modifications et suppressions dans le back-office, validations et rejets, exports, imports, publications et retraits de documents, changements de statut des campagnes, générations et téléchargements de rapports.
 
@@ -226,8 +247,12 @@ Sont journalisés, entre autres : créations, modifications et suppressions dans
 ### 12.1 Campagnes
 
 1. Cliquez sur **Rapport d'activité**. La liste des **Campagnes** s'affiche.
-2. Super-administrateur : saisissez l'**Année de référence** et cliquez sur **Ouvrir une campagne**. Les formulaires F2 (historique repris de l'année précédente) et F18 (budget) sont préparés automatiquement.
+2. Super-administrateur : saisissez l'**Année de référence** et cliquez sur **Créer la campagne {année}**. La campagne est créée en **Préparation** ; la saisie s'ouvre ensuite depuis sa page. Les formulaires F2 (historique repris de l'année précédente) et F18 (budget) sont préparés automatiquement.
 3. Cliquez sur une campagne pour l'ouvrir.
+
+Une seule campagne est active à la fois. Tant qu'une campagne est en **Saisie ouverte** ou en **Revue**, la liste affiche un avertissement et l'ouverture de la saisie d'une autre campagne est refusée : clôturez d'abord la première.
+
+La page d'une campagne montre une frise **Préparation → Saisie ouverte → Revue → Clôturée**, avec une phrase qui explique l'étape en cours et l'échéance. L'onglet affiché reste dans l'adresse de la page.
 
 Statuts et transitions (boutons en haut de la page, super-administrateur) :
 
@@ -246,11 +271,11 @@ Statuts et transitions (boutons en haut de la page, super-administrateur) :
 | Onglet | Contenu |
 |---|---|
 | **Récapitulatif et contrôles** | **Tableau récapitulatif (calculé)** et **Contrôles avant génération** : **Bloquants** et **Avertissements** |
-| **Identité, résumé, budget** | **F1 — Identité de la structure**, **F2 — Résumé des activités**, **F18 — Reliquat du budget** (modifiables par le super-administrateur, campagne non clôturée) |
+| **Identité, résumé, budget** | **F1 — Identité de la structure**, **F2 — Résumé des activités**, **F18 — Reliquat du budget** (modifiables par le super-administrateur, campagne non clôturée ; sinon un bandeau explique pourquoi la saisie est en lecture seule) |
 | **Fiches** | **F10 — Brevets**, **F11 — Obtentions végétales**, **F12 — Habilitations / agrégations**, **F16 — Conventions**, **F17 — Projets** |
 | **Aperçu** | les tableaux du rapport, avec un bouton **CSV** par tableau |
 | **Versions et téléchargements** | génération et téléchargement des rapports |
-| **Complétude** | pour chaque **Chercheur** : **Publications**, **En attente**, **Compte** |
+| **Complétude** | pour chaque **Chercheur** : **Publications**, **En attente**, **Compte** (lien **Créer son compte** s'il n'en a pas) |
 | **Correspondances** | tables de correspondance (**Table**, **Clé**, **Valeur**), modifiables par le super-administrateur |
 
 Dans **F2**, le bouton **Utiliser la proposition** reprend le texte proposé automatiquement. Le bouton **Rédiger avec le modèle local** demande un brouillon du **Bilan global** au modèle de langue du serveur, à partir des seuls chiffres de l'année (aucun nom). Les chiffres cités dans le brouillon sont comparés aux chiffres calculés ; si l'un ne correspond pas, la proposition automatique est reprise et un message l'indique. Un nombre écrit en lettres (« un prix ») ne peut pas être vérifié. Relisez le texte, puis cliquez sur **Enregistrer** : rien n'est enregistré avant. Le code de la structure suit le format `LRnnESnn`.
@@ -273,7 +298,7 @@ Ouvrez **Récapitulatif et contrôles** avant de clôturer ou de générer.
 - **Bloquants** : à corriger. Ils empêchent la clôture et la version finale.
 - **Avertissements** : à vérifier, ils ne bloquent pas.
 
-Chaque contrôle affiche un code et un message.
+Chaque contrôle porte un libellé en clair (Identité, Résumé, CIN, Établissement, Corps A/B, Publication, Non validé, Doublon, Budget, Thèse…), un message et un lien **Corriger** qui mène à l'endroit où corriger le problème. Les nombres sont en format français (22 000).
 
 ### 12.5 Générer le rapport (super-administrateur)
 

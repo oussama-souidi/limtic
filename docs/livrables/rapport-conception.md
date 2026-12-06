@@ -108,12 +108,13 @@ flowchart LR
         U1["Consulter chercheurs, axes, publications, événements, page du directeur"]
         U1b["Exporter les publications filtrées (BibTeX, CSV)"]
         U2["Envoyer un message de contact"]
-        U3["Se connecter / réinitialiser son mot de passe"]
+        U3["Se connecter, réinitialiser ou changer son mot de passe, activer la double authentification"]
         U4["Modifier son profil"]
         U5["Saisir ses publications et encadrements (brouillon puis soumission)"]
         U6["Valider / rejeter une publication"]
         U7["Gérer membres (dont CIN), axes, établissements, événements, messages"]
-        U8["Gérer comptes et rôles, paramètres du site"]
+        U8["Gérer tous les comptes et rôles, paramètres du site"]
+        U8b["Inviter et gérer les comptes chercheurs et membres"]
         U9["Consulter le journal d'audit"]
     end
 
@@ -129,16 +130,18 @@ flowchart LR
 
     subgraph P3["Partie 3 — Recherche documentaire"]
         D1["Rechercher (lexical, sémantique, hybride) et voir « Pourquoi ce résultat ? »"]
+        D1b["Converser avec l'assistant (réponses citées, questions de suite)"]
+        D1c["Générer un résumé depuis le document"]
         D2["Consulter documents publics, thématiques"]
         D3["Consulter documents internes"]
         D4["Téléverser des PDF, vérifier et corriger les métadonnées"]
         D5["Publier / retirer un document"]
     end
 
-    V --- U1 & U1b & U2 & U3 & D1 & D2
+    V --- U1 & U1b & U2 & U3 & D1 & D1b & D2
     MB --- D3
-    CH --- U4 & U5 & R1 & R2 & D4
-    AD --- U6 & U7 & R3 & R4 & D5
+    CH --- U4 & U5 & R1 & R2 & D4 & D1c
+    AD --- U6 & U7 & U8b & R3 & R4 & D5
     SA --- U8 & U9 & R5 & R6 & R7
 ```
 
@@ -781,6 +784,10 @@ sequenceDiagram
 
 Les extraits de passage ne sont jamais affichés pour un document `PUBLIC_RESUME` (§23.1).
 
+En mode hybride, quand des documents correspondent aux mots, un document trouvé **seulement** par le sens et dont la similarité reste sous `SEARCH_HYBRID_EXTRA_MIN_SIM` (0,84) est conservé mais classé après les correspondances par mots, avec `apparente = true` ; la page l'affiche sous « Résultats apparentés ». Les métriques de l'évaluation sont inchangées (nDCG@10 hybride 0,929).
+
+L'assistant de questions (`POST /api/search/ask/`) reçoit l'historique de la conversation (`historique`, 10 échanges au plus). Il cherche les passages avec la question seule **et** avec la question précédente, garde les plus proches, puis donne au modèle les 3 dernières questions (sans les anciennes réponses, que le modèle 1,5B recopiait) avant les sources de la question en cours.
+
 La page `/recherche` propose un sélecteur de mode (`hybrid` par défaut, `lexical`, `semantic`). Chaque résultat porte un objet « Pourquoi ce résultat ? » (`PourquoiSerializer`, `documents/serializers.py`) : `termes` (mots de la requête trouvés), `rang_lexical`, `rang_semantique`, `similarite` (cosinus 0–1), `part_lexicale` et `part_semantique` (part du score fusionné).
 
 Côté serveur, `gunicorn.conf.py` charge le modèle d'embeddings au démarrage de chaque worker (`post_worker_init`), pour que la première recherche ne paie pas le chargement ; l'API tourne avec `gunicorn -w 2 --threads 4`.
@@ -851,6 +858,10 @@ Légende : **[S]** = champ sensible. « FK » = clé étrangère, « M2M » = re
 | password | CharField(128) | hérité, haché (hasher Django) **[S]** | Jamais exposé |
 | role | CharField(20) | choix `SUPER_ADMIN`, `ADMIN`, `CHERCHEUR`, `MEMBRE` ; défaut `MEMBRE` | Rôle applicatif |
 | membre | OneToOne → `lab.Membre` | null, `SET_NULL`, related `compte` | Fiche chercheur liée au compte |
+| totp_secret_chiffre | TextField | chiffré Fernet **[S]**, non éditable | Secret de la double authentification |
+| totp_active | BooleanField | défaut `False` | Double authentification activée |
+| totp_dernier_pas | BigIntegerField | null | Dernier pas de 30 s accepté (un code ne sert qu'une fois) |
+| totp_codes_secours | JSONField | liste de SHA-256 **[S]**, non éditable | Codes de secours restants, chacun utilisable une fois |
 | first_name, last_name, is_active, is_staff, is_superuser, last_login, date_joined | hérités de `AbstractUser` | — | Champs standards Django |
 
 ### 3.2 `core`
@@ -1278,18 +1289,25 @@ L'autorisation est appliquée dans Django ; le menu du front (`components/espace
 | Pages publiques, publications `VALIDE` ou `VERROUILLE` (`PUBLIC_STATUTS`), export BibTeX / CSV | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Documents `PUBLIC` / `PUBLIC_RESUME` publiés | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Documents `INTERNE` publiés | | ✓ | ✓ | ✓ | ✓ |
+| Changer son mot de passe, double authentification (QR code, codes de secours), assistant de questions (bulle) | | ✓ | ✓ | ✓ | ✓ |
 | Profil, publications, encadrements, fiches F10–F12/F17 (ses propres brouillons, page « Mes fiches d'activité ») | | | ✓ | ✓ | ✓ |
+| Repasser sa publication validée en brouillon (« La corriger », hors campagne en revue ou clôturée) | | | ✓ | ✓ | ✓ |
 | Lire les campagnes (liste, détail) | | | ✓ | ✓ | ✓ |
 | Téléverser et corriger ses documents (non publiés) | | | ✓ | ✓ | ✓ |
 | Fiche d'activité individuelle (`me/activity`, sans CIN) | | | ✓ | ✓ | ✓ |
 | Valider / rejeter, membres (dont CIN), axes, événements, messages, F16 | | | | ✓ | ✓ |
 | Publier / retirer un document, tous les documents | | | | ✓ | ✓ |
 | Synthèse, contrôles, aperçu, versions **sans** CIN | | | | ✓ | ✓ |
-| Comptes et rôles, paramètres, journal d'audit | | | | | ✓ |
+| Inviter et gérer les comptes **chercheurs et membres** (sans suppression) | | | | ✓ | ✓ |
+| Tous les comptes et rôles, suppression de compte, paramètres, journal d'audit | | | | | ✓ |
 | Créer / modifier des campagnes et changer leur statut, F1, F2, F18, correspondances, gabarits | | | | | ✓ |
 | Générer le rapport, version **avec** CIN, export CSV avec CIN | | | | | ✓ |
 
 Les campagnes sont lisibles par `IsStaffRole` (le chercheur doit savoir laquelle est ouverte) ; toute écriture reste `IsSuperAdmin`. Les publications `VALIDE` et `VERROUILLE` (`PUBLIC_STATUTS`, `publications/models.py`) sont publiques : une campagne clôturée ne retire rien du site. Un chercheur ne voit que ses propres fiches (`cree_par = user`) et ne peut modifier une fiche que si elle est `BROUILLON` ; une fiche `VERROUILLE` est refusée à tous.
+
+Les publications d'un utilisateur non administrateur sont celles qu'il a créées ou dont il est auteur (`own_publications_q`, `publications/gestion.py`). La clause « auteur » n'est ajoutée que si le compte est lié à une fiche membre : sans cette précaution, `auteurs__membre=None` correspondrait à toutes les publications ayant un auteur externe. Même règle pour les encadrements (aucun résultat sans fiche membre) et pour le tableau de bord. Un test couvre les rôles Chercheur et Membre sans fiche.
+
+Un administrateur (`ADMIN`) ne voit et n'attribue que les rôles `CHERCHEUR` et `MEMBRE` (`STAFF_MANAGED_ROLES`, `accounts/gestion.py`) ; seul le super-administrateur supprime un compte. Une seule campagne peut être en `SAISIE_OUVERTE` ou `REVUE` à la fois (refus 400 sinon).
 
 ### 4.2 Session et CSRF
 
@@ -1305,6 +1323,9 @@ Les campagnes sont lisibles par `IsStaffRole` (le chercheur doit savoir laquelle
 |---|---|---|
 | `POST /api/auth/login/` | `ScopedRateThrottle`, scope `login` | 10/min |
 | Demande et confirmation de réinitialisation du mot de passe | scope `login` | 10/min |
+| Changement de mot de passe, configuration / activation / désactivation de la double authentification | scope `login` | 10/min |
+| Questions-réponses (`POST /api/search/ask/`) | scope `qa` | 10/min |
+| Modèle local : propositions de métadonnées, résumés générés (document et publication) | scope `llm` | 6/min |
 | `POST` formulaire de contact | scope `contact` + champ piège `site_web` (honeypot, écriture seule, message ignoré s'il est rempli) | 5/min |
 
 ### 4.4 Chiffrement du CIN
@@ -1362,7 +1383,10 @@ Les campagnes sont lisibles par `IsStaffRole` (le chercheur doit savoir laquelle
 |---|---|
 | Téléversement | PDF uniquement (signature `%PDF-`), ≤ 100 Mo, ≤ 20 fichiers par envoi, SHA-256 |
 | HTML riche (événements) | assainissement par liste blanche de balises (`events/sanitize.py`, bibliothèque standard) |
-| Mots de passe | validateurs Django (`AUTH_PASSWORD_VALIDATORS`), hachage Django |
+| Mots de passe | validateurs Django (`AUTH_PASSWORD_VALIDATORS`), hachage Django ; changement en session (`POST /api/auth/mot-de-passe/`, ancien mot de passe exigé, session conservée par `update_session_auth_hash`, audité) |
+| Double authentification | TOTP RFC 6238, secret chiffré Fernet, QR code SVG généré sur le serveur (`segno`), un code ne sert qu'une fois ; 8 codes de secours affichés une seule fois et stockés en SHA-256 (`User.totp_codes_secours`), chacun consommé à l'usage ; commande `desactiver_2fa` pour un téléphone perdu |
+| Assistant de questions | historique conservé dans l'onglet du navigateur (`sessionStorage`), effacé à la déconnexion ; seules les 3 dernières **questions** sont transmises au modèle (pas les réponses), les faits viennent uniquement des passages de documents `PUBLIC` |
+| Résumés générés | brouillon jamais enregistré ; toute phrase citant un nombre absent du document est retirée ; repli extractif sans modèle |
 | Secrets | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `CIN_ENCRYPTION_KEY` obligatoires via `.env` ; `db` et `mail` exposés sur `127.0.0.1` uniquement |
 | Journal de recherche | `RequeteLog` sans identité ni IP |
 

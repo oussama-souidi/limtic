@@ -1,0 +1,158 @@
+@startuml cas-utilisation
+title Plateforme LIMTIC — diagramme des cas d'utilisation
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F3F5EE
+  BorderColor #4A6106
+}
+skinparam package {
+  BorderColor #95BE0D
+}
+
+' ---------- Acteurs humains (héritage des droits) ----------
+actor "Visiteur" as V
+actor "Membre" as M
+actor "Chercheur" as C
+actor "Administrateur" as A
+actor "Super-administrateur" as SA
+
+M -|> V
+C -|> M
+A -|> C
+SA -|> A
+
+' ---------- Acteurs système ----------
+actor "Worker\n(traitement PDF)" as W <<système>>
+actor "Modèle de langue local\n(Ollama)" as LLM <<système>>
+actor "Serveur SMTP" as SMTP <<système>>
+actor "Gotenberg\n(DOCX → PDF)" as GOT <<système>>
+actor "Crossref" as XR <<système>>
+
+rectangle "Plateforme LIMTIC" {
+
+  package "Site public (Partie 1)" {
+    usecase "Consulter l'accueil\n(fil d'actualités, agenda, compteurs)" as UC_Home
+    usecase "Consulter les chercheurs\net leurs profils" as UC_Membres
+    usecase "Consulter les axes de recherche" as UC_Axes
+    usecase "Consulter les publications\n(filtres, classement Q1–Q4 / CORE)" as UC_Pubs
+    usecase "Exporter en BibTeX / CSV" as UC_Export
+    usecase "Consulter les événements" as UC_Events
+    usecase "Envoyer un message de contact" as UC_Contact
+  }
+
+  package "Recherche documentaire (Partie 3)" {
+    usecase "Rechercher dans les documents\n(lexical, sémantique, hybride)" as UC_Search
+    usecase "Filtrer par facettes" as UC_Facets
+    usecase "Consulter la fiche d'un document\net les documents similaires" as UC_Doc
+    usecase "Télécharger le PDF\n(lien signé)" as UC_Download
+    usecase "Poser une question\n(réponse citée)" as UC_Ask
+    usecase "Consulter les documents internes" as UC_Internal
+  }
+
+  package "Espace chercheur" {
+    usecase "S'authentifier" as UC_Login
+    usecase "Gérer sa sécurité\n(mot de passe, double authentification)" as UC_Security
+    usecase "Modifier sa fiche" as UC_Profile
+    usecase "Saisir et soumettre\nses publications" as UC_SubmitPub
+    usecase "Gérer ses encadrements" as UC_Enc
+    usecase "Saisir ses fiches d'activité" as UC_Fiches
+    usecase "Déposer des PDF" as UC_Upload
+    usecase "Vérifier les métadonnées extraites" as UC_Verify
+  }
+
+  package "Administration" {
+    usecase "Valider ou rejeter\nles publications et fiches" as UC_Validate
+    usecase "Gérer les membres\n(CIN chiffré, import CSV)" as UC_ManageMembers
+    usecase "Gérer les axes de recherche" as UC_ManageAxes
+    usecase "Gérer les événements" as UC_ManageEvents
+    usecase "Lire les messages de contact" as UC_Messages
+    usecase "Publier ou retirer un document\n(visibilité, embargo)" as UC_Publish
+    usecase "Inviter des chercheurs et membres" as UC_Invite
+  }
+
+  package "Rapport annuel (Partie 2)" {
+    usecase "Ouvrir une campagne de saisie" as UC_Campaign
+    usecase "Contrôler et clôturer le rapport" as UC_Checks
+    usecase "Générer le rapport\n(DOCX, PDF, XLSX)" as UC_Report
+  }
+
+  package "Configuration (super-administrateur)" {
+    usecase "Gérer les comptes\n(invitation, rôles)" as UC_Accounts
+    usecase "Paramétrer le site\n(activer les questions-réponses)" as UC_Settings
+    usecase "Consulter le journal d'audit" as UC_Audit
+  }
+
+  package "Traitements automatiques" {
+    usecase "Extraire texte, métadonnées,\npassages et vecteurs" as UC_Pipeline
+    usecase "Lever les embargos échus" as UC_Embargo
+    usecase "Notifier par courriel" as UC_Notify
+  }
+}
+
+' ---------- Visiteur ----------
+V --> UC_Home
+V --> UC_Membres
+V --> UC_Axes
+V --> UC_Pubs
+V --> UC_Events
+V --> UC_Contact
+V --> UC_Search
+V --> UC_Doc
+V --> UC_Ask
+
+UC_Export .> UC_Pubs : <<extend>>
+UC_Facets .> UC_Search : <<extend>>
+UC_Download .> UC_Doc : <<extend>>
+UC_Ask --> LLM
+
+' ---------- Membre ----------
+M --> UC_Internal
+M --> UC_Security
+UC_Internal ..> UC_Login : <<include>>
+UC_Security ..> UC_Login : <<include>>
+
+' ---------- Chercheur ----------
+C --> UC_Profile
+C --> UC_SubmitPub
+C --> UC_Enc
+C --> UC_Fiches
+C --> UC_Upload
+C --> UC_Verify
+UC_Profile ..> UC_Login : <<include>>
+UC_SubmitPub ..> UC_Login : <<include>>
+UC_Upload ..> UC_Login : <<include>>
+UC_Upload ..> UC_Pipeline : <<include>>
+UC_SubmitPub --> XR : import DOI
+
+' ---------- Administrateur ----------
+A --> UC_Validate
+A --> UC_ManageMembers
+A --> UC_ManageAxes
+A --> UC_ManageEvents
+A --> UC_Messages
+A --> UC_Publish
+A --> UC_Checks
+A --> UC_Invite
+UC_Invite ..> UC_Notify : <<include>>
+
+' ---------- Super-administrateur ----------
+SA --> UC_Campaign
+SA --> UC_Report
+SA --> UC_Accounts
+SA --> UC_Settings
+SA --> UC_Audit
+UC_Report ..> UC_Checks : <<include>>
+UC_Report --> GOT
+
+' ---------- Systèmes ----------
+W --> UC_Pipeline
+W --> UC_Embargo
+UC_Pipeline ..> UC_Notify : <<include>>
+UC_Contact ..> UC_Notify : <<include>>
+UC_Accounts ..> UC_Notify : <<include>>
+UC_Notify --> SMTP
+
+@enduml

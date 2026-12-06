@@ -53,7 +53,7 @@ Depuis la racine du dépôt :
 | Super-administrateur | `admin@limtic.local` | valeur de `SEED_PASSWORD` |
 | Chercheur | `chercheur@limtic.local` | valeur de `SEED_PASSWORD` |
 
-Avec le fichier `.env.example` fourni, `SEED_PASSWORD` vaut `limtic-dev-password`. Ces identifiants sont fictifs et réservés au développement.
+Avec le fichier `.env.example` fourni, `SEED_PASSWORD` vaut `limtic-dev-password`. Ces identifiants sont fictifs et réservés au développement. Les comptes administrateur et membre se créent ensuite depuis **Comptes** (`/espace/comptes`) : le super-administrateur invite n'importe quel rôle, un administrateur invite des chercheurs et des membres.
 
 ### Services Docker
 
@@ -75,7 +75,7 @@ docker compose --profile llm up -d
 docker compose exec llm ollama pull qwen2.5:1.5b-instruct
 ```
 
-Activez ensuite la fonction dans **Paramètres du site** (super-administrateur). Sans ce service, les questions-réponses affichent seulement les passages trouvés. Variables : `LLM_URL` (vide = désactivé), `LLM_MODEL`, `LLM_TIMEOUT`, `QA_MIN_SIM`.
+Activez ensuite la fonction dans **Paramètres du site** (super-administrateur). L'assistant apparaît alors sur la page `/questions` et, pour les utilisateurs connectés, dans une bulle « Questions » en bas à droite de chaque page. Sans ce service, les questions-réponses affichent seulement les passages trouvés, et « Générer depuis le document » reprend les phrases clés du document. Variables : `LLM_URL` (vide = désactivé), `LLM_MODEL`, `LLM_TIMEOUT`, `QA_MIN_SIM`.
 
 ---
 
@@ -100,9 +100,10 @@ Variables facultatives :
 - `EMBEDDING_MODEL` : modèle sentence-transformers (défaut `intfloat/multilingual-e5-small`). Le modèle tourne localement ; aucun texte ne sort du serveur ;
 - `SEARCH_DEFAULT_MODE` : mode de recherche par défaut de l'API, `lexical`, `semantic` ou `hybrid` (défaut `hybrid`) ;
 - `SEARCH_SEMANTIC_MIN_SIM` : similarité minimale pour qu'un document soit retenu en recherche sémantique (défaut `0.82`, calibré avec `eval/`) ;
+- `SEARCH_HYBRID_EXTRA_MIN_SIM` : en mode hybride, un résultat trouvé seulement par le sens et sous ce seuil est classé après les résultats par mots, sous « Résultats apparentés » (défaut `0.84`) ;
 - `DUPLICATE_MIN_SIM` : similarité minimale (titre et résumé) pour signaler un quasi-doublon à la vérification (défaut `0.95`) ;
 - `CROSSREF_URL` : API utilisée par l'import par DOI (défaut `https://api.crossref.org`). Seul le DOI est envoyé ;
-- `LLM_URL` : modèle de langue local (profil Compose `llm`). Il sert aux questions-réponses, aux propositions de métadonnées et au brouillon du bilan F2. Sans modèle, ces fonctions reviennent à leur comportement sans IA.
+- `LLM_URL` : modèle de langue local (profil Compose `llm`). Il sert aux questions-réponses, aux propositions de métadonnées, aux résumés générés depuis un document et au brouillon du bilan F2. Sans modèle, ces fonctions reviennent à leur comportement sans IA.
 
 ### Désactiver la double authentification d'un compte
 
@@ -112,7 +113,15 @@ Si un utilisateur perd son téléphone :
 docker compose exec api python manage.py desactiver_2fa utilisateur@exemple.tn
 ```
 
-L'action est inscrite au journal d'audit.
+L'action est inscrite au journal d'audit. L'utilisateur peut aussi se connecter avec l'un de ses **codes de secours** (affichés une seule fois à l'activation), puis désactiver la double authentification depuis **Mon profil**.
+
+### Remplacer les textes de démonstration
+
+Les premières versions des données de démonstration contenaient des phrases aléatoires (biographies, mot du directeur, résumés, descriptions d'événements). Pour les remplacer par des textes lisibles sans toucher au reste :
+
+```bash
+docker compose exec api python manage.py seed --refresh-texts
+```
 
 ### Recalculer les vecteurs
 
