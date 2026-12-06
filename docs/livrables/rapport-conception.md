@@ -1410,8 +1410,8 @@ Captures prises le 2026-12-06 à 1440 px de large, sur les données de démonstr
 
 | Fichier | Route | Contenu attendu |
 |---|---|---|
-| `01-accueil.png` | `/` | Page d'accueil : prochain rendez-vous, compteurs, fil d'actualités, agenda, mot du directeur |
-| `02-chercheurs.png` | `/chercheurs` | Annuaire des chercheurs, filtres |
+| `01-accueil.png` | `/` | Page d'accueil : prochain rendez-vous, compteurs, fil d'actualités, agenda, encadré « Explorer » |
+| `02-chercheurs.png` | `/chercheurs` | Annuaire des membres groupé par catégorie, filtres |
 | `03-chercheur-profil.png` | `/chercheurs/[slug]` | Profil et publications d'un chercheur |
 | `04-axes.png` | `/axes` et `/axes/[slug]` | Axes de recherche |
 | `05-publications.png` | `/publications` | Liste filtrée, boutons « Exporter en BibTeX » / « Exporter en CSV » (conservent les filtres) |
@@ -1422,14 +1422,17 @@ Captures prises le 2026-12-06 à 1440 px de large, sur les données de démonstr
 | `10-thematiques.png` | `/thematiques` | Thématiques et mots-clés |
 | `11-document.png` | `/documents/[id]` | Fiche d'un document, documents similaires |
 | `12-connexion.png` | `/connexion`, `/mot-de-passe-oublie`, `/reinitialiser` | Authentification |
-| `13-questions.png` | `/questions` | Questions-réponses citées sur les documents publics (§26.7, optionnel) |
+| `13-questions.png` | `/questions` | Assistant de questions : conversation, réponses citées sur les documents publics (§26.7, optionnel) |
+| `14-publication.png` | `/publications/[id]` | Page d'une publication : résumé, auteurs, classement, BibTeX, lien éditeur |
+| `15-statistiques.png` | `/statistiques` | Statistiques de production |
 
 ### 5.2 Back-office `/espace`
 
 | Fichier | Route | Rôle minimal | Contenu attendu |
 |---|---|---|---|
-| `20-tableau-de-bord.png` | `/espace` | Membre | Tableau de bord |
-| `21-profil.png` | `/espace/profil` | Chercheur | Édition du profil |
+| `20-tableau-de-bord.png` | `/espace` | Admin | Tableau de bord : file « À traiter », campagne, chiffres du laboratoire |
+| `35-tableau-chercheur.png` | `/espace` | Chercheur | Tableau de bord personnel : campagne, « À faire », « Mes chiffres » |
+| `21-profil.png` | `/espace/profil` | Membre | « Mon profil » : fiche, mot de passe, double authentification |
 | `22-publications.png` | `/espace/publications`, `/espace/publications/[id]` | Chercheur | Liste, formulaire, soumission / validation |
 | `23-encadrements.png` | `/espace/encadrements` | Chercheur | Thèses et mastères |
 | `23b-mes-fiches.png` | `/espace/mes-fiches` | Chercheur | « Mes fiches d'activité » : campagne ouverte, onglets brevets / obtentions / habilitations / projets, soumission |
@@ -1441,9 +1444,11 @@ Captures prises le 2026-12-06 à 1440 px de large, sur les données de démonstr
 | `29-messages.png` | `/espace/messages` | Admin | Messages de contact |
 | `30-rapports.png` | `/espace/rapports` | Admin | Liste des campagnes |
 | `31-rapport-annee.png` | `/espace/rapports/[annee]` | Admin | Vue d'ensemble, fiches, aperçu, versions et téléchargement |
-| `32-comptes.png` | `/espace/comptes` | Super-admin | Comptes et rôles |
+| `32-comptes.png` | `/espace/comptes` | Admin | Comptes (l'admin gère chercheurs et membres, le super-admin tous les rôles) |
 | `33-journal.png` | `/espace/journal` | Super-admin | Journal d'audit |
 | `34-parametres.png` | `/espace/parametres` | Super-admin | Paramètres du site |
+| `36-validation.png` | `/espace/publications/[id]` | Admin | Validation d'une publication soumise : rejet motivé, « Enregistrer et valider » |
+| `37-assistant.png` | toutes les pages | Membre | Bulle « Questions » ouverte sur une conversation de deux questions |
 
 ### 5.3 Autres
 
