@@ -27,10 +27,15 @@ University project (ISI, 2nd year IDL). The spec is the "Cahier des charges LIMT
   - Only ever set it with `Membre.set_cin()`.
   - Never add `cin` to a public serializer.
   - Admin-only serializers must use a separate class.
-- **Shared helpers (`apps/core`):** log critical actions with `apps.core.audit.audit(user, action, obj, diff=...)`. Serve private files with `apps.core.files.signed_url(path)`. Don't build a second version of either.
+- **Shared helpers (`apps/core`):** log critical actions with `apps.core.audit.audit(user, action, obj, diff=...)`. Serve private files with `apps.core.files.signed_url(path, request.user)`: the link is valid 10 minutes and only for that user. Don't build a second version of either.
 - **Files:**
   - Public images go under `MEDIA_ROOT`, which Caddy serves directly.
   - PDFs and reports go under `PRIVATE_ROOT` and are served only by a Django view that checks permissions.
+- **Search / NLP (Part 3):**
+  - The `embedding` vector columns are raw SQL (migration `documents/0003`) and are never mapped in the ORM. Read and write them with raw SQL through `apps/documents/enrichment.py`.
+  - Keep vector SQL in its own statement, separate from the BM25 `@@@` query. Apply the same visibility filter (`search_scope`).
+  - Tests use `EMBEDDING_MODEL=hash` (see `tests/conftest.py`), so they never download a model.
+  - After changing the model, run `python manage.py reindex_vectors --all`.
 - **Migrations:** each developer creates migrations only in apps they own. Never edit a migration that is already on `main`.
 - **Tests:**
   - Write backend tests with pytest in `backend/tests/`.

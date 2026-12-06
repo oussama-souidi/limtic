@@ -1,6 +1,6 @@
 # Part 3 — search engine evaluation (§31)
 
-Status: **lexical baseline (level 1) measured**. Semantic and hybrid search (Day 5) are not built yet, so their rows are empty. Per §31.4, each NLP component must be added and measured one at a time, starting from this baseline.
+Status: **lexical (level 1), semantic and hybrid (level 2) measured**. Per §31.4, each component was added and measured one at a time, starting from the lexical baseline. Default mode: **hybrid**.
 
 ## How to reproduce
 
@@ -8,6 +8,7 @@ Status: **lexical baseline (level 1) measured**. Semantic and hybrid search (Day
 docker compose exec api python manage.py seed            # axes, members
 docker compose exec api python manage.py seed_documents  # 15 generated PDFs, processed and published
 cd backend && uv run python ../eval/run_eval.py --details
+cd backend && uv run python ../eval/run_eval.py --min-sim 0.80   # threshold calibration
 ```
 
 `run_eval.py` runs every query in-process through `apps.documents.search.search()` with admin visibility, so every corpus document can be judged. It prints markdown tables.
@@ -48,13 +49,53 @@ Response time measured in-process: median 16 ms, p95 23 ms (15 docs, laptop).
 
 Both fallbacks improve the metrics, so both stay on. The UI tells the user when a fallback was used ("résultats contenant une partie des termes", "résultats approchés").
 
+## Results (semantic and hybrid, 2026-12-01)
+
+Model: `intfloat/multilingual-e5-small` (384 dimensions), run locally on CPU in the worker and the API. No document text leaves the server (§23, "traitement local"). Passages (200–300 words) and a title + abstract vector per document are stored in pgvector columns. A document matches semantically through its best passage or its document vector, if the cosine similarity is ≥ `SEARCH_SEMANTIC_MIN_SIM` (0.82). Hybrid = reciprocal rank fusion (k = 60) of the BM25 ranking (with both fallbacks) and the semantic ranking.
+
+| Configuration | nDCG@10 | P@10 | nDCG@10 EN (n=20) | nDCG@10 FR (n=16) |
+|---|---|---|---|---|
+| `+fuzzy` (lexical, previous default) | 0.849 | 0.094 | 0.874 | 0.818 |
+| `semantic` alone | 0.924 | 0.111 | 0.950 | 0.891 |
+| `hybrid` (new default) | **0.929** | 0.114 | 0.950 | 0.903 |
+
+| Category | +fuzzy | semantic | hybrid |
+|---|---|---|---|
+| exact (18) | 0.931 | 0.990 | 0.990 |
+| cross-lingual (9) | 0.778 | 0.889 | **0.937** |
+| natural language (3) | 1.000 | 1.000 | 1.000 |
+| synonym (2) | 0.398 | 0.714 | 0.592 |
+| acronym (4) | 0.750 | 0.750 | 0.750 |
+
+Response time in-process, query embedding included: median 19 ms, p95 39 ms (15 docs, laptop CPU). The first query after a restart also loads the model (about 2 s).
+
+**Threshold calibration.**
+
+| `SEARCH_SEMANTIC_MIN_SIM` | 0.78 | 0.80 | **0.82** | 0.84 | 0.86 |
+|---|---|---|---|---|---|
+| semantic nDCG@10 | 0.982 | 0.974 | 0.924 | 0.841 | 0.781 |
+| hybrid nDCG@10 | 0.958 | 0.951 | 0.929 | 0.910 | 0.904 |
+
+Lower thresholds score higher here only because a 15-document corpus rewards returning almost everything. e5 similarities are compressed: the off-topic query *recette de couscous au poulet* reaches 0.818 on unrelated papers, so 0.80 would return 4 irrelevant documents. 0.82 is the lowest value that returns nothing for off-topic queries (*football match results*: max 0.771). **Caveat:** the threshold was tuned on the same 36 queries that are reported, which overfits. Re-calibrate on the real lab corpus.
+
+**Decision.** Hybrid is the default (`SEARCH_DEFAULT_MODE`). It beats lexical on every category except acronyms, where it ties, and it keeps exact matches at the top. The visitor can pick *lexical*, *sémantique* or *hybride* on `/recherche`. Each component has a flag in settings: `EMBEDDINGS_ENABLED`, `SEARCH_DEFAULT_MODE`, `AUTO_SUMMARY_ENABLED`, `AUTO_KEYWORDS_ENABLED`, `AXE_SUGGESTION_ENABLED`. With `EMBEDDINGS_ENABLED=false`, everything falls back to lexical.
+
+**Enrichments built on the same model** (no extra dependency):
+- extractive summary: the sentences closest to the document centroid, at most 6 sentences and 250 words, and only when there is no author abstract. Labelled "Résumé automatique (extractif)".
+- keywords: n-grams seen at least twice, ranked by similarity to the document (KeyBERT method), 6 per document, only when the author gave none.
+- axis suggestion: similarity to `AxeRecherche.description_pour_classement`, at most 2 axes above 0.80. They are stored unvalidated, and an admin confirms them on the verification screen.
+
+These enrichments are not measured by the harness: they need human judgement on real documents.
+
 ## Confidentiality
 
-`backend/tests/test_documents_leak.py` is a blocking test, and it reports **0 leaks**. It puts a unique token in private, internal and draft documents, and in the body of a "résumé seul" document. It then checks every anonymous read path for that token: search results, counts, facets, snippets, fuzzy search, suggestions and "Vouliez-vous dire", themes, list, similar documents, detail and file download.
+`backend/tests/test_documents_leak.py` is a blocking test, and it reports **0 leaks**. It puts a unique token in private, internal and draft documents, and in the body of a "résumé seul" document. It then checks every anonymous read path for that token: search results, counts, facets, snippets, fuzzy search, suggestions and "Vouliez-vous dire", themes, list, similar documents, detail and file download. The search checks run in all three modes: lexical, semantic and hybrid.
+
+The semantic query uses the same SQL visibility filter as BM25, in its own statement. For "résumé seul" documents, the closest passage is never shown as an excerpt, only the abstract.
 
 Visibility is filtered in SQL inside the BM25 query, before ranking and facets. `statut` and `visibilite` are indexed as literal fields, so the filter is pushed into the index.
 
-## Error analysis (final configuration)
+## Error analysis (lexical configuration, before semantic search)
 
 | Query | Problem | Cause | Planned fix |
 |---|---|---|---|
@@ -64,13 +105,16 @@ Visibility is filtered in SQL inside the BM25 query, before ranking and facets. 
 | q32 *XAI* | no result | the acronym is absent from the text ("explainable AI") | thematic lexicon of acronyms (§25.5) |
 | q01 *segmentation de gliomes* | glioma ranked 2nd | no stemming: "gliomes" ≠ "glioma", so only "segmentation" matches | per-language stemming (see deviations) |
 
+**Still weak with hybrid:** q32 *XAI* (0.00: the acronym appears nowhere, and the embedding model does not expand it either. Needs the acronym lexicon). q09 *résumé automatique de textes* (0.39) and q28 *apprentissage fédéré données médicales* (0.43): lexical noise on common French words pulls hybrid below semantic alone. Down-weighting fallback lexical hits in the fusion (weights 0.5 and 0.25) was measured and changed nothing (0.929): the summarization paper is also ranked low by the semantic side. Not kept.
+
 ## Deviations from the spec
 
 - **No stemming or lemmatisation (§26.1).** The BM25 fields use `pdb.simple('ascii_folding=true')`: lowercase plus accent removal. A pg_search tokenizer has one stemmer per field, and the corpus mixes FR and EN. Per-language columns, or a second aliased field with a stemmer, would be the next step.
 - **Facet counts** use SQL `GROUP BY` on the visible result set instead of `pdb.agg`. Both work on pg_search 0.27.1, and both are computed after the visibility filter. The ORM version is simpler to join with axes and authors.
 - **Truncation (`segm*`)** uses `paradedb.regex` on each field. The query-string parser (`pdb.parse`) is never given user text: in the spike, `titre:imag*` silently matched nothing and an unbalanced parenthesis raised an error.
 - **Facet cap.** Facets and ranking consider the top 1000 BM25 hits (`MAX_CANDIDATES`), which is enough for a lab corpus.
-- **"Similar documents"** is a lexical stand-in: shared keywords and axes, filtered by visibility. The vector version is Day 5.
+- **"Similar documents"** uses the title + abstract vectors, filtered by visibility. It falls back to shared keywords and axes when vectors are off or missing.
+- **No HNSW index.** The `embedding` columns are dimensionless, so the model can be changed without a migration. An exact scan is fast below about 100k passages. After changing the model, run `python manage.py reindex_vectors --all`.
 - **OCR (RS-14)** is out of scope. A scanned PDF fails with an explicit "Aucun texte extractible (PDF scanné ?)" message.
 
 ## pg_search 0.27.1 spike (summary)

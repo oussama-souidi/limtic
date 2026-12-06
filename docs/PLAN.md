@@ -106,9 +106,9 @@ The work is split by part, with disjoint file ownership:
 
 ## 6. Deliverables (§8.2, §20.4, §33.2)
 
-- [ ] Source code with README (done for the foundation)
-- [ ] Design report: UML (use cases, classes, sequences), data dictionary, wireframes or screenshots
-- [ ] API docs: Swagger at `/api/docs/`, plus an exported `schema.yml`
-- [ ] User guides for visitor, researcher, admin and director
-- [ ] Test report: pytest results, Annex E acceptance results (Part 2), `docs/EVALUATION.md` (Part 3 metrics)
-- [ ] Demo (Annex G scenario) and slides
+- [x] Source code with README
+- [x] Design report: UML (use cases, classes, sequences), data dictionary: `docs/livrables/rapport-conception.md` (screenshots still to take)
+- [x] API docs: Swagger at `/api/docs/`, plus an exported `schema.yml`
+- [x] User guides for visitor, researcher, admin (the director uses the super-admin role), plus installation: `docs/livrables/guide-*.md`
+- [x] Test report: `docs/livrables/rapport-tests.md`, with `docs/EVALUATION.md` (Part 3 metrics)
+- [x] Demo (Annex G scenario) and slides

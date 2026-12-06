@@ -1,0 +1,106 @@
+# Rapport de tests — plateforme LIMTIC
+
+Date : 2026-12-06. Toutes les données de test sont fictives ou anonymisées. Aucun document réel du laboratoire n'est dans le dépôt.
+
+## 1. Comment reproduire
+
+```bash
+docker compose up -d db              # Postgres 18 + pg_search + pgvector
+make test-back                       # pytest (backend)
+make test-front                      # eslint + tsc + next build
+cd backend && uv run python ../eval/run_eval.py --details   # métriques du moteur (après make seed)
+```
+
+Les tests backend tournent sur une vraie base PostgreSQL (ParadeDB), pas sur SQLite : la recherche BM25, les colonnes pgvector et le déclencheur du journal d'audit sont donc testés pour de vrai. Le modèle d'embeddings est remplacé dans les tests par un vecteur « sac de mots » déterministe (`EMBEDDING_MODEL=hash`) : aucun téléchargement, même requêtes SQL.
+
+## 2. Résultats globaux
+
+| Suite | Résultat |
+|---|---|
+| pytest backend | **73 tests, 73 réussis, 0 échec** (≈ 28 s) |
+| ESLint | 0 erreur |
+| TypeScript (`tsc --noEmit`) | 0 erreur |
+| `next build` (production) | réussi |
+| Ruff (lint Python) | 0 erreur |
+
+## 3. Détail par fichier
+
+| Fichier | Tests | Ce qui est vérifié |
+|---|---|---|
+| `test_foundation.py` | 9 | CIN chiffré et absent de l'API publique ; format CIN ; seules les publications validées (ou verrouillées) sont publiques ; écriture anonyme refusée ; connexion session + CSRF ; masquage des champs sensibles dans l'audit ; liens signés (falsifié → 404, expiré) ; **journal d'audit en ajout seul** (UPDATE/DELETE refusés par un déclencheur SQL) ; **lien de téléchargement lié au demandeur** (anonyme et autre utilisateur → 403). |
+| `test_gestion.py` | 10 | Création de membre avec CIN masqué et audité ; un chercheur ne peut pas administrer les membres ; modification de son propre profil sans pouvoir changer son grade ; import CSV avec erreurs ligne par ligne ; invitation et réinitialisation du mot de passe ; compte désactivé → accès coupé immédiatement ; workflow des publications ; auteur interne obligatoire ; export BibTeX et CSV ; page directeur et détail d'axe. |
+| `test_reports.py` | 11 | Partie 2 : synthèse calculée à partir des fiches ; contrôles bloquants puis levés ; clôture → verrouillage + génération finale ; version provisoire avec filigrane et sans CIN ; lien expiré refusé ; budget et workflow des fiches (brouillon → soumis → validé), **lecture des campagnes par un chercheur sans droit de modification** ; rappels d'échéance ; **Annexe E** ; import avec lignes erronées ; fiche d'activité personnelle ; **réutilisation automatique (§15.5)** : soutenance → fiche de thèse pré-remplie, chef du LR = directeur par défaut, thématiques F2 = axes actifs. |
+| `test_documents_pipeline.py` | 9 | Téléversement réservé aux rôles autorisés ; contrôle du type réel (octets magiques) et de la taille ; pipeline complet (texte, métadonnées, passages, vecteurs) ; ordre de lecture sur deux colonnes ; PDF protégé ou corrompu → message clair ; nouvelle tentative puis reprise à l'étape échouée ; levée automatique de l'embargo ; vérification (la réponse renvoie les mots-clés et axes à jour), publication, retrait, téléchargement. |
+| `test_documents_search.py` | 14 | Opérateurs (ET, OU, SAUF, "expression", troncature*, champ:valeur) ; utilisation effective de l'index BM25 (plan EXPLAIN) ; pondération des champs ; accents et fautes de frappe ; extrait avec page et surlignage ; échappement HTML ; facettes et pagination ; journal des requêtes sans identité ; suggestions et « Vouliez-vous dire » ; thématiques ; mots vides et repli OU. |
+| `test_documents_nlp.py` | 9 | Recherche hybride (fusion RRF) et « Pourquoi ce résultat ? » ; recherche sémantique qui respecte SAUF et le seuil de similarité ; passage le plus proche (avec page), jamais pour un document « résumé seul » ; documents similaires par vecteurs, filtrés par visibilité ; résumé extractif, mots-clés automatiques et axe suggéré (non validé) ; repli lexical quand le NLP est désactivé. |
+| `test_documents_leak.py` | 6 | **Test de fuite bloquant** (voir § 5), dans les 3 modes de recherche. |
+| `test_events.py` | 1 | CRUD des événements, galerie, nettoyage du HTML (XSS). |
+| `test_contact.py` | 4 | Message enregistré et envoyé par courriel ; champ piège anti-robots ; limite de fréquence ; lecture réservée aux admins. |
+
+## 4. Recette Partie 2 — Annexe E
+
+`test_annexe_e_import_reproduces_2025_totals` importe un jeu **anonymisé** construit à partir de la structure du rapport 2025 (`backend/apps/reports/fixtures/annexe_e/*.csv`, généré par `make_annexe_e.py` : noms et CIN inventés). Il vérifie que la synthèse calculée reproduit les totaux attendus de l'Annexe E. Résultat : **réussi**.
+
+`test_checks_block_then_pass` vérifie que les contrôles bloquants du §15.3 empêchent la clôture, puis la laissent passer une fois corrigés.
+
+`test_close_locks_records_and_final_generation` vérifie la suite du scénario :
+- la clôture verrouille les publications de l'année ;
+- la version finale DOCX contient les bons totaux et les CIN ;
+- un admin simple ne voit ni ne télécharge la version avec CIN ;
+- le lien de téléchargement est réservé au demandeur ;
+- le fichier est chiffré au repos, et son SHA-256 (calculé sur le clair) ne change pas si un membre est modifié après la clôture.
+
+## 5. Confidentialité (Partie 3, §23.3)
+
+Le test de fuite place un jeton unique dans des documents privés, internes et en brouillon, et dans le corps d'un document « résumé seul ». Il interroge ensuite, en anonyme, toutes les voies de lecture : résultats, compteurs, facettes, extraits, recherche approchée, suggestions, « Vouliez-vous dire », thématiques, liste, documents similaires, fiche et téléchargement. Il le fait dans les modes **lexical, sémantique et hybride**.
+
+Résultat : **0 fuite**. Un membre connecté voit les documents internes mais jamais les privés ; l'auteur et l'admin voient les privés ; les brouillons ne sont jamais indexés.
+
+## 6. Évaluation du moteur de recherche (§31)
+
+Détail complet : `docs/EVALUATION.md`. Corpus de démonstration : 15 PDF générés, 36 requêtes (FR/EN), jugements gradués.
+
+| Configuration | nDCG@10 |
+|---|---|
+| Lexical (BM25, ET strict) | 0,508 |
+| + repli OU | 0,766 |
+| + tolérance aux fautes | 0,849 |
+| Sémantique seul (e5 multilingue, local) | 0,924 |
+| **Hybride (par défaut)** | **0,929** |
+
+Requêtes inter-langues (FR → EN) : 0,778 en lexical, 0,937 en hybride. Temps de réponse : médiane 19 ms, p95 39 ms (mesure en processus).
+
+**Limites** : corpus synthétique de 15 documents (le cahier demande ≥ 100 documents réels et 2 annotateurs) ; seuil de similarité calibré sur les mêmes requêtes que celles rapportées. P@10 n'est pas comparable au seuil de 0,60 car la plupart des requêtes n'ont qu'un document pertinent.
+
+## 7. Vérifications manuelles
+
+- Pile Docker reconstruite (`docker compose up -d --build`), puis `reindex_vectors` : les 15 documents de démonstration ont leurs vecteurs.
+- Navigateur : recherche hybride sur `/recherche` avec « Pourquoi ce résultat ? ».
+- API en tant que chercheur de démonstration : lecture de la campagne ouverte et des fiches (`/api/report/campagnes/`, `/api/report/fiches/projets/`) ; export BibTeX filtré.
+- À refaire avant la soutenance : installation complète sur une base vide (`docker compose down -v && docker compose up -d --build && make seed`).
+
+## 8. Scénario de bout en bout — Annexe G
+
+Joué le 2026-12-06 sur la pile Docker en marche, par l'API publique (comme le navigateur), avec une thèse **synthétique** générée pour l'occasion (11 pages, résumé FR, abstract EN, 8 mots-clés, bibliographie, en-tête répété). Aucun document réel.
+
+| Étape | Résultat |
+|---|---|
+| 1. Un admin téléverse la thèse, visibilité « Privé » | Réussi : document créé, visibilité `PRIVE`. |
+| 2. Contrôles et traitement asynchrone | Réussi : un faux PDF est refusé ; le second dépôt du même fichier est signalé comme doublon ; statut `TELEVERSE` puis traitement par le worker. Pas d'antivirus (ClamAV hors périmètre, voir PLAN). |
+| 3. Extraction, langue | Réussi : texte extrait page par page, langue détectée `fr`. |
+| 4. Résumé, abstract, mots-clés, auteurs, axes | Réussi : résumé FR et abstract EN repérés ; 8 mots-clés ; le doctorant rapproché de sa fiche membre ; deux axes proposés avec un score (0,84 et 0,83), non validés. |
+| 5. Passages, vecteurs, « À vérifier », courriel | Réussi en 9 s : les 4 étapes du pipeline terminées, statut `A_VERIFIER`, courriel « Document prêt à vérifier » reçu dans Mailpit. |
+| 6. Vérification par l'admin | Réussi : titre corrigé, mot-clé ajouté, axe « Intelligence artificielle » validé, « Public – résumé seul » pendant 12 mois puis « Public », attestation de droits cochée. **Défaut trouvé et corrigé :** la réponse de l'enregistrement renvoyait les anciens mots-clés et axes (test ajouté). |
+| 7. Publication, indexation en moins d'une minute | Réussi : trouvé par la recherche 0,2 s après la publication. |
+| 8. Recherche d'un visiteur | Réussi : « allocation dynamique des ressources dans le cloud » → la thèse au 1er rang (mode hybride), extrait surligné ; téléchargement du PDF refusé (403). **Écart voulu :** l'extrait vient du résumé, sans numéro de page, car un document « résumé seul » ne montre jamais son texte intégral (§23.3, test de fuite). |
+| 9. Fiche et documents similaires | Réussi : titre corrigé et résumé affichés ; 5 documents similaires. |
+| 10. Fin de l'embargo | Réussi : avec une date de fin passée, la visibilité devient « Public » et le visiteur télécharge le PDF par un lien signé. |
+
+Le script du scénario n'est pas dans le dépôt (il lit les identifiants de démonstration du fichier `.env`).
+
+## 9. Non couvert par des tests automatiques
+
+- Tests de bout en bout dans un navigateur (Playwright) : non écrits ; les parcours ont été vérifiés à la main.
+- Tests de charge.
+- OCR des PDF numérisés : hors périmètre (un PDF sans texte échoue avec un message explicite).
+- Qualité des résumés et mots-clés automatiques : demande un jugement humain sur de vrais documents.

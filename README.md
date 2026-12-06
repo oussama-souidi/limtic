@@ -32,6 +32,12 @@ make seed            # or: docker compose exec api python manage.py seed
 Optional environment variables:
 - `SITE_URL`: public URL used in e-mail links. The default is `http://localhost`.
 - `GOTENBERG_URL`: set by Compose to the `gotenberg` service, which converts DOCX to PDF. If it is empty, PDF generation is skipped.
+- `EMBEDDINGS_ENABLED` (default `true`), `SEARCH_DEFAULT_MODE` (`hybrid`, `lexical` or `semantic`) and `SEARCH_SEMANTIC_MIN_SIM` (default `0.82`) control semantic search.
+- `EMBEDDING_MODEL` (default `intfloat/multilingual-e5-small`) is the local embedding model.
+  - It is baked into the `api`/`worker` image, and the containers run offline. The first build downloads about 500 MB.
+  - To change it: set it in `.env`, run `docker compose up -d --build`, then run `docker compose exec api python manage.py reindex_vectors --all`.
+
+Deliverables (in French): `docs/livrables/` holds the design report, the user guides and the test report. Search metrics are in `docs/EVALUATION.md`.
 
 Demo accounts (fake data, dev only):
 - `admin@limtic.local` is the super-admin.
