@@ -58,6 +58,7 @@ class SettingsAdminView(RetrieveUpdateAPIView):
 
 class AuditLogSerializer(serializers.ModelSerializer):
     user_email = serializers.EmailField(source="user.email", read_only=True, default=None)
+    label = serializers.CharField(source="display_label", read_only=True)
 
     class Meta:
         model = AuditLog

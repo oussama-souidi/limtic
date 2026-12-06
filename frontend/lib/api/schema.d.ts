@@ -298,7 +298,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Lexical stand-in for §26.6: shared keywords and axes, visible documents only. */
+        /**
+         * @description Top 5 by title + abstract vector (§26.6), visible documents only. Falls back to
+         *     shared keywords and axes when vectors are off or missing.
+         */
         get: operations["documents_similar_list"];
         put?: never;
         post?: never;
@@ -1969,7 +1972,7 @@ export interface components {
             action: string;
             entity: string;
             entity_id?: string;
-            label?: string;
+            readonly label: string;
             diff?: unknown;
         };
         Auteur: {
@@ -2567,6 +2570,13 @@ export interface components {
             /** @description HTML-escaped, with <mark> highlights. */
             texte: string;
             page: number | null;
+            /**
+             * @description passage: closest passage by meaning (semantic).
+             *
+             *     * `texte` - texte
+             *     * `resume` - resume
+             *     * `passage` - passage
+             */
             source: components["schemas"]["SourceEnum"];
         };
         FacetValue: {
@@ -2939,6 +2949,13 @@ export interface components {
          * @enum {string}
          */
         MembreStatutEnum: "ACTIF" | "RETRAITE" | "PARTI";
+        /**
+         * @description * `lexical` - lexical
+         *     * `semantic` - semantic
+         *     * `hybrid` - hybrid
+         * @enum {string}
+         */
+        ModeEnum: "lexical" | "semantic" | "hybrid";
         MotCleDoc: {
             readonly libelle: string;
             origine?: components["schemas"]["OrigineEnum"];
@@ -3542,6 +3559,25 @@ export interface components {
             image: string;
             legende?: string;
         };
+        /** @description "Pourquoi ce résultat ?" (§26.5): where the score comes from. */
+        Pourquoi: {
+            /** @description Query words found in the title or excerpt. */
+            termes: string[];
+            rang_lexical: number | null;
+            rang_semantique: number | null;
+            /**
+             * Format: double
+             * @description Cosine, 0–1.
+             */
+            similarite: number | null;
+            /**
+             * Format: double
+             * @description Share of the fused score, 0–1.
+             */
+            part_lexicale: number;
+            /** Format: double */
+            part_semantique: number;
+        };
         Projet: {
             readonly id: number;
             readonly statut: string;
@@ -3786,6 +3822,7 @@ export interface components {
             score: number;
             titre_html: string;
             extrait: components["schemas"]["Extrait"] | null;
+            pourquoi: components["schemas"]["Pourquoi"];
         };
         SearchResponse: {
             count: number;
@@ -3795,6 +3832,14 @@ export interface components {
             fuzzy: boolean;
             /** @description No document had every term: OR fallback. */
             relaxed: boolean;
+            /**
+             * @description Mode actually used.
+             *
+             *     * `lexical` - lexical
+             *     * `semantic` - semantic
+             *     * `hybrid` - hybrid
+             */
+            mode: components["schemas"]["ModeEnum"];
             suggestion: string;
             facettes: components["schemas"]["Facets"];
             results: components["schemas"]["SearchHit"][];
@@ -3822,9 +3867,10 @@ export interface components {
         /**
          * @description * `texte` - texte
          *     * `resume` - resume
+         *     * `passage` - passage
          * @enum {string}
          */
-        SourceEnum: "texte" | "resume";
+        SourceEnum: "texte" | "resume" | "passage";
         Stats: {
             chercheurs: number;
             doctorants: number;
@@ -3884,9 +3930,10 @@ export interface components {
          * @description * `EXTRACTION` - Extraction du texte
          *     * `METADONNEES` - Métadonnées et résumé
          *     * `PASSAGES` - Découpage en passages
+         *     * `VECTEURS` - Vecteurs et enrichissement
          * @enum {string}
          */
-        TraitementJobEtapeEnum: "EXTRACTION" | "METADONNEES" | "PASSAGES";
+        TraitementJobEtapeEnum: "EXTRACTION" | "METADONNEES" | "PASSAGES" | "VECTEURS";
         /**
          * @description * `EN_ATTENTE` - En attente
          *     * `EN_COURS` - En cours

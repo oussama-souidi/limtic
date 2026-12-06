@@ -219,6 +219,10 @@ def test_budget_and_fiche_workflow(dataset, superadmin):
     s = {x["code"]: x["valeur"] for x in superadmin.get(f"/api/report/{N}/summary/").json()}
     assert s["brevets"] == "1"
     assert r.post("/api/report/fiches/conventions/", {}, format="json").status_code == 403
+    # "Mes fiches d'activité": a researcher reads campaigns (to find the open one), never edits
+    assert [c["annee"] for c in r.get("/api/report/campagnes/").json()] == [N]
+    assert r.patch(f"/api/report/campagnes/{N}/statut/", {"statut": "REVUE"},
+                   format="json").status_code == 403
 
 
 def test_deadline_reminders(dataset):
@@ -280,3 +284,27 @@ def test_my_activity_sheet(dataset):
     assert r.status_code == 200
     text = "\n".join(p.text for p in Document(io.BytesIO(r.content)).paragraphs)
     assert "Publications (3)" in text and "10000001" not in text
+
+
+def test_auto_reuse(dataset, superadmin):
+    """§15.5: defence pre-fills the thesis record; F1 head defaults to the director in the
+    checks too; F2 themes come from the active axes even when F2 is created lazily."""
+    from apps.lab.models import AxeRecherche
+    from apps.reports import rules
+    from apps.reports.models import ResumeActivites
+
+    enc = Encadrement.objects.get(sujet="S1")
+    r = superadmin.patch(f"/api/gestion/encadrements/{enc.id}/",
+                         {"statut": "SOUTENU", "date_soutenance": f"{N}-06-30"}, format="json")
+    assert r.status_code == 200, r.json()
+    enc.refresh_from_db()
+    assert enc.titre == "S1"
+
+    StructureIdentite.objects.update(chef=None)
+    AxeRecherche.objects.create(intitule="Vision par ordinateur", actif=True)
+    c = Campagne.objects.create(annee=N)
+    assert not any(x["code"] == "F1" and "chef" in x["message"] for x in rules.checks(c))
+    assert superadmin.get("/api/report/identite/").json()["chef_nom"]
+    assert not ResumeActivites.objects.filter(campagne=c).exists()
+    resume = superadmin.get(f"/api/report/{N}/resume/").json()
+    assert "Vision par ordinateur" in resume["thematiques"]

@@ -80,7 +80,7 @@ def test_full_pipeline_extracts_text_metadata_and_passages(api):
     assert len(passages) > 3 and all(p.page_debut <= p.page_fin for p in passages)
     assert {p.langue for p in passages} >= {"en", "fr"}
     assert doc.version_pipeline == pipeline.PIPELINE_VERSION
-    assert [j.etape for j in doc.jobs.all()] == ["EXTRACTION", "METADONNEES", "PASSAGES"]
+    assert [j.etape for j in doc.jobs.all()] == ["EXTRACTION", "METADONNEES", "PASSAGES", "VECTEURS"]
     assert any("prêt" in m.subject for m in mail.outbox)
 
 
@@ -163,6 +163,8 @@ def test_verification_edit_publish_withdraw_and_download(api):
         "mots_cles_saisis": ["graphs", "GNN"], "auteurs_saisis": [{"nom_externe": "Ext Person"}],
     }, format="json")
     assert res.status_code == 200, res.content
+    # The response is what the verification screen redraws from: it must not be stale.
+    assert {m["libelle"] if isinstance(m, dict) else m for m in res.json()["mots_cles"]} == {"graphs", "GNN"}
     doc.refresh_from_db()
     assert doc.attestation_le and doc.mots_cles_texte in ("graphs ; GNN", "GNN ; graphs")
     assert doc.auteurs_texte == "Ext Person"

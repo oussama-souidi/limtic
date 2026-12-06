@@ -18,6 +18,15 @@ x-backend-env: &backend-env
   SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@limtic.local}
   SEED_CHERCHEUR_EMAIL: ${SEED_CHERCHEUR_EMAIL:-chercheur@limtic.local}
   SEED_PASSWORD: ${SEED_PASSWORD:-limtic-dev-password}
+  EMBEDDINGS_ENABLED: ${EMBEDDINGS_ENABLED:-true}
+  SEARCH_DEFAULT_MODE: ${SEARCH_DEFAULT_MODE:-hybrid}
+  SEARCH_SEMANTIC_MIN_SIM: ${SEARCH_SEMANTIC_MIN_SIM:-0.82}
+
+# The embedding model is baked into the image (offline at runtime): changing it needs a rebuild.
+x-backend-build: &backend-build
+  context: ./backend
+  args:
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
 
 services:
   proxy:
@@ -41,7 +50,7 @@ services:
     restart: unless-stopped
 
   api:
-    build: ./backend
+    build: *backend-build
     environment: *backend-env
     volumes:
       - media:/data/media
@@ -59,7 +68,7 @@ services:
 
   # Dev B: add the `worker` service here (same image as api, runs the document-processing queue).
   worker:  # Dev B
-    build: ./backend  # Dev B
+    build: *backend-build  # Dev B
     command: python manage.py process_jobs  # Dev B
     environment: *backend-env  # Dev B
     volumes:  # Dev B

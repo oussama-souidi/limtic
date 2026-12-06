@@ -61,6 +61,13 @@ class StructureIdentite(models.Model):
     def load(cls):
         return cls.objects.get_or_create(pk=1)[0]
 
+    @property
+    def chef_effectif(self):
+        """Lab head for the cover page: the chosen one, else the lab director (§15.5)."""
+        from apps.lab.models import Membre
+
+        return self.chef or Membre.objects.filter(est_directeur=True).first()
+
 
 class ResumeActivites(models.Model):
     """F2 — one per campaign, carried over from the previous year."""
@@ -270,6 +277,9 @@ class RapportGenere(models.Model):
 
     class Meta:
         ordering = ["-genere_le"]
+
+    def __str__(self):
+        return self.nom_base
 
     @property
     def nom_base(self):

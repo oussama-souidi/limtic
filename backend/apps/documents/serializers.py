@@ -284,7 +284,20 @@ class FileLinkSerializer(serializers.Serializer):
 class ExtraitSerializer(serializers.Serializer):
     texte = serializers.CharField(help_text="HTML-escaped, with <mark> highlights.")
     page = serializers.IntegerField(allow_null=True)
-    source = serializers.ChoiceField(choices=["texte", "resume"])
+    source = serializers.ChoiceField(choices=["texte", "resume", "passage"],
+                                     help_text="passage: closest passage by meaning (semantic).")
+
+
+class PourquoiSerializer(serializers.Serializer):
+    """"Pourquoi ce résultat ?" (§26.5): where the score comes from."""
+
+    termes = serializers.ListField(child=serializers.CharField(),
+                                   help_text="Query words found in the title or excerpt.")
+    rang_lexical = serializers.IntegerField(allow_null=True)
+    rang_semantique = serializers.IntegerField(allow_null=True)
+    similarite = serializers.FloatField(allow_null=True, help_text="Cosine, 0–1.")
+    part_lexicale = serializers.FloatField(help_text="Share of the fused score, 0–1.")
+    part_semantique = serializers.FloatField()
 
 
 class SearchHitSerializer(serializers.Serializer):
@@ -292,6 +305,7 @@ class SearchHitSerializer(serializers.Serializer):
     score = serializers.FloatField()
     titre_html = serializers.CharField()
     extrait = ExtraitSerializer(allow_null=True)
+    pourquoi = PourquoiSerializer()
 
 
 class FacetValueSerializer(serializers.Serializer):
@@ -316,6 +330,8 @@ class SearchResponseSerializer(serializers.Serializer):
     duree_ms = serializers.IntegerField()
     fuzzy = serializers.BooleanField()
     relaxed = serializers.BooleanField(help_text="No document had every term: OR fallback.")
+    mode = serializers.ChoiceField(choices=["lexical", "semantic", "hybrid"],
+                                   help_text="Mode actually used.")
     suggestion = serializers.CharField(allow_blank=True)
     facettes = FacetsSerializer()
     results = SearchHitSerializer(many=True)

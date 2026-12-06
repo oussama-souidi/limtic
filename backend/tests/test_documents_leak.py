@@ -41,7 +41,8 @@ def corpus():
     return public, resume_only, hidden
 
 
-def test_anonymous_never_sees_hidden_documents(api, corpus):
+@pytest.mark.parametrize("mode", ["lexical", "semantic", "hybrid"])
+def test_anonymous_never_sees_hidden_documents(api, corpus, mode):
     public, resume_only, hidden = corpus
     leaks = []
 
@@ -54,7 +55,7 @@ def test_anonymous_never_sees_hidden_documents(api, corpus):
                 leaks.append(f"{label}: contains {token}")
         return res
 
-    s = check("search", api.get("/api/search/", {"q": "graphs"})).json()
+    s = check("search", api.get("/api/search/", {"mode": mode, "q": "graphs"})).json()
     if s["count"] != 2:
         leaks.append(f"search count {s['count']}")
     facets = json.dumps(s["facettes"])
@@ -63,11 +64,11 @@ def test_anonymous_never_sees_hidden_documents(api, corpus):
             leaks.append(f"facet value {v}")
     if s["facettes"]["axe"] and s["facettes"]["axe"][0]["nombre"] != 1:
         leaks.append("axe facet count")
-    check("search secret", api.get("/api/search/", {"q": SECRET}))
-    check("search resume-only token", api.get("/api/search/", {"q": RESUME_ONLY}))
-    check("search fuzzy", api.get("/api/search/", {"q": SECRET[:-1] + "x"}))
-    check("search empty", api.get("/api/search/", {"q": ""}))
-    check("search filters", api.get("/api/search/", {"q": "", "annee": "1999", "type": "THESE"}))
+    check("search secret", api.get("/api/search/", {"mode": mode, "q": SECRET}))
+    check("search resume-only token", api.get("/api/search/", {"mode": mode, "q": RESUME_ONLY}))
+    check("search fuzzy", api.get("/api/search/", {"mode": mode, "q": SECRET[:-1] + "x"}))
+    check("search empty", api.get("/api/search/", {"mode": mode, "q": ""}))
+    check("search filters", api.get("/api/search/", {"mode": mode, "q": "", "annee": "1999", "type": "THESE"}))
     check("suggest", api.get("/api/search/suggest/", {"q": SECRET[:5]}))
     check("did you mean", api.get("/api/search/suggest/", {"q": SECRET[:-1] + "x"}))
     themes = check("themes", api.get("/api/themes/")).json()
@@ -85,11 +86,13 @@ def test_anonymous_never_sees_hidden_documents(api, corpus):
     assert leaks == []
 
 
-def test_member_sees_internal_but_not_private(api, corpus):
+@pytest.mark.parametrize("mode", ["lexical", "hybrid"])
+def test_member_sees_internal_but_not_private(api, corpus, mode):
     api.force_authenticate(make_user("MEMBRE"))
-    titles = {r["document"]["titre"] for r in api.get("/api/search/", {"q": SECRET}).json()[
-        "results"]}
-    assert titles == {f"{SECRET} internal graphs"}
+    res = api.get("/api/search/", {"q": SECRET, "mode": mode}).json()
+    titles = {r["document"]["titre"] for r in res["results"]}
+    assert f"{SECRET} internal graphs" in titles
+    assert not titles & {f"{SECRET} private graphs", f"{SECRET} draft graphs"}
 
 
 def test_admin_and_owner_see_private(api, corpus):

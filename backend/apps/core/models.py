@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from django.db import models
 
@@ -17,6 +19,15 @@ class AuditLog(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+    @property
+    def display_label(self) -> str:
+        """Rows logged before a model had __str__ hold "Model object (1)": show "Model #1".
+        The log is append-only, so stored labels are never rewritten."""
+        label = self.label or self.entity
+        if re.fullmatch(r"\w+ object \(\w+\)", label):
+            return f"{self.entity.split('.')[-1]} #{self.entity_id}"
+        return label
 
     def __str__(self):
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.user} {self.action} {self.entity}"

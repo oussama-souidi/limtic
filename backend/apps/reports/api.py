@@ -76,7 +76,8 @@ class CampagneViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
     pagination_class = None
 
     def get_permissions(self):
-        return [IsAdminRole()] if self.action in ("list", "retrieve") else [IsSuperAdmin()]
+        # Researchers read campaigns to know which one is open for their own records.
+        return [IsStaffRole()] if self.action in ("list", "retrieve") else [IsSuperAdmin()]
 
     def perform_create(self, serializer):
         super().perform_create(serializer)
@@ -142,8 +143,7 @@ class IdentiteView(APIView):
     @extend_schema(responses=IdentiteSerializer)
     def get(self, request):
         ident = StructureIdentite.load()
-        if not ident.chef_id:  # default: the lab director (§15.5)
-            ident.chef = Membre.objects.filter(est_directeur=True).first()
+        ident.chef = ident.chef_effectif  # default: the lab director (§15.5), not saved
         return Response(IdentiteSerializer(ident).data)
 
     @extend_schema(request=IdentiteSerializer, responses=IdentiteSerializer)
@@ -182,7 +182,9 @@ class ResumeView(APIView):
         return [IsAdminRole()] if self.request.method == "GET" else [IsSuperAdmin()]
 
     def _obj(self, annee):
-        return ResumeActivites.objects.get_or_create(campagne=campagne_or_404(annee))[0]
+        return ResumeActivites.objects.get_or_create(
+            campagne=campagne_or_404(annee),
+            defaults={"thematiques": rules.thematiques_proposees()})[0]
 
     @extend_schema(responses=ResumeSerializer)
     def get(self, request, annee):
@@ -435,7 +437,7 @@ def preview_data(campagne, *, include_soumis=False, with_cin=False):
     numeros = rules.numerotation(gabarit.structure)
     summary = report.summary()
     ident = StructureIdentite.load()
-    chef = ident.chef or Membre.objects.filter(est_directeur=True).first()
+    chef = ident.chef_effectif
     resume = ResumeActivites.objects.filter(campagne=campagne).first()
     fmt = {"annee": campagne.annee,
            "date_arrete": (campagne.date_arrete_budget or "").strftime("%d/%m/%Y")

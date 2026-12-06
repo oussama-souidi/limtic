@@ -16,8 +16,10 @@ from apps.core.files import signed_url
 from apps.lab.models import AxeRecherche
 from apps.publications.models import MotCle
 
+from . import embeddings
 from . import search as engine
 from .access import can_download, can_edit, is_admin, searchable_documents, visible_documents
+from .enrichment import refresh_document_vector
 from .models import Document, DocumentAuteur
 from .pipeline import enqueue, resume_step, store_upload
 from .serializers import (
@@ -134,10 +136,13 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                                      context={"request": request})
         ser.is_valid(raise_exception=True)
         doc = ser.save()
+        if {"titre", "resume_auteur_fr", "resume_auteur_en", "resume_auto"} & set(request.data):
+            refresh_document_vector(doc)
         if doc.visibilite != before:
             audit(request.user, "visibility", doc, diff={"visibilite": [before, doc.visibilite]})
         else:
             audit(request.user, "update", doc)
+        doc = self.get_object()  # fresh relations: the instance still holds pre-edit prefetches
         return Response(DocumentEditSerializer(doc, context={"request": request}).data)
 
     @extend_schema(responses=DocumentEditSerializer)
@@ -193,14 +198,22 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     @extend_schema(responses=DocumentListSerializer(many=True))
     @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def similar(self, request, pk=None):
-        """Lexical stand-in for §26.6: shared keywords and axes, visible documents only."""
+        """Top 5 by title + abstract vector (§26.6), visible documents only. Falls back to
+        shared keywords and axes when vectors are off or missing."""
         doc = self.get_object()
-        mots = list(doc.mots_cles.values_list("mot_cle_id", flat=True))
-        axes = list(doc.axes.filter(valide=True).values_list("axe_id", flat=True))
-        qs = (searchable_documents(request.user).exclude(pk=doc.pk)
-              .filter(Q(mots_cles__mot_cle_id__in=mots) | Q(axes__axe_id__in=axes, axes__valide=True))
-              .annotate(n=Count("id")).order_by("-n", "-annee")
-              .prefetch_related("auteurs__membre", "axes__axe")[:5])
+        visible = searchable_documents(request.user).exclude(pk=doc.pk)
+        ids = engine.similar_ids(doc, visible) if embeddings.enabled() else []
+        if ids:
+            by_id = {d.id: d for d in visible.filter(id__in=ids)
+                     .prefetch_related("auteurs__membre", "axes__axe")}
+            qs = [by_id[i] for i in ids if i in by_id]
+        else:
+            mots = list(doc.mots_cles.values_list("mot_cle_id", flat=True))
+            axes = list(doc.axes.filter(valide=True).values_list("axe_id", flat=True))
+            qs = (visible.filter(Q(mots_cles__mot_cle_id__in=mots)
+                                 | Q(axes__axe_id__in=axes, axes__valide=True))
+                  .annotate(n=Count("id")).order_by("-n", "-annee")
+                  .prefetch_related("auteurs__membre", "axes__axe")[:5])
         return Response(DocumentListSerializer(qs, many=True, context={"request": request}).data)
 
 
@@ -227,7 +240,8 @@ class SearchView(APIView):
         size = size if size in PAGE_SIZES else 20
         params = {k: p.get(k, "") for k in ("type", "annee", "axe", "langue", "membre")}
         result = engine.search(request.user, p.get("q", "")[:500], params=params,
-                               sort=p.get("sort", ""), page=page, page_size=size)
+                               sort=p.get("sort", ""), page=page, page_size=size,
+                               mode=p.get("mode", ""))
         result["results"] = [{**r, "document": DocumentListSerializer(
             r["document"], context={"request": request}).data} for r in result["results"]]
         return Response(result)

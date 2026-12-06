@@ -216,7 +216,7 @@ def checks(campagne: Campagne):
     ident = StructureIdentite.load()
     manquants = [f for f in ("universite", "etablissement", "denomination", "code", "email",
                              "site_web") if not getattr(ident, f)]
-    if not ident.chef_id:
+    if not ident.chef_effectif:
         manquants.append("chef")
     if manquants:
         add(BLOQUANT, "F1", f"Identité de la structure incomplète : {', '.join(manquants)}.")

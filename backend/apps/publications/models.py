@@ -11,6 +11,10 @@ class WorkflowStatut(models.TextChoices):
     VERROUILLE = "VERROUILLE", "Verrouillé"
 
 
+# Statuses shown on the public site: a closed campaign locks validated records, they stay public.
+PUBLIC_STATUTS = [WorkflowStatut.VALIDE, WorkflowStatut.VERROUILLE]
+
+
 class Venue(models.Model):
     class Type(models.TextChoices):
         JOURNAL = "JOURNAL", "Journal"

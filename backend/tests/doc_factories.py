@@ -2,6 +2,7 @@
 
 from apps.accounts.models import User
 from apps.documents.demo_pdfs import LOREM_EN, LOREM_FR, Paper, build_pdf
+from apps.documents.enrichment import store_vectors
 from apps.documents.models import Document, DocumentAuteur, Passage
 from apps.lab.models import Membre
 
@@ -28,6 +29,7 @@ def make_doc(titre, *, texte="", visibilite="PUBLIC", statut="PUBLIE", resume=""
     doc.refresh_search_fields()
     if texte:
         Passage.objects.create(document=doc, ordre=0, page_debut=page, page_fin=page, texte=texte)
+        store_vectors(doc)
     return doc
 
 

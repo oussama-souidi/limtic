@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.events.models import Evenement
-from apps.publications.models import Publication, WorkflowStatut
+from apps.publications.models import PUBLIC_STATUTS, Publication
 
 from .models import AxeRecherche, Encadrement, Etablissement, Membre
 from .serializers import (
@@ -70,7 +70,7 @@ class AxeViewSet(viewsets.ReadOnlyModelViewSet):
             nb_membres=Count("membres", distinct=True),
             nb_publications=Count(
                 "publications",
-                filter=Q(publications__statut=WorkflowStatut.VALIDE),
+                filter=Q(publications__statut__in=PUBLIC_STATUTS),
                 distinct=True,
             ),
         )
@@ -94,7 +94,7 @@ class StatsView(APIView):
                 "chercheurs": actifs.filter(categorie=C.ENSEIGNANT_CHERCHEUR).count(),
                 "doctorants": actifs.filter(categorie=C.DOCTORANT).count(),
                 "masteriens": actifs.filter(categorie=C.MASTERIEN).count(),
-                "publications": Publication.objects.filter(statut=WorkflowStatut.VALIDE).count(),
+                "publications": Publication.objects.filter(statut__in=PUBLIC_STATUTS).count(),
                 "evenements_a_venir": Evenement.objects.filter(
                     date_debut__gt=timezone.now()
                 ).count(),

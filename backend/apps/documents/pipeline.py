@@ -20,6 +20,7 @@ from apps.core.audit import audit
 from apps.core.files import private_path
 
 from . import extraction
+from .enrichment import step_vectors
 from .models import (
     PIPELINE_VERSION,
     Document,
@@ -33,7 +34,7 @@ from .models import (
 log = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
 STEPS = [TraitementJob.Etape.EXTRACTION, TraitementJob.Etape.METADONNEES,
-         TraitementJob.Etape.PASSAGES]
+         TraitementJob.Etape.PASSAGES, TraitementJob.Etape.VECTEURS]
 
 
 @cache
@@ -123,6 +124,7 @@ RUNNERS = {
     TraitementJob.Etape.EXTRACTION: step_extraction,
     TraitementJob.Etape.METADONNEES: step_metadata,
     TraitementJob.Etape.PASSAGES: step_passages,
+    TraitementJob.Etape.VECTEURS: step_vectors,
 }
 
 

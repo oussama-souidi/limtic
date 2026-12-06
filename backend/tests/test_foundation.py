@@ -36,6 +36,10 @@ def test_public_publications_only_validated(api):
     titles = [p["titre"] for p in api.get("/api/publications/").json()["results"]]
     assert titles == [WorkflowStatut.VALIDE]
     assert api.get(f"/api/publications/?auteur={m.slug}").json()["count"] == 1
+    # A closed campaign locks validated publications: they must stay public.
+    Publication.objects.filter(statut=WorkflowStatut.VALIDE).update(statut=WorkflowStatut.VERROUILLE)
+    assert api.get("/api/publications/").json()["count"] == 1
+    assert api.get("/api/stats/").json()["publications"] == 1
 
 
 def test_anonymous_cannot_write(api):

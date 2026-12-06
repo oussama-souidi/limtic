@@ -24,6 +24,7 @@ def Item(**kw):
     return inline_serializer("DashboardItem", ITEM_FIELDS, **kw)
 
 
+
 class DashboardView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -71,7 +72,7 @@ class DashboardView(APIView):
                 .select_related("cree_par").order_by("modifie_le")[:20]
             ]
             data["dernieres_modifications"] = [
-                item(a.id, a.label or a.entity, a.action, a.created_at,
+                item(a.id, a.display_label, a.action, a.created_at,
                      a.user.email if a.user else "")
                 for a in AuditLog.objects.select_related("user")[:10]
             ]

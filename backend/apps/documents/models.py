@@ -1,13 +1,14 @@
 """Part 3 (§28): documents, their files, extracted passages, the processing queue and query logs.
 
-The BM25 indexes (pg_search) on `Document` and `Passage` are created by raw SQL in migrations.
+The BM25 indexes (pg_search) on `Document` and `Passage`, and their `embedding` vector columns
+(pgvector, see `embeddings.py`), are created by raw SQL in migrations: the ORM never maps them.
 """
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-PIPELINE_VERSION = "1.0"
+PIPELINE_VERSION = "1.1"
 
 
 class Visibilite(models.TextChoices):
@@ -205,6 +206,7 @@ class TraitementJob(models.Model):
         EXTRACTION = "EXTRACTION", "Extraction du texte"
         METADONNEES = "METADONNEES", "Métadonnées et résumé"
         PASSAGES = "PASSAGES", "Découpage en passages"
+        VECTEURS = "VECTEURS", "Vecteurs et enrichissement"
 
     class Statut(models.TextChoices):
         EN_ATTENTE = "EN_ATTENTE", "En attente"

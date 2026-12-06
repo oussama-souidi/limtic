@@ -32,11 +32,13 @@ from apps.documents.demo_corpus import CORPUS, demo_doi  # noqa: E402
 from apps.documents.models import Document  # noqa: E402
 from apps.documents.search import search  # noqa: E402
 
-# Configurations measured one component at a time (§31.4). Semantic / hybrid: Day 5.
+# Configurations measured one component at a time (§31.4): (search mode, settings overrides).
 MODES = {
-    "lexical-AND": {"SEARCH_RELAXED_FALLBACK": False, "SEARCH_FUZZY_FALLBACK": False},
-    "+OR-fallback": {"SEARCH_RELAXED_FALLBACK": True, "SEARCH_FUZZY_FALLBACK": False},
-    "+fuzzy": {"SEARCH_RELAXED_FALLBACK": True, "SEARCH_FUZZY_FALLBACK": True},
+    "lexical-AND": ("lexical", {"SEARCH_RELAXED_FALLBACK": False, "SEARCH_FUZZY_FALLBACK": False}),
+    "+OR-fallback": ("lexical", {"SEARCH_RELAXED_FALLBACK": True, "SEARCH_FUZZY_FALLBACK": False}),
+    "+fuzzy": ("lexical", {}),
+    "semantic": ("semantic", {}),
+    "hybrid": ("hybrid", {}),
 }
 K = 10
 EVALUATOR = SimpleNamespace(is_authenticated=True, is_admin=True)
@@ -61,6 +63,8 @@ def precision(ranked: list[str], rels: dict[str, int]) -> float:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--min-sim", type=float, default=None,
+                        help="Override SEARCH_SEMANTIC_MIN_SIM (threshold calibration).")
     args = parser.parse_args()
 
     queries = read("queries.csv")
@@ -73,10 +77,14 @@ def main():
         sys.exit("No demo corpus found: run `python manage.py seed_documents` first.")
 
     rows = []
-    for mode, flags in MODES.items():
+    parser_min = args.min_sim
+    for mode, (search_mode, flags) in MODES.items():
+        if parser_min is not None:
+            flags = {**flags, "SEARCH_SEMANTIC_MIN_SIM": parser_min}
         for q in queries:
             with override_settings(**flags):
-                res = search(EVALUATOR, q["query"], params={}, page_size=K, log=False)
+                res = search(EVALUATOR, q["query"], params={}, page_size=K, log=False,
+                             mode=search_mode)
             ranked = [key_by_id.get(r["document"].id, "?") for r in res["results"]]
             rels = qrels[q["id"]]
             rows.append({**q, "mode": mode, "ndcg": ndcg(ranked, rels),
@@ -95,8 +103,6 @@ def main():
                        f"{sum(r['p10'] for r in rs) / n:.3f} |")
         return "\n".join(out)
 
-    for mode in ("semantic", "hybrid"):
-        print(f"<!-- {mode}: not implemented yet (Day 5) -->")
     print(table(None), "\n")
     print(table("lang"), "\n")
     print(table("category"), "\n")

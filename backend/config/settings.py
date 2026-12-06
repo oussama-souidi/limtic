@@ -171,6 +171,17 @@ DOCUMENT_MAX_FILES_PER_UPLOAD = 20  # Dev B
 CONTACT_EMAIL = env("CONTACT_EMAIL", "contact@limtic.local")  # Dev B
 SEARCH_RELAXED_FALLBACK = True  # Dev B: OR fallback when no document has every term (§31.4)
 SEARCH_FUZZY_FALLBACK = True  # Dev B: typo-tolerant retry when still empty (§26.2)
+# Part 3 NLP (§26.3–26.6). Local model only: no document text is sent to an external service.
+# One feature flag per component (§31.4), so a component that hurts the metrics can be turned off.
+EMBEDDINGS_ENABLED = env_bool("EMBEDDINGS_ENABLED", True)
+EMBEDDING_MODEL = env("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
+SEARCH_DEFAULT_MODE = env("SEARCH_DEFAULT_MODE", "hybrid")  # lexical | semantic | hybrid
+SEARCH_SEMANTIC_MIN_SIM = float(env("SEARCH_SEMANTIC_MIN_SIM", 0.82))  # calibrated in eval/
+SEARCH_RRF_K = 60
+AUTO_SUMMARY_ENABLED = True
+AUTO_KEYWORDS_ENABLED = True
+AXE_SUGGESTION_ENABLED = True
+AXE_SUGGESTION_MIN_SIM = 0.80
 
 LOGGING = {
     "version": 1,

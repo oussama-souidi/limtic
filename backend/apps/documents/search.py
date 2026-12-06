@@ -1,4 +1,4 @@
-"""Lexical search (level 1, §26.2) on the pg_search BM25 index.
+"""Search (§26): lexical (BM25, pg_search), semantic (pgvector) and hybrid (RRF fusion).
 
 User text is never handed to a query-string parser: it is parsed here into clauses, and every
 value is sent to Postgres as a bound parameter inside a `paradedb.boolean(...)` tree.
@@ -6,6 +6,9 @@ value is sent to Postgres as a bound parameter inside a `paradedb.boolean(...)` 
 Two steps keep the ParadeDB custom scan (needed by `pdb.score` / `pdb.snippet`) in charge:
 1. raw SQL on `documents_document` alone, with the visibility filter pushed into the index;
 2. ORM filters (axe, auteur), facets and hydration on the resulting id set.
+
+Semantic search is a separate SQL statement (never mixed into the `@@@` query) with the same
+visibility filter; both rankings are fused in Python with reciprocal rank fusion (k = 60).
 """
 
 import difflib
@@ -13,12 +16,14 @@ import html
 import re
 import time
 import unicodedata
+from collections import defaultdict
 from dataclasses import dataclass, field
 
 from django.conf import settings
 from django.db import connection
 from django.db.models import Count, Q
 
+from . import embeddings
 from .access import search_scope, searchable_documents
 from .models import Document, RequeteLog, Visibilite
 
@@ -208,6 +213,73 @@ def _candidates(user, pq, params, fuzzy=False, relaxed=False) -> list[tuple[int,
         return cur.fetchall()
 
 
+def _scope_sql(user, pq, params) -> tuple[str, list]:
+    """WHERE clause on documents_document: published, visible to `user`, filtered."""
+    levels, own = search_scope(user)
+    where, args = _sql_filters(pq, params)
+    for word in (pq.filters.get("auteur") or "").split():
+        where.append("auteurs_texte ILIKE %s")
+        args.append(f"%{word}%")
+    return (" AND ".join(["statut = 'PUBLIE'", "(visibilite = ANY(%s) OR id = ANY(%s))", *where]),
+            [levels, own, *args])
+
+
+def _semantic(user, pq, params) -> list[tuple[int, float, int | None]]:
+    """(document id, cosine similarity, closest passage id) above the threshold, best first.
+    A document matches through its best passage or its title + abstract vector."""
+    text = " ".join(c.value for c in pq.positive)
+    if not text.strip():
+        return []
+    vec = embeddings.to_sql(embeddings.embed([text], kind="query")[0])
+    where, args = _scope_sql(user, pq, params)
+    sql = f"""
+        WITH scope AS (SELECT id FROM documents_document WHERE {where}),
+        hits AS (
+            SELECT document_id, id AS passage_id, 1 - (embedding <=> %s::vector) AS sim
+            FROM documents_passage
+            WHERE embedding IS NOT NULL AND document_id IN (SELECT id FROM scope)
+            UNION ALL
+            SELECT id, NULL, 1 - (embedding <=> %s::vector)
+            FROM documents_document WHERE embedding IS NOT NULL AND id IN (SELECT id FROM scope)
+        )
+        SELECT DISTINCT ON (document_id) document_id, sim, passage_id FROM hits
+        WHERE sim >= %s ORDER BY document_id, sim DESC, passage_id NULLS LAST"""
+    with connection.cursor() as cur:
+        cur.execute(sql, [*args, vec, vec, settings.SEARCH_SEMANTIC_MIN_SIM])
+        rows = cur.fetchall()
+    rows.sort(key=lambda r: (-r[1], r[0]))
+    return rows[:MAX_CANDIDATES]
+
+
+def _excluded(user, pq, params) -> set[int]:
+    """Documents matching a NOT clause: semantic hits must respect it too."""
+    if not pq.negated:
+        return set()
+    return {r[0] for r in _candidates(user, ParsedQuery([list(pq.negated)]), params)}
+
+
+def rrf(*rankings: list[int]) -> dict[int, list[float]]:
+    """Reciprocal rank fusion: per document, its contribution from each ranking."""
+    k = settings.SEARCH_RRF_K
+    parts: dict[int, list[float]] = defaultdict(lambda: [0.0] * len(rankings))
+    for i, ranking in enumerate(rankings):
+        for rank, doc_id in enumerate(ranking, 1):
+            parts[doc_id][i] = 1 / (k + rank)
+    return parts
+
+
+def similar_ids(doc: Document, visible, limit: int = 5) -> list[int]:
+    """Nearest documents by title + abstract vector, restricted to the `visible` queryset."""
+    scope_sql, scope_args = visible.values("id").query.sql_with_params()
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT d.id FROM documents_document d, documents_document src "
+            "WHERE src.id = %s AND src.embedding IS NOT NULL AND d.embedding IS NOT NULL "
+            f"AND d.id IN ({scope_sql}) ORDER BY d.embedding <=> src.embedding, d.id LIMIT %s",
+            [doc.pk, *scope_args, limit])
+        return [r[0] for r in cur.fetchall()]
+
+
 def explain_candidates_sql(user, q: str) -> str:
     """EXPLAIN output of step 1 (tests assert the ParadeDB scan is used)."""
     pq = parse_query(q)
@@ -281,20 +353,52 @@ def did_you_mean(user, q: str) -> str:
 SORTS = {"annee": ("-annee", "titre"), "-annee": ("-annee",), "titre": ("titre",)}
 
 
+MODES = ("lexical", "semantic", "hybrid")
+
+
+def _closest_passages(ids: list[int]) -> dict[int, dict]:
+    from .models import Passage
+
+    return {p.id: {"texte": html.escape(p.texte[:240]) + ("…" if len(p.texte) > 240 else ""),
+                   "page": p.page_debut, "source": "passage"}
+            for p in Passage.objects.filter(id__in=ids).only("id", "texte", "page_debut")}
+
+
 def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_size: int = 20,
-           log: bool = True) -> dict:
+           log: bool = True, mode: str = "") -> dict:
     started = time.perf_counter()
     pq = parse_query(q)
-    rows = _candidates(user, pq, params)
-    fuzzy = relaxed = False
-    # Feature flags (§31.4): each fallback can be switched off if it does not help the metrics.
-    if not rows and len(pq.groups) > 1 and getattr(settings, "SEARCH_RELAXED_FALLBACK", True):
-        rows, relaxed = _candidates(user, pq, params, relaxed=True), True
-    if not rows and pq.positive and getattr(settings, "SEARCH_FUZZY_FALLBACK", True):
-        rows, fuzzy = _candidates(user, pq, params, fuzzy=True, relaxed=relaxed), True
-    scores = {r[0]: (r[1], r[2]) for r in rows}
+    mode = mode if mode in MODES else settings.SEARCH_DEFAULT_MODE
+    if not pq.positive or not embeddings.enabled():
+        mode = "lexical"  # browsing, filters only, or NLP switched off
 
-    qs = Document.objects.filter(id__in=list(scores))
+    rows, fuzzy, relaxed = [], False, False
+    if mode != "semantic":
+        rows = _candidates(user, pq, params)
+        # Feature flags (§31.4): each fallback can be switched off if it does not help the metrics.
+        if not rows and len(pq.groups) > 1 and getattr(settings, "SEARCH_RELAXED_FALLBACK", True):
+            rows, relaxed = _candidates(user, pq, params, relaxed=True), True
+        if not rows and pq.positive and getattr(settings, "SEARCH_FUZZY_FALLBACK", True):
+            rows, fuzzy = _candidates(user, pq, params, fuzzy=True, relaxed=relaxed), True
+        fuzzy = fuzzy and bool(rows)
+    title_snips = {r[0]: r[2] for r in rows}
+    sem = []
+    if mode != "lexical":
+        excluded = _excluded(user, pq, params)
+        sem = [r for r in _semantic(user, pq, params) if r[0] not in excluded]
+    sem_by_id = {r[0]: r for r in sem}
+
+    lex_rank = {r[0]: i for i, r in enumerate(rows, 1)}
+    sem_rank = {r[0]: i for i, r in enumerate(sem, 1)}
+    if mode == "lexical":
+        fused = {r[0]: [float(r[1]), 0.0] for r in rows}
+    elif mode == "semantic":
+        fused = {r[0]: [0.0, float(r[1])] for r in sem}
+    else:
+        fused = rrf([r[0] for r in rows], [r[0] for r in sem])
+    ranking = sorted(fused, key=lambda i: (-sum(fused[i]), i))
+
+    qs = Document.objects.filter(id__in=ranking)
     if axe := params.get("axe") or pq.filters.get("axe"):
         qs = qs.filter(Q(axes__axe__slug=axe) | Q(axes__axe__intitule__icontains=axe),
                        axes__valide=True)
@@ -307,26 +411,50 @@ def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_si
     if sort in SORTS:
         ordered = list(qs.order_by(*SORTS[sort]).values_list("id", flat=True))
     else:
-        ordered = [r[0] for r in rows if r[0] in ids]
+        ordered = [i for i in ranking if i in ids]
     total = len(ordered)
     page_ids = ordered[(page - 1) * page_size: page * page_size]
     docs = {d.id: d for d in Document.objects.filter(id__in=page_ids).select_related(
         "publication__venue").prefetch_related("auteurs__membre", "axes__axe")}
     page_docs = [docs[i] for i in page_ids]
     snippets = _snippets(pq, page_docs) if pq.positive else {}
+    # Semantic-only hits: show the closest passage, never for "résumé seul" documents (§23.1).
+    wanted = {d.id: sem_by_id[d.id][2] for d in page_docs
+              if d.id in sem_by_id and sem_by_id[d.id][2]
+              and d.visibilite != Visibilite.PUBLIC_RESUME
+              and (d.id not in snippets or snippets[d.id]["source"] == "resume"
+                   and "<mark>" not in snippets[d.id]["texte"])}
+    passages = _closest_passages(list(wanted.values()))
+    for doc_id, passage_id in wanted.items():
+        if passage_id in passages:
+            snippets[doc_id] = passages[passage_id]
+
     results = []
     for d in page_docs:
-        score, title_snip = scores.get(d.id, (0, ""))
+        title_snip = title_snips.get(d.id, "")
+        titre_html = (highlight(title_snip) if title_snip and MARK_START in title_snip
+                      else html.escape(d.titre))
+        extrait = snippets.get(d.id)
+        found = re.findall(r"<mark>(.*?)</mark>", titre_html + (extrait or {}).get("texte", ""))
+        lex, se = fused.get(d.id, [0.0, 0.0])
+        total_score = lex + se
         results.append({
             "document": d,
-            "score": round(float(score), 4),
-            "titre_html": highlight(title_snip) if title_snip and MARK_START in title_snip
-            else html.escape(d.titre),
-            "extrait": snippets.get(d.id),
+            "score": round(total_score, 4),
+            "titre_html": titre_html,
+            "extrait": extrait,
+            "pourquoi": {
+                "termes": list(dict.fromkeys(t.lower() for t in found))[:10],
+                "rang_lexical": lex_rank.get(d.id),
+                "rang_semantique": sem_rank.get(d.id),
+                "similarite": round(float(sem_by_id[d.id][1]), 3) if d.id in sem_by_id else None,
+                "part_lexicale": round(lex / total_score, 3) if total_score else 0.0,
+                "part_semantique": round(se / total_score, 3) if total_score else 0.0,
+            },
         })
     duration = int((time.perf_counter() - started) * 1000)
     if log and q.strip():
-        RequeteLog.objects.create(texte=q[:500], mode="lexical", nb_resultats=total,
+        RequeteLog.objects.create(texte=q[:500], mode=mode, nb_resultats=total,
                                   duree_ms=duration)
     return {
         "count": total,
@@ -335,6 +463,7 @@ def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_si
         "duree_ms": duration,
         "fuzzy": fuzzy,
         "relaxed": relaxed,
+        "mode": mode,
         "suggestion": did_you_mean(user, q) if total == 0 or fuzzy else "",
         "facettes": facets,
         "results": results,

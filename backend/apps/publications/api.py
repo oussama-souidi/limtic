@@ -6,7 +6,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import action
 
 from .export import to_bibtex, to_csv
-from .models import Publication, PublicationAuteur, Venue, WorkflowStatut
+from .models import PUBLIC_STATUTS, Publication, PublicationAuteur, Venue
 from .serializers import PublicationDetailSerializer, PublicationListSerializer, VenueSerializer
 
 
@@ -35,7 +35,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
         )
         user = self.request.user
         if not (user.is_authenticated and user.is_admin):
-            qs = qs.filter(statut=WorkflowStatut.VALIDE)
+            qs = qs.filter(statut__in=PUBLIC_STATUTS)
         return qs.distinct()
 
     def get_serializer_class(self):

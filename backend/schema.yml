@@ -588,8 +588,9 @@ paths:
   /api/documents/{id}/similar/:
     get:
       operationId: documents_similar_list
-      description: 'Lexical stand-in for §26.6: shared keywords and axes, visible
-        documents only.'
+      description: |-
+        Top 5 by title + abstract vector (§26.6), visible documents only. Falls back to
+        shared keywords and axes when vectors are off or missing.
       parameters:
       - in: path
         name: id
@@ -5497,7 +5498,7 @@ components:
           maxLength: 64
         label:
           type: string
-          maxLength: 255
+          readOnly: true
         diff:
           nullable: true
       required:
@@ -5505,6 +5506,7 @@ components:
       - created_at
       - entity
       - id
+      - label
       - user_email
     Auteur:
       type: object
@@ -7169,7 +7171,14 @@ components:
           type: integer
           nullable: true
         source:
-          $ref: '#/components/schemas/SourceEnum'
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          description: |-
+            passage: closest passage by meaning (semantic).
+
+            * `texte` - texte
+            * `resume` - resume
+            * `passage` - passage
       required:
       - page
       - source
@@ -8270,6 +8279,16 @@ components:
         * `ACTIF` - Actif
         * `RETRAITE` - Retraité
         * `PARTI` - Parti
+    ModeEnum:
+      enum:
+      - lexical
+      - semantic
+      - hybrid
+      type: string
+      description: |-
+        * `lexical` - lexical
+        * `semantic` - semantic
+        * `hybrid` - hybrid
     MotCleDoc:
       type: object
       properties:
@@ -9618,6 +9637,40 @@ components:
           maxLength: 255
       required:
       - image
+    Pourquoi:
+      type: object
+      description: '"Pourquoi ce résultat ?" (§26.5): where the score comes from.'
+      properties:
+        termes:
+          type: array
+          items:
+            type: string
+          description: Query words found in the title or excerpt.
+        rang_lexical:
+          type: integer
+          nullable: true
+        rang_semantique:
+          type: integer
+          nullable: true
+        similarite:
+          type: number
+          format: double
+          nullable: true
+          description: Cosine, 0–1.
+        part_lexicale:
+          type: number
+          format: double
+          description: Share of the fused score, 0–1.
+        part_semantique:
+          type: number
+          format: double
+      required:
+      - part_lexicale
+      - part_semantique
+      - rang_lexical
+      - rang_semantique
+      - similarite
+      - termes
     Projet:
       type: object
       properties:
@@ -10332,9 +10385,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/Extrait'
           nullable: true
+        pourquoi:
+          $ref: '#/components/schemas/Pourquoi'
       required:
       - document
       - extrait
+      - pourquoi
       - score
       - titre_html
     SearchResponse:
@@ -10353,6 +10409,15 @@ components:
         relaxed:
           type: boolean
           description: 'No document had every term: OR fallback.'
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          description: |-
+            Mode actually used.
+
+            * `lexical` - lexical
+            * `semantic` - semantic
+            * `hybrid` - hybrid
         suggestion:
           type: string
         facettes:
@@ -10366,6 +10431,7 @@ components:
       - duree_ms
       - facettes
       - fuzzy
+      - mode
       - page
       - page_size
       - relaxed
@@ -10444,10 +10510,12 @@ components:
       enum:
       - texte
       - resume
+      - passage
       type: string
       description: |-
         * `texte` - texte
         * `resume` - resume
+        * `passage` - passage
     Stats:
       type: object
       properties:
@@ -10580,11 +10648,13 @@ components:
       - EXTRACTION
       - METADONNEES
       - PASSAGES
+      - VECTEURS
       type: string
       description: |-
         * `EXTRACTION` - Extraction du texte
         * `METADONNEES` - Métadonnées et résumé
         * `PASSAGES` - Découpage en passages
+        * `VECTEURS` - Vecteurs et enrichissement
     TraitementJobStatutEnum:
       enum:
       - EN_ATTENTE
