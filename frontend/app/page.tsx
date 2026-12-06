@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Rss, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankBadge } from "@/components/site/rank-badge";
 import { SectionHead } from "@/components/site/section-head";
@@ -114,6 +114,9 @@ export default async function HomePage() {
           </Link>
         ))}
       </nav>
+      <p className="-mt-12 text-right text-sm">
+        <Link href="/statistiques" className="text-brand-ink hover:underline">{t.public.stats.link}</Link>
+      </p>
 
       <div className="grid gap-12 md:grid-cols-[1fr_16rem] lg:grid-cols-[1fr_18rem]">
         <section aria-labelledby="feed-title" className="min-w-0">
@@ -121,9 +124,15 @@ export default async function HomePage() {
             id="feed-title"
             title={h.feed}
             aside={
-              <Link href="/publications" className="text-sm text-brand-ink hover:underline">
-                {t.common.actions.seeAll}
-              </Link>
+              <span className="flex gap-4 text-sm">
+                {/* Plain <a>: an API route, not a Next page. */}
+                <a href="/api/actualites/rss/" className="inline-flex items-center gap-1 text-brand-ink hover:underline">
+                  <Rss aria-hidden className="size-3.5" /> {h.rssShort}
+                </a>
+                <Link href="/publications" className="text-brand-ink hover:underline">
+                  {t.common.actions.seeAll}
+                </Link>
+              </span>
             }
           />
           {feed.data?.length ? (

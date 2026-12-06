@@ -1,3 +1,4 @@
+import { CalendarPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/site/page-header";
@@ -59,7 +60,11 @@ export default async function EventsPage() {
   );
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={e.title} description={e.description} />
+      <PageHeader title={e.title} description={e.description}>
+        <a href="/api/evenements/agenda/" title={e.subscribeHint} className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
+          <CalendarPlus aria-hidden className="size-4" /> {e.subscribe}
+        </a>
+      </PageHeader>
       {section(e.upcoming, upcoming.data?.results, e.noUpcoming)}
       {section(e.past, past.data?.results, e.noPast)}
     </div>

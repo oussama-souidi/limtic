@@ -9,22 +9,18 @@ Corpus: published documents whose visibility is PUBLIC, whoever asks. PUBLIC_RES
 internal, private and embargoed documents never reach the prompt.
 """
 
-import json
-import logging
 import re
-import urllib.error
-import urllib.request
 
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.db import connection
 
+from apps.core import llm
+
 from . import embeddings
 from .access import search_scope
 from .models import Document, Visibilite
 from .pipeline import detect_language
-
-log = logging.getLogger(__name__)
 
 WARNING = "Réponse générée automatiquement : vérifier dans les sources."
 REFUSAL = ("Aucun passage des documents publics ne répond assez précisément à cette question. "
@@ -84,22 +80,7 @@ def build_prompt(question: str, sources: list[dict]) -> str:
 
 def generate(prompt: str) -> str | None:
     """Ask the local model. None when it is not configured or not reachable."""
-    if not settings.LLM_URL:
-        return None
-    body = json.dumps({
-        "model": settings.LLM_MODEL, "stream": False,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                     {"role": "user", "content": prompt}],
-        "options": {"temperature": 0.1, "num_predict": settings.LLM_MAX_TOKENS},
-    }).encode()
-    req = urllib.request.Request(f"{settings.LLM_URL.rstrip('/')}/api/chat", data=body,
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=settings.LLM_TIMEOUT) as res:
-            return json.load(res)["message"]["content"].strip()
-    except (OSError, urllib.error.URLError, KeyError, ValueError):
-        log.warning("Local LLM unavailable at %s", settings.LLM_URL, exc_info=True)
-        return None
+    return llm.chat(SYSTEM_PROMPT, prompt)
 
 
 def _public_source(s: dict) -> dict:

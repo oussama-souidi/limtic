@@ -73,6 +73,21 @@ export default async function ResearcherPage({ params }: PageProps<"/chercheurs/
             <p className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" /> {r.office} {m.bureau}</p>
           )}
         </section>
+        {m.coauteurs.length > 0 && (
+          <section aria-labelledby="coauthors-title" className="text-sm">
+            <h2 id="coauthors-title" className="field-label border-b border-rule pb-1.5 text-muted-foreground">{r.coauthors}</h2>
+            <ul>
+              {m.coauteurs.map(({ membre: c, nombre }) => (
+                <li key={c.id} className="border-b border-rule py-1.5">
+                  <Link href={`/chercheurs/${c.slug}`} className="font-bold hover:underline">
+                    {c.prenom} {c.nom.toUpperCase()}
+                  </Link>
+                  <span className="block text-xs text-muted-foreground">{r.coauthorsCount(nombre)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {links.length > 0 && (
           <section aria-label={r.links} className="flex flex-col gap-1.5 text-sm">
             {links.map(([label, url]) => (

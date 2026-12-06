@@ -14,23 +14,27 @@ from .models import AuditLog, SiteSettings
 
 
 class SiteSettingsSerializer(serializers.ModelSerializer):
-    smtp_host = serializers.SerializerMethodField()
+    """Public site settings. Server details (SMTP) stay in the admin serializer below."""
 
     class Meta:
         model = SiteSettings
         exclude = ["id"]
         read_only_fields = ["modifie_le"]
 
+    def validate_couleur_primaire(self, v):
+        if v and not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+            raise serializers.ValidationError("Format attendu : #RRGGBB.")
+        return v
+
+
+class SiteSettingsAdminSerializer(SiteSettingsSerializer):
+    smtp_host = serializers.SerializerMethodField()
+
     def get_smtp_host(self, obj) -> str:
         from django.conf import settings
 
         opts = settings.MAILERS["default"].get("OPTIONS", {})
         return f"{opts.get('host', '')}:{opts.get('port', '')}"
-
-    def validate_couleur_primaire(self, v):
-        if v and not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
-            raise serializers.ValidationError("Format attendu : #RRGGBB.")
-        return v
 
 
 class PublicSettingsView(APIView):
@@ -44,7 +48,7 @@ class PublicSettingsView(APIView):
 
 class SettingsAdminView(RetrieveUpdateAPIView):
     permission_classes = [IsSuperAdmin]
-    serializer_class = SiteSettingsSerializer
+    serializer_class = SiteSettingsAdminSerializer
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
     http_method_names = ["get", "patch"]
 

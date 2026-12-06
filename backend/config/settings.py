@@ -144,7 +144,8 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # `?format=docx|pdf|zip` is a business parameter (§17.7), not DRF content negotiation.
     "URL_FORMAT_OVERRIDE": None,
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "contact": "5/min", "qa": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "contact": "5/min", "qa": "10/min",
+                              "doi": "20/min", "llm": "6/min"},
 }
 
 SPECTACULAR_SETTINGS = {
@@ -194,6 +195,11 @@ QA_MIN_SIM = float(env("QA_MIN_SIM", SEARCH_SEMANTIC_MIN_SIM))
 AUTO_KEYWORDS_ENABLED = True
 AXE_SUGGESTION_ENABLED = True
 AXE_SUGGESTION_MIN_SIM = 0.80
+# DOI import (public metadata only; only the DOI is sent).
+CROSSREF_URL = env("CROSSREF_URL", "https://api.crossref.org")
+CROSSREF_TIMEOUT = 10
+# Title + abstract vectors this close flag a probable duplicate (preprint vs final version).
+DUPLICATE_MIN_SIM = float(env("DUPLICATE_MIN_SIM", 0.95))
 
 LOGGING = {
     "version": 1,

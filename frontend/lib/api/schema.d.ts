@@ -24,6 +24,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/2fa/activer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_2fa_activer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/2fa/configurer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Step 1: a new secret, stored but not active until a code proves the app has it. */
+        post: operations["auth_2fa_configurer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/2fa/desactiver/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Needs a current code. Lost phone: `manage.py desactiver_2fa <email>` on the server. */
+        post: operations["auth_2fa_desactiver_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/csrf/": {
         parameters: {
             query?: never;
@@ -331,6 +381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/{id}/suggestion-metadonnees/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Title, authors, year and DOI proposed by the local model from page 1. Not saved. */
+        post: operations["documents_suggestion_metadonnees_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/etablissements/": {
         parameters: {
             query?: never;
@@ -432,6 +499,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/evenements/{slug}/ics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One event, to add it to a personal calendar. */
+        get: operations["evenements_ics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/evenements/{slug}/photos/": {
         parameters: {
             query?: never;
@@ -484,6 +568,23 @@ export interface paths {
         put?: never;
         /** @description Reorder the gallery: `ids` in the new order. */
         post: operations["evenements_photos_ordre_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evenements/agenda/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The agenda as an iCalendar feed: events of the last 90 days and every future one. */
+        get: operations["evenements_agenda_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -911,6 +1012,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gestion/publications/doi/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Draft from Crossref for the publication form (only the DOI is sent out). */
+        get: operations["gestion_publications_doi_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gestion/tableau-de-bord/": {
         parameters: {
             query?: never;
@@ -1173,6 +1291,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["report_resume_partial_update"];
+        trace?: never;
+    };
+    "/api/report/{annee}/resume/brouillon/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description F2 bilan drafted by the local model from the year's figures. Returned, never saved. */
+        post: operations["report_resume_brouillon_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/report/{annee}/summary/": {
@@ -1916,6 +2051,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search/experts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who in the lab works on a topic: members ranked by their closest searchable document. */
+        get: operations["search_experts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search/suggest/": {
         parameters: {
             query?: never;
@@ -1924,6 +2076,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["search_suggest_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/statistiques/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Public statistics (§3.1 extension): counts over validated publications and defences. */
+        get: operations["statistiques_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2146,6 +2315,22 @@ export interface components {
             /** @default true */
             valide: boolean;
         };
+        BilanBrouillon: {
+            texte: string;
+            /**
+             * @description modele: local LLM draft; regles: fixed template.
+             *
+             *     * `modele` - modele
+             *     * `regles` - regles
+             */
+            source: components["schemas"]["BilanBrouillonSourceEnum"];
+        };
+        /**
+         * @description * `modele` - modele
+         *     * `regles` - regles
+         * @enum {string}
+         */
+        BilanBrouillonSourceEnum: "modele" | "regles";
         /** @enum {unknown} */
         BlankEnum: "";
         Brevet: {
@@ -2214,6 +2399,16 @@ export interface components {
             ii3_inclut_articles_non_impactes?: boolean;
             iii3_inclut_projets?: boolean;
             soumis_bloquant?: boolean;
+        };
+        Coauteur: {
+            membre: components["schemas"]["MembreLite"];
+            /** @description Validated publications written together. */
+            nombre: number;
+        };
+        Compte: {
+            cle: string;
+            libelle: string;
+            nombre: number;
         };
         ContactMessageAdmin: {
             readonly id: number;
@@ -2302,6 +2497,7 @@ export interface components {
                 [key: string]: number;
             };
             theses_en_cours: number;
+            theses_en_depassement: components["schemas"]["DashboardItem"][];
             a_valider: components["schemas"]["DashboardItem"][];
             mes_brouillons: components["schemas"]["DashboardItem"][];
             evenements_a_venir: components["schemas"]["DashboardItem"][];
@@ -2475,6 +2671,32 @@ export interface components {
          * @enum {string}
          */
         DocumentTypeEnum: "ARTICLE" | "CHAPITRE" | "THESE" | "MASTERE" | "RAPPORT";
+        DoiAuteur: {
+            membre: number | null;
+            nom_externe: string;
+        };
+        /** @description Form pre-fill from Crossref. Nothing is saved. */
+        DoiDraft: {
+            doi: string;
+            titre: string;
+            annee: number | null;
+            type: string;
+            resume: string;
+            url: string;
+            volume: string;
+            numero: string;
+            pages: string;
+            editeur: string;
+            titre_ouvrage: string;
+            isbn: string;
+            /** @description Existing venue, matched by ISSN or name. */
+            venue: number | null;
+            venue_nom: string;
+            issn: string;
+            auteurs: components["schemas"]["DoiAuteur"][];
+            /** @description Existing publication with this DOI or title. */
+            doublon: number | null;
+        };
         Doublon: {
             id: number;
             titre: string;
@@ -2524,6 +2746,8 @@ export interface components {
             /** Format: date */
             date_soutenance?: string | null;
             mention?: string;
+            readonly annee_en_cours: number | null;
+            readonly depassement: boolean;
         };
         EncadrementWriteRequest: {
             etudiant: number;
@@ -2646,6 +2870,22 @@ export interface components {
             organisateurs?: string;
             intervenants?: components["schemas"]["IntervenantRequest"][];
         };
+        Expert: {
+            membre: components["schemas"]["MembreLite"];
+            /**
+             * Format: double
+             * @description Similarity of the member's closest document, 0–1.
+             */
+            score: number;
+            nb_documents: number;
+            documents: components["schemas"]["ExpertDocument"][];
+        };
+        ExpertDocument: {
+            id: number;
+            titre: string;
+            /** Format: double */
+            similarite: number;
+        };
         Extrait: {
             /** @description HTML-escaped, with <mark> highlights. */
             texte: string;
@@ -2657,8 +2897,15 @@ export interface components {
              *     * `resume` - resume
              *     * `passage` - passage
              */
-            source: components["schemas"]["SourceEnum"];
+            source: components["schemas"]["ExtraitSourceEnum"];
         };
+        /**
+         * @description * `texte` - texte
+         *     * `resume` - resume
+         *     * `passage` - passage
+         * @enum {string}
+         */
+        ExtraitSourceEnum: "texte" | "resume" | "passage";
         FacetValue: {
             valeur: string;
             libelle: string;
@@ -2840,6 +3087,8 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+            /** @description 6-digit code, for accounts with two-step login. */
+            code?: string;
         };
         Me: {
             readonly id: number;
@@ -2854,6 +3103,7 @@ export interface components {
             readonly last_name: string;
             readonly role: components["schemas"]["Role368Enum"];
             readonly membre_slug: string;
+            readonly totp_active: boolean;
         };
         MembreAdmin: {
             readonly id: number;
@@ -2953,6 +3203,7 @@ export interface components {
             readonly etablissement: components["schemas"]["Etablissement"];
             readonly encadrements: components["schemas"]["Encadrement"][];
             readonly inscriptions: components["schemas"]["Encadrement"][];
+            readonly coauteurs: components["schemas"]["Coauteur"][];
         };
         MembreList: {
             readonly id: number;
@@ -3575,7 +3826,8 @@ export interface components {
             thematiques?: string;
             bilan?: string;
         };
-        PatchedSiteSettingsRequest: {
+        /** @description Public site settings. Server details (SMTP) stay in the admin serializer below. */
+        PatchedSiteSettingsAdminRequest: {
             nom_labo?: string;
             nom_complet?: string;
             /** Format: binary */
@@ -3926,7 +4178,30 @@ export interface components {
             facettes: components["schemas"]["Facets"];
             results: components["schemas"]["SearchHit"][];
         };
+        /** @description Public site settings. Server details (SMTP) stay in the admin serializer below. */
         SiteSettings: {
+            nom_labo?: string;
+            nom_complet?: string;
+            /** Format: uri */
+            logo?: string | null;
+            /** @description #RRGGBB (optionnel) */
+            couleur_primaire?: string;
+            seo_titre?: string;
+            seo_description?: string;
+            seo_mots_cles?: string;
+            adresse?: string;
+            telephone?: string;
+            email_contact?: string;
+            site_web?: string;
+            facebook_url?: string;
+            linkedin_url?: string;
+            /** Questions-réponses activées */
+            qa_active?: boolean;
+            /** Format: date-time */
+            readonly modifie_le: string;
+        };
+        /** @description Public site settings. Server details (SMTP) stay in the admin serializer below. */
+        SiteSettingsAdmin: {
             readonly smtp_host: string;
             nom_labo?: string;
             nom_complet?: string;
@@ -3948,13 +4223,14 @@ export interface components {
             /** Format: date-time */
             readonly modifie_le: string;
         };
-        /**
-         * @description * `texte` - texte
-         *     * `resume` - resume
-         *     * `passage` - passage
-         * @enum {string}
-         */
-        SourceEnum: "texte" | "resume" | "passage";
+        /** @description Public statistics page: validated publications and defended theses only. */
+        Statistiques: {
+            publications_par_annee: components["schemas"]["Compte"][];
+            publications_par_type: components["schemas"]["Compte"][];
+            publications_par_classement: components["schemas"]["Compte"][];
+            publications_par_axe: components["schemas"]["Compte"][];
+            soutenances_par_annee: components["schemas"]["Compte"][];
+        };
         Stats: {
             chercheurs: number;
             doctorants: number;
@@ -3989,6 +4265,18 @@ export interface components {
             suggestions: components["schemas"]["SuggestItem"][];
             vouliez_vous_dire: string;
         };
+        SuggestionAuteur: {
+            nom: string;
+            membre: number | null;
+        };
+        SuggestionMetadonnees: {
+            /** @description False when the local model is not running. */
+            disponible: boolean;
+            titre: string;
+            auteurs: components["schemas"]["SuggestionAuteur"][];
+            annee: number | null;
+            doi: string;
+        };
         /**
          * @description * `GRADE_CORPS` - Grade → corps
          *     * `INDEXATION_IMPACTEE` - Indexation → publication impactée
@@ -4010,6 +4298,15 @@ export interface components {
         ThemesResponse: {
             axes: components["schemas"]["ThemeAxe"][];
             mots_cles: components["schemas"]["ThemeMotCle"][];
+        };
+        TotpCodeRequest: {
+            code: string;
+        };
+        TotpSetup: {
+            /** @description Base32 key to type into the authenticator app. */
+            secret: string;
+            /** @description otpauth:// link (QR code content). */
+            uri: string;
         };
         /**
          * @description * `EXTRACTION` - Extraction du texte
@@ -4152,6 +4449,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Actualite"][];
+                };
+            };
+        };
+    };
+    auth_2fa_activer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TotpCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TotpCodeRequest"];
+                "multipart/form-data": components["schemas"]["TotpCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    auth_2fa_configurer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotpSetup"];
+                };
+            };
+        };
+    };
+    auth_2fa_desactiver_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TotpCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TotpCodeRequest"];
+                "multipart/form-data": components["schemas"]["TotpCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
                 };
             };
         };
@@ -4710,6 +5076,28 @@ export interface operations {
             };
         };
     };
+    documents_suggestion_metadonnees_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) document. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionMetadonnees"];
+                };
+            };
+        };
+    };
     etablissements_list: {
         parameters: {
             query?: {
@@ -4910,6 +5298,27 @@ export interface operations {
             };
         };
     };
+    evenements_ics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+        };
+    };
     evenements_photos_create: {
         parameters: {
             query?: never;
@@ -5020,6 +5429,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Photo"][];
+                };
+            };
+        };
+    };
+    evenements_agenda_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
                 };
             };
         };
@@ -6003,7 +6431,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SiteSettings"];
+                    "application/json": components["schemas"]["SiteSettingsAdmin"];
                 };
             };
         };
@@ -6017,9 +6445,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "multipart/form-data": components["schemas"]["PatchedSiteSettingsRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedSiteSettingsRequest"];
-                "application/json": components["schemas"]["PatchedSiteSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSiteSettingsAdminRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSiteSettingsAdminRequest"];
+                "application/json": components["schemas"]["PatchedSiteSettingsAdminRequest"];
             };
         };
         responses: {
@@ -6028,7 +6456,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SiteSettings"];
+                    "application/json": components["schemas"]["SiteSettingsAdmin"];
                 };
             };
         };
@@ -6271,6 +6699,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
+    gestion_publications_doi_retrieve: {
+        parameters: {
+            query: {
+                doi: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoiDraft"];
                 };
             };
         };
@@ -6840,6 +7289,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Resume"];
+                };
+            };
+        };
+    };
+    report_resume_brouillon_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                annee: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BilanBrouillon"];
                 };
             };
         };
@@ -8737,6 +9207,27 @@ export interface operations {
             };
         };
     };
+    search_experts_list: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expert"][];
+                };
+            };
+        };
+    };
     search_suggest_retrieve: {
         parameters: {
             query?: {
@@ -8754,6 +9245,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuggestResponse"];
+                };
+            };
+        };
+    };
+    statistiques_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statistiques"];
                 };
             };
         };

@@ -308,3 +308,36 @@ def test_auto_reuse(dataset, superadmin):
     assert not ResumeActivites.objects.filter(campagne=c).exists()
     resume = superadmin.get(f"/api/report/{N}/resume/").json()
     assert "Vision par ordinateur" in resume["thematiques"]
+
+
+@pytest.mark.parametrize("reply, source", [
+    (("En 2025, le laboratoire a fait soutenir 1 thèse et 1 mastère, avec 2 publications "
+      "impactées."), "modele"),
+    ("Le laboratoire a fait soutenir 3 thèses.", "regles"),  # wrong figure
+    ("Le laboratoire compte 17 partenaires.", "regles"),  # invented figure
+    ("Le laboratoire a soutenu une thèse et obtenu un brevet.", "regles"),  # figures in words
+    ("Le laboratoire a fait soutenir 1 thèse et a reçu 1 prix.", "regles"),  # reused figure
+    ("x" * 501, "regles"),  # too long for the field
+    (None, "regles"),  # no model running
+])
+def test_bilan_draft_is_checked_against_figures(dataset, superadmin, monkeypatch, reply, source):
+    from apps.core import llm
+
+    prompts = []
+
+    def fake_chat(system, user, max_tokens=None):
+        prompts.append(user)
+        return reply.replace("2025", str(N)) if reply else None
+
+    monkeypatch.setattr(llm, "chat", fake_chat)
+    open_campaign(superadmin)
+    r = superadmin.post(f"/api/report/{N}/resume/brouillon/")
+    assert r.status_code == 200 and r.json()["source"] == source
+    if source == "regles":
+        assert "1 thèses" in r.json()["texte"]  # the fixed template
+    # Aggregates only: no member name or CIN reaches the model.
+    names = list(Membre.objects.values_list("nom", flat=True))
+    assert names and not any(n in prompts[0] for n in names)
+    from apps.reports.models import ResumeActivites
+
+    assert not ResumeActivites.objects.filter(campagne__annee=N).exclude(bilan="").exists()

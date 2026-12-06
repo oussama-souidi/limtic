@@ -23,6 +23,76 @@ paths:
                 items:
                   $ref: '#/components/schemas/Actualite'
           description: ''
+  /api/auth/2fa/activer/:
+    post:
+      operationId: auth_2fa_activer_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/auth/2fa/configurer/:
+    post:
+      operationId: auth_2fa_configurer_create
+      description: 'Step 1: a new secret, stored but not active until a code proves
+        the app has it.'
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotpSetup'
+          description: ''
+  /api/auth/2fa/desactiver/:
+    post:
+      operationId: auth_2fa_desactiver_create
+      description: 'Needs a current code. Lost phone: `manage.py desactiver_2fa <email>`
+        on the server.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
   /api/auth/csrf/:
     get:
       operationId: auth_csrf_retrieve
@@ -632,6 +702,30 @@ paths:
                 items:
                   $ref: '#/components/schemas/DocumentList'
           description: ''
+  /api/documents/{id}/suggestion-metadonnees/:
+    post:
+      operationId: documents_suggestion_metadonnees_create
+      description: Title, authors, year and DOI proposed by the local model from page
+        1. Not saved.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuggestionMetadonnees'
+          description: ''
   /api/etablissements/:
     get:
       operationId: etablissements_list
@@ -870,6 +964,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/EvenementDetail'
           description: ''
+  /api/evenements/{slug}/ics/:
+    get:
+      operationId: evenements_ics_retrieve
+      description: One event, to add it to a personal calendar.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
   /api/evenements/{slug}/photos/:
     post:
       operationId: evenements_photos_create
@@ -1025,6 +1140,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Photo'
+          description: ''
+  /api/evenements/agenda/:
+    get:
+      operationId: evenements_agenda_retrieve
+      description: 'The agenda as an iCalendar feed: events of the last 90 days and
+        every future one.'
+      tags:
+      - evenements
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
           description: ''
   /api/gestion/axes/:
     get:
@@ -2178,7 +2309,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SiteSettings'
+                $ref: '#/components/schemas/SiteSettingsAdmin'
           description: ''
     patch:
       operationId: gestion_parametres_partial_update
@@ -2188,13 +2319,13 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+              $ref: '#/components/schemas/PatchedSiteSettingsAdminRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+              $ref: '#/components/schemas/PatchedSiteSettingsAdminRequest'
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedSiteSettingsRequest'
+              $ref: '#/components/schemas/PatchedSiteSettingsAdminRequest'
       security:
       - cookieAuth: []
       responses:
@@ -2202,7 +2333,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SiteSettings'
+                $ref: '#/components/schemas/SiteSettingsAdmin'
           description: ''
   /api/gestion/publications/:
     get:
@@ -2509,6 +2640,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicationWrite'
+          description: ''
+  /api/gestion/publications/doi/:
+    get:
+      operationId: gestion_publications_doi_retrieve
+      description: Draft from Crossref for the publication form (only the DOI is sent
+        out).
+      parameters:
+      - in: query
+        name: doi
+        schema:
+          type: string
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoiDraft'
           description: ''
   /api/gestion/tableau-de-bord/:
     get:
@@ -3193,6 +3346,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Resume'
+          description: ''
+  /api/report/{annee}/resume/brouillon/:
+    post:
+      operationId: report_resume_brouillon_create
+      description: F2 bilan drafted by the local model from the year's figures. Returned,
+        never saved.
+      parameters:
+      - in: path
+        name: annee
+        schema:
+          type: integer
+        required: true
+      tags:
+      - report
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BilanBrouillon'
           description: ''
   /api/report/{annee}/summary/:
     get:
@@ -5410,6 +5585,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/AskResponse'
           description: ''
+  /api/search/experts/:
+    get:
+      operationId: search_experts_list
+      description: 'Who in the lab works on a topic: members ranked by their closest
+        searchable document.'
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Expert'
+          description: ''
   /api/search/suggest/:
     get:
       operationId: search_suggest_retrieve
@@ -5429,6 +5629,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuggestResponse'
+          description: ''
+  /api/statistiques/:
+    get:
+      operationId: statistiques_retrieve
+      description: 'Public statistics (§3.1 extension): counts over validated publications
+        and defences.'
+      tags:
+      - statistiques
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Statistiques'
           description: ''
   /api/stats/:
     get:
@@ -5941,6 +6158,30 @@ components:
           default: true
       required:
       - axe
+    BilanBrouillon:
+      type: object
+      properties:
+        texte:
+          type: string
+        source:
+          allOf:
+          - $ref: '#/components/schemas/BilanBrouillonSourceEnum'
+          description: |-
+            modele: local LLM draft; regles: fixed template.
+
+            * `modele` - modele
+            * `regles` - regles
+      required:
+      - source
+      - texte
+    BilanBrouillonSourceEnum:
+      enum:
+      - modele
+      - regles
+      type: string
+      description: |-
+        * `modele` - modele
+        * `regles` - regles
     BlankEnum:
       enum:
       - ''
@@ -6130,6 +6371,30 @@ components:
           type: boolean
       required:
       - annee
+    Coauteur:
+      type: object
+      properties:
+        membre:
+          $ref: '#/components/schemas/MembreLite'
+        nombre:
+          type: integer
+          description: Validated publications written together.
+      required:
+      - membre
+      - nombre
+    Compte:
+      type: object
+      properties:
+        cle:
+          type: string
+        libelle:
+          type: string
+        nombre:
+          type: integer
+      required:
+      - cle
+      - libelle
+      - nombre
     ContactMessageAdmin:
       type: object
       properties:
@@ -6370,6 +6635,10 @@ components:
             type: integer
         theses_en_cours:
           type: integer
+        theses_en_depassement:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardItem'
         a_valider:
           type: array
           items:
@@ -6394,6 +6663,7 @@ components:
       - mes_brouillons
       - publications_par_type
       - theses_en_cours
+      - theses_en_depassement
     DashboardItem:
       type: object
       properties:
@@ -6867,6 +7137,80 @@ components:
         * `THESE` - Thèse de doctorat
         * `MASTERE` - Mémoire de mastère de recherche
         * `RAPPORT` - Rapport technique
+    DoiAuteur:
+      type: object
+      properties:
+        membre:
+          type: integer
+          nullable: true
+        nom_externe:
+          type: string
+      required:
+      - membre
+      - nom_externe
+    DoiDraft:
+      type: object
+      description: Form pre-fill from Crossref. Nothing is saved.
+      properties:
+        doi:
+          type: string
+        titre:
+          type: string
+        annee:
+          type: integer
+          nullable: true
+        type:
+          type: string
+        resume:
+          type: string
+        url:
+          type: string
+        volume:
+          type: string
+        numero:
+          type: string
+        pages:
+          type: string
+        editeur:
+          type: string
+        titre_ouvrage:
+          type: string
+        isbn:
+          type: string
+        venue:
+          type: integer
+          nullable: true
+          description: Existing venue, matched by ISSN or name.
+        venue_nom:
+          type: string
+        issn:
+          type: string
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/DoiAuteur'
+        doublon:
+          type: integer
+          nullable: true
+          description: Existing publication with this DOI or title.
+      required:
+      - annee
+      - auteurs
+      - doi
+      - doublon
+      - editeur
+      - isbn
+      - issn
+      - numero
+      - pages
+      - resume
+      - titre
+      - titre_ouvrage
+      - type
+      - url
+      - venue
+      - venue_nom
+      - volume
     Doublon:
       type: object
       properties:
@@ -6991,8 +7335,17 @@ components:
         mention:
           type: string
           maxLength: 60
+        annee_en_cours:
+          type: integer
+          readOnly: true
+          nullable: true
+        depassement:
+          type: boolean
+          readOnly: true
       required:
+      - annee_en_cours
       - annee_premiere_inscription
+      - depassement
       - encadrants
       - encadrants_detail
       - etudiant
@@ -7308,6 +7661,40 @@ components:
       - date_debut
       - titre
       - type
+    Expert:
+      type: object
+      properties:
+        membre:
+          $ref: '#/components/schemas/MembreLite'
+        score:
+          type: number
+          format: double
+          description: Similarity of the member's closest document, 0–1.
+        nb_documents:
+          type: integer
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpertDocument'
+      required:
+      - documents
+      - membre
+      - nb_documents
+      - score
+    ExpertDocument:
+      type: object
+      properties:
+        id:
+          type: integer
+        titre:
+          type: string
+        similarite:
+          type: number
+          format: double
+      required:
+      - id
+      - similarite
+      - titre
     Extrait:
       type: object
       properties:
@@ -7319,7 +7706,7 @@ components:
           nullable: true
         source:
           allOf:
-          - $ref: '#/components/schemas/SourceEnum'
+          - $ref: '#/components/schemas/ExtraitSourceEnum'
           description: |-
             passage: closest passage by meaning (semantic).
 
@@ -7330,6 +7717,16 @@ components:
       - page
       - source
       - texte
+    ExtraitSourceEnum:
+      enum:
+      - texte
+      - resume
+      - passage
+      type: string
+      description: |-
+        * `texte` - texte
+        * `resume` - resume
+        * `passage` - passage
     FacetValue:
       type: object
       properties:
@@ -7810,6 +8207,10 @@ components:
           type: string
           writeOnly: true
           minLength: 1
+        code:
+          type: string
+          description: 6-digit code, for accounts with two-step login.
+          maxLength: 10
       required:
       - email
       - password
@@ -7839,6 +8240,9 @@ components:
         membre_slug:
           type: string
           readOnly: true
+        totp_active:
+          type: boolean
+          readOnly: true
       required:
       - email
       - first_name
@@ -7846,6 +8250,7 @@ components:
       - last_name
       - membre_slug
       - role
+      - totp_active
     MembreAdmin:
       type: object
       properties:
@@ -8166,10 +8571,16 @@ components:
           items:
             $ref: '#/components/schemas/Encadrement'
           readOnly: true
+        coauteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coauteur'
+          readOnly: true
       required:
       - axes
       - categorie
       - categorie_label
+      - coauteurs
       - encadrements
       - etablissement
       - grade_label
@@ -9629,8 +10040,10 @@ components:
         bilan:
           type: string
           maxLength: 500
-    PatchedSiteSettingsRequest:
+    PatchedSiteSettingsAdminRequest:
       type: object
+      description: Public site settings. Server details (SMTP) stay in the admin serializer
+        below.
       properties:
         nom_labo:
           type: string
@@ -10589,6 +11002,78 @@ components:
       - suggestion
     SiteSettings:
       type: object
+      description: Public site settings. Server details (SMTP) stay in the admin serializer
+        below.
+      properties:
+        nom_labo:
+          type: string
+          maxLength: 60
+        nom_complet:
+          type: string
+          maxLength: 255
+        logo:
+          type: string
+          format: uri
+          nullable: true
+        couleur_primaire:
+          type: string
+          description: '#RRGGBB (optionnel)'
+          maxLength: 7
+        seo_titre:
+          type: string
+          maxLength: 120
+        seo_description:
+          type: string
+          maxLength: 300
+        seo_mots_cles:
+          type: string
+          maxLength: 300
+        adresse:
+          type: string
+        telephone:
+          type: string
+          maxLength: 40
+        email_contact:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        site_web:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        facebook_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        linkedin_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        qa_active:
+          type: boolean
+          title: Questions-réponses activées
+        modifie_le:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - modifie_le
+    SiteSettingsAdmin:
+      type: object
+      description: Public site settings. Server details (SMTP) stay in the admin serializer
+        below.
       properties:
         smtp_host:
           type: string
@@ -10659,16 +11144,37 @@ components:
       required:
       - modifie_le
       - smtp_host
-    SourceEnum:
-      enum:
-      - texte
-      - resume
-      - passage
-      type: string
-      description: |-
-        * `texte` - texte
-        * `resume` - resume
-        * `passage` - passage
+    Statistiques:
+      type: object
+      description: 'Public statistics page: validated publications and defended theses
+        only.'
+      properties:
+        publications_par_annee:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compte'
+        publications_par_type:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compte'
+        publications_par_classement:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compte'
+        publications_par_axe:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compte'
+        soutenances_par_annee:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compte'
+      required:
+      - publications_par_annee
+      - publications_par_axe
+      - publications_par_classement
+      - publications_par_type
+      - soutenances_par_annee
     Stats:
       type: object
       properties:
@@ -10744,6 +11250,40 @@ components:
       required:
       - suggestions
       - vouliez_vous_dire
+    SuggestionAuteur:
+      type: object
+      properties:
+        nom:
+          type: string
+        membre:
+          type: integer
+          nullable: true
+      required:
+      - membre
+      - nom
+    SuggestionMetadonnees:
+      type: object
+      properties:
+        disponible:
+          type: boolean
+          description: False when the local model is not running.
+        titre:
+          type: string
+        auteurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuggestionAuteur'
+        annee:
+          type: integer
+          nullable: true
+        doi:
+          type: string
+      required:
+      - annee
+      - auteurs
+      - disponible
+      - doi
+      - titre
     TableEnum:
       enum:
       - GRADE_CORPS
@@ -10799,6 +11339,27 @@ components:
       required:
       - axes
       - mots_cles
+    TotpCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 10
+      required:
+      - code
+    TotpSetup:
+      type: object
+      properties:
+        secret:
+          type: string
+          description: Base32 key to type into the authenticator app.
+        uri:
+          type: string
+          description: otpauth:// link (QR code content).
+      required:
+      - secret
+      - uri
     TraitementJobEtapeEnum:
       enum:
       - EXTRACTION

@@ -32,6 +32,7 @@ class DashboardView(APIView):
         "publications_par_type": serializers.DictField(child=serializers.IntegerField()),
         "membres_par_categorie": serializers.DictField(child=serializers.IntegerField()),
         "theses_en_cours": serializers.IntegerField(),
+        "theses_en_depassement": Item(many=True),
         "a_valider": Item(many=True),
         "mes_brouillons": Item(many=True),
         "evenements_a_venir": Item(many=True),
@@ -45,11 +46,20 @@ class DashboardView(APIView):
             return {"id": id_, "titre": titre, "statut": statut,
                     "date": date.isoformat() if date else "", "detail": detail}
 
+        theses = (Encadrement.objects.filter(type="THESE", statut="EN_COURS")
+                  .select_related("etudiant").order_by("annee_premiere_inscription"))
+        if not user.is_admin:
+            theses = theses.filter(encadrants=user.membre_id).distinct() if user.membre_id else []
         data = {
             "publications_par_type": dict(pubs.values_list("type").annotate(n=Count("id"))),
             "membres_par_categorie": dict(Membre.objects.filter(statut="ACTIF")
                                           .values_list("categorie").annotate(n=Count("id"))),
             "theses_en_cours": Encadrement.objects.filter(type="THESE", statut="EN_COURS").count(),
+            # Theses past their nominal length: admins see all, supervisors see their own.
+            "theses_en_depassement": [
+                item(e.id, e.etudiant.nom_complet, str(e.annee_en_cours), None, e.sujet)
+                for e in theses if e.depassement
+            ],
             "a_valider": [],
             "dernieres_modifications": [],
             "evenements_a_venir": [

@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/site/page-header";
 import type { DocumentEdit } from "@/components/documents/types";
 import { browserApi } from "@/lib/api/browser";
-import type { Axe } from "@/lib/api/types";
+import type { Axe, Schemas } from "@/lib/api/types";
 import { useMe } from "@/lib/auth";
 import { t } from "@/messages/fr";
 
@@ -94,6 +94,7 @@ export default function VerifyPage() {
   const [newAuteur, setNewAuteur] = useState("");
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<Schemas["SuggestionMetadonnees"] | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await browserApi.GET("/api/documents/{id}/edition/", { params: { path: { id } } });
@@ -131,6 +132,29 @@ export default function VerifyPage() {
   if (!doc || !form) return <p className="text-muted-foreground">{t.common.states.loading}</p>;
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm({ ...form, [key]: value });
   const conf = (doc.confiance ?? {}) as Record<string, unknown>;
+
+  async function askModel() {
+    setBusy(true);
+    const { data } = await browserApi.POST("/api/documents/{id}/suggestion-metadonnees/", { params: { path: { id } } });
+    setBusy(false);
+    if (!data) { toast.error(t.common.states.error); return; }
+    if (!data.disponible) { toast.info(v.suggestUnavailable); return; }
+    setSuggestion(data);
+  }
+
+  function applySuggestion() {
+    if (!suggestion || !form) return;
+    setForm({
+      ...form,
+      titre: suggestion.titre || form.titre,
+      annee: suggestion.annee ? String(suggestion.annee) : form.annee,
+      doi: suggestion.doi || form.doi,
+      auteurs: suggestion.auteurs.length
+        ? suggestion.auteurs.map((a) => ({ membre: a.membre, nom_externe: a.membre ? "" : a.nom, label: a.nom, role: "AUTEUR" }))
+        : form.auteurs,
+    });
+    setSuggestion(null);
+  }
 
   async function save(silent = false) {
     if (!form) return false;
@@ -234,7 +258,31 @@ export default function VerifyPage() {
             save();
           }}
         >
-          <h2 className="text-lg font-semibold">{v.metadata}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{v.metadata}</h2>
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={askModel}>
+              {busy ? v.suggesting : v.suggest}
+            </Button>
+          </div>
+          {suggestion && (
+            <div className="flex flex-col gap-2 bg-wash p-3 text-sm">
+              <p className="field-label text-muted-foreground">{v.suggestTitle}</p>
+              <p className="text-xs text-muted-foreground">{v.suggestHelp}</p>
+              {suggestion.titre || suggestion.annee || suggestion.doi || suggestion.auteurs.length ? (
+                <>
+                  <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1">
+                    {suggestion.titre && <><dt className="text-muted-foreground">{f.titre}</dt><dd>{suggestion.titre}</dd></>}
+                    {suggestion.auteurs.length > 0 && <><dt className="text-muted-foreground">{f.auteurs}</dt><dd>{suggestion.auteurs.map((a) => a.nom).join(", ")}</dd></>}
+                    {suggestion.annee && <><dt className="text-muted-foreground">{f.annee}</dt><dd>{suggestion.annee}</dd></>}
+                    {suggestion.doi && <><dt className="text-muted-foreground">{f.doi}</dt><dd className="break-all">{suggestion.doi}</dd></>}
+                  </dl>
+                  <Button type="button" size="sm" className="self-start" onClick={applySuggestion}>{v.suggestApply}</Button>
+                </>
+              ) : (
+                <p>{v.suggestNone}</p>
+              )}
+            </div>
+          )}
           <Field label={f.titre} confidence={conf.titre}>
             <Input value={form.titre} onChange={(e) => set("titre", e.target.value)} />
           </Field>

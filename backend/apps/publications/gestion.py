@@ -7,10 +7,10 @@ import django_filters
 from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdminRole, IsStaffRole
@@ -167,6 +167,33 @@ class PublicationGestionFilter(django_filters.FilterSet):
         fields = ["statut", "type", "annee"]
 
 
+class DoiAuteurSerializer(serializers.Serializer):
+    membre = serializers.IntegerField(allow_null=True)
+    nom_externe = serializers.CharField(allow_blank=True)
+
+
+class DoiDraftSerializer(serializers.Serializer):
+    """Form pre-fill from Crossref. Nothing is saved."""
+
+    doi = serializers.CharField()
+    titre = serializers.CharField(allow_blank=True)
+    annee = serializers.IntegerField(allow_null=True)
+    type = serializers.CharField()
+    resume = serializers.CharField(allow_blank=True)
+    url = serializers.CharField(allow_blank=True)
+    volume = serializers.CharField(allow_blank=True)
+    numero = serializers.CharField(allow_blank=True)
+    pages = serializers.CharField(allow_blank=True)
+    editeur = serializers.CharField(allow_blank=True)
+    titre_ouvrage = serializers.CharField(allow_blank=True)
+    isbn = serializers.CharField(allow_blank=True)
+    venue = serializers.IntegerField(allow_null=True, help_text="Existing venue, matched by ISSN or name.")
+    venue_nom = serializers.CharField(allow_blank=True)
+    issn = serializers.CharField(allow_blank=True)
+    auteurs = DoiAuteurSerializer(many=True)
+    doublon = serializers.IntegerField(allow_null=True, help_text="Existing publication with this DOI or title.")
+
+
 class MotifSerializer(serializers.Serializer):
     motif = serializers.CharField(min_length=3)
 
@@ -215,6 +242,27 @@ class PublicationGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
         audit(self.request.user, statut.lower(), pub, diff=extra.get("motif_rejet") and {
             "motif": extra["motif_rejet"]})
         return Response(self.get_serializer(pub).data)
+
+    @extend_schema(parameters=[OpenApiParameter("doi", str, required=True)],
+                   responses=DoiDraftSerializer)
+    @action(detail=False, methods=["get"], url_path="doi")
+    def doi(self, request):
+        """Draft from Crossref for the publication form (only the DOI is sent out)."""
+        from . import crossref
+
+        try:
+            data = crossref.draft(crossref.clean_doi(request.query_params.get("doi", "")))
+        except crossref.DoiError as e:
+            raise ValidationError({"doi": str(e)}) from e
+        return Response(DoiDraftSerializer(data).data)
+
+    def get_throttles(self):
+        if self.action == "doi":
+            from rest_framework.throttling import ScopedRateThrottle
+
+            self.throttle_scope = "doi"
+            return [ScopedRateThrottle()]
+        return super().get_throttles()
 
     @extend_schema(request=None, responses=PublicationWriteSerializer)
     @action(detail=True, methods=["post"])

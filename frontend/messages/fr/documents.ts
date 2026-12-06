@@ -18,6 +18,9 @@ export const documents = {
     throttled: "Trop de questions en peu de temps. Réessayez dans une minute.",
   },
   search: {
+    experts: "Chercheurs proches de ce sujet",
+    expertsHelp: "Classés selon leur document le plus proche de la recherche.",
+    expertDocs: (n: number) => `${n} document${n > 1 ? "s" : ""} proche${n > 1 ? "s" : ""}`,
     title: "Recherche documentaire",
     description: "Recherchez dans le texte intégral des articles, thèses et rapports du laboratoire.",
     placeholder: "Ex. segmentation glioma, \"image encryption\", auteur:Mejri annee:2020-2024",
@@ -159,6 +162,13 @@ export const documents = {
     pdfLoading: "Chargement du PDF…",
     pdfUnavailable: "Aperçu indisponible.",
     metadata: "Métadonnées",
+    suggest: "Proposer avec le modèle local",
+    suggesting: "Lecture de la première page…",
+    suggestTitle: "Propositions du modèle local",
+    suggestHelp: "Seules les valeurs écrites en première page sont gardées. Vérifiez avant d'appliquer.",
+    suggestApply: "Appliquer les propositions",
+    suggestNone: "Aucune valeur trouvée en première page.",
+    suggestUnavailable: "Le modèle local n'est pas démarré (profil « llm »).",
     confidence: { vert: "Confiance élevée", orange: "À vérifier", rouge: "Non trouvé" } as Record<
       string,
       string
@@ -196,7 +206,7 @@ export const documents = {
     error: "L'opération a échoué.",
     jobs: "Journal de traitement",
     duplicates: "Doublons possibles",
-    duplicateReason: { fichier: "fichier identique", doi: "même DOI", titre: "même titre" } as Record<
+    duplicateReason: { fichier: "fichier identique", doi: "même DOI", titre: "même titre", contenu: "titre et résumé presque identiques" } as Record<
       string,
       string
     >,

@@ -6,6 +6,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.lab.models import AxeRecherche, Encadrement, Membre
+from apps.lab.serializers import MembreLiteSerializer
 from apps.publications.models import MotCle, Publication
 
 from .access import can_download
@@ -191,22 +192,51 @@ class DocumentEditSerializer(DocumentDetailSerializer):
 
     @extend_schema_field(DoublonSerializer(many=True))
     def get_doublons(self, obj):
-        """Possible duplicates by file hash, DOI or normalised title (§25.1)."""
+        """Possible duplicates by file hash, DOI, normalised title (§25.1) or content, among
+        the documents the reviewer may see: never the title of someone else's private file."""
+        from .access import visible_documents
+
+        request = self.context.get("request")
+        if not request:
+            return []
+        visible = visible_documents(request.user).exclude(pk=obj.pk)
         out = {}
         hashes = obj.fichiers.values_list("sha256", flat=True)
-        for f in DocumentFichier.objects.filter(sha256__in=list(hashes)).exclude(document=obj) \
-                .select_related("document"):
-            out[f.document_id] = {"id": f.document_id, "titre": str(f.document), "motif": "fichier"}
+        for d in visible.filter(fichiers__sha256__in=list(hashes)).distinct():
+            out[d.id] = {"id": d.id, "titre": str(d), "motif": "fichier"}
         if obj.doi:
-            for d in Document.objects.filter(doi__iexact=obj.doi).exclude(pk=obj.pk):
+            for d in visible.filter(doi__iexact=obj.doi):
                 out.setdefault(d.id, {"id": d.id, "titre": str(d), "motif": "doi"})
         if obj.titre:
             norm = _norm_title(obj.titre)
             first = obj.titre.split()[0]
-            for d in Document.objects.filter(titre__istartswith=first).exclude(pk=obj.pk):
+            for d in visible.filter(titre__istartswith=first):
                 if _norm_title(d.titre) == norm:
                     out.setdefault(d.id, {"id": d.id, "titre": str(d), "motif": "titre"})
+        for d in self._near_duplicates(obj):
+            out.setdefault(d.id, {"id": d.id, "titre": str(d), "motif": "contenu"})
         return list(out.values())
+
+    def _near_duplicates(self, obj):
+        """Documents whose title + abstract vector is almost the same, among those the
+        reviewer may see: a chercheur never learns the title of someone else's private file."""
+        from django.conf import settings
+        from django.db import connection
+
+        from .access import visible_documents
+
+        request = self.context["request"]
+        scope_sql, scope_args = visible_documents(request.user).values("id").query.sql_with_params()
+        with connection.cursor() as cur:
+            cur.execute(
+                "SELECT d.id FROM documents_document d, documents_document src "
+                "WHERE src.id = %s AND src.embedding IS NOT NULL AND d.embedding IS NOT NULL "
+                f"AND d.id <> src.id AND d.id IN ({scope_sql}) "
+                "AND 1 - (d.embedding <=> src.embedding) >= %s "
+                "ORDER BY d.embedding <=> src.embedding LIMIT 5",
+                [obj.pk, *scope_args, settings.DUPLICATE_MIN_SIM])
+            ids = [r[0] for r in cur.fetchall()]
+        return Document.objects.filter(id__in=ids)
 
     def validate(self, attrs):
         inst = self.instance
@@ -390,3 +420,29 @@ class AskResponseSerializer(serializers.Serializer):
     reponse = serializers.CharField(allow_blank=True)
     sources = AskSourceSerializer(many=True)
     avertissement = serializers.CharField(allow_blank=True)
+
+
+class ExpertDocumentSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    titre = serializers.CharField()
+    similarite = serializers.FloatField()
+
+
+class ExpertSerializer(serializers.Serializer):
+    membre = MembreLiteSerializer()
+    score = serializers.FloatField(help_text="Similarity of the member's closest document, 0–1.")
+    nb_documents = serializers.IntegerField()
+    documents = ExpertDocumentSerializer(many=True)
+
+
+class SuggestionAuteurSerializer(serializers.Serializer):
+    nom = serializers.CharField()
+    membre = serializers.IntegerField(allow_null=True)
+
+
+class SuggestionMetadonneesSerializer(serializers.Serializer):
+    disponible = serializers.BooleanField(help_text="False when the local model is not running.")
+    titre = serializers.CharField(allow_blank=True)
+    auteurs = SuggestionAuteurSerializer(many=True)
+    annee = serializers.IntegerField(allow_null=True)
+    doi = serializers.CharField(allow_blank=True)

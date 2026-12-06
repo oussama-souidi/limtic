@@ -188,13 +188,15 @@ class MembreAdminViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
 class EncadrementWriteSerializer(serializers.ModelSerializer):
     etudiant_detail = MembreLiteSerializer(source="etudiant", read_only=True)
     encadrants_detail = MembreLiteSerializer(source="encadrants", many=True, read_only=True)
+    annee_en_cours = serializers.IntegerField(read_only=True, allow_null=True)
+    depassement = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Encadrement
         fields = [
             "id", "etudiant", "etudiant_detail", "type", "sujet", "titre", "encadrants",
             "encadrants_detail", "annee_premiere_inscription", "promotion", "statut",
-            "date_soutenance", "mention",
+            "date_soutenance", "mention", "annee_en_cours", "depassement",
         ]
 
     def validate(self, attrs):

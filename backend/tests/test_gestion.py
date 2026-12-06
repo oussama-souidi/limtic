@@ -173,3 +173,44 @@ def test_settings_page_shows_smtp_server(api, settings):
     api.force_authenticate(User.objects.create_user("root@t.local", "x", role="SUPER_ADMIN"))
     res = api.get("/api/gestion/parametres/")
     assert res.status_code == 200 and res.json()["smtp_host"] == "mail:1025"
+    assert "smtp_host" not in api.get("/api/parametres/").json()  # server detail stays private
+
+
+def test_thesis_past_three_years_is_flagged(admin, chercheur_api):
+    from django.utils import timezone
+
+    from apps.lab.models import Encadrement
+
+    today = timezone.localdate()
+    started = today.year - (3 if today.month >= 9 else 4)  # now in the 4th year
+    late = Encadrement.objects.create(etudiant=membre("Late", "DOCTORANT"), type="THESE",
+                                      sujet="Graphs", annee_premiere_inscription=started)
+    late.encadrants.add(chercheur_api.membre)
+    on_time = Encadrement.objects.create(etudiant=membre("New", "DOCTORANT"), type="THESE",
+                                         sujet="Vision", annee_premiere_inscription=today.year)
+    assert late.annee_en_cours == 4 and late.depassement and not on_time.depassement
+    flagged = admin.get("/api/gestion/tableau-de-bord/").json()["theses_en_depassement"]
+    assert [i["id"] for i in flagged] == [late.id] and flagged[0]["statut"] == "4"
+    mine = chercheur_api.get("/api/gestion/tableau-de-bord/").json()["theses_en_depassement"]
+    assert [i["id"] for i in mine] == [late.id]
+    row = admin.get(f"/api/gestion/encadrements/{late.id}/").json()
+    assert row["depassement"] is True and row["annee_en_cours"] == 4
+
+
+def test_profile_lists_coauthors_from_validated_publications(api):
+    from apps.publications.models import PublicationAuteur
+
+    a, b, c = membre("Alpha"), membre("Beta"), membre("Gamma")
+
+    def pub(statut, *authors):
+        p = Publication.objects.create(type="JOURNAL", titre=f"P{Publication.objects.count()}",
+                                       annee=2024, statut=statut)
+        for i, m in enumerate(authors):
+            PublicationAuteur.objects.create(publication=p, ordre=i, membre=m)
+        PublicationAuteur.objects.create(publication=p, ordre=9, nom_externe="Ext Person")
+
+    pub("VALIDE", a, b)
+    pub("VALIDE", a, b, c)
+    pub("BROUILLON", a, c)
+    co = api.get(f"/api/membres/{a.slug}/").json()["coauteurs"]
+    assert [(x["membre"]["slug"], x["nombre"]) for x in co] == [(b.slug, 2), (c.slug, 1)]

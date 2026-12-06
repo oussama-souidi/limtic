@@ -302,3 +302,64 @@ def bilan_propose(campagne: Campagne) -> str:
             f"({s['masteres']} mastères et {s['theses']} thèses ont été soutenus en "
             f"{campagne.annee}). Durant la même année, la production scientifique du laboratoire "
             f"a atteint {s['impactees']} publications impactées.")
+
+
+# Figures the model may use: (label in the prompt, stem that marks a mention in the reply).
+# Aggregates only: no names, no CIN, nothing about a single person reaches the prompt.
+FIGURES_BILAN = {
+    "theses": ("thèses soutenues", r"th[èe]se"), "masteres": ("mastères soutenus", r"mast[èe]re"),
+    "impactees": ("publications impactées", r"publication"),
+    "ouvrages": ("ouvrages", r"ouvrage"), "chapitres": ("chapitres", r"chapitre"),
+    "brevets": ("brevets", r"brevet"), "habilitations": ("habilitations", r"habilitation"),
+    "seminaires": ("manifestations organisées", r"manifestation|s[ée]minaire"),
+    "doctorants": ("doctorants inscrits", r"doctorant"),
+    "conventions": ("conventions", r"convention"), "cooperation": ("projets de coopération", r"projet"),
+}
+BILAN_SYSTEM = (
+    "Tu rédiges le bilan annuel d'un laboratoire de recherche universitaire, en français, ton "
+    "administratif sobre. Cite seulement les chiffres non nuls fournis, écrits en chiffres "
+    "arabes (jamais en lettres), sans en inventer ni en calculer d'autres. Pas de nom de "
+    "personne. Un seul paragraphe de 2 ou 3 phrases, 350 caractères au maximum."
+)
+
+
+def _bilan_ok(text: str, s: dict, annee: int) -> bool:
+    """Every mention of a counted item sits right after its exact figure, in digits: "1 thèse"
+    passes, "une thèse" or "3 thèses" (when the count is 1) does not. Every number other than
+    the year is followed by an item with that count, so "1 prix" fails even when some count is
+    1. Quantities in words on unknown items ("un prix") cannot be caught: the admin rereads."""
+    if not text or len(text) > 500:
+        return False
+    for m in re.finditer(r"\d+", text):
+        if m.group(0) == str(annee):
+            continue
+        after = text[m.end():m.end() + 30]
+        if not any(s[code] == int(m.group(0)) and re.match(rf"\W*(?:\w+\W+){{0,2}}?(?:{stem})",
+                                                            after, flags=re.IGNORECASE)
+                   for code, (_, stem) in FIGURES_BILAN.items()):
+            return False
+    for code, (_, stem) in FIGURES_BILAN.items():
+        for m in re.finditer(stem, text, flags=re.IGNORECASE):
+            before = re.findall(r"\d+", text[max(0, m.start() - 25):m.start()])
+            if not before or before[-1] != str(s[code]):
+                return False
+    return True
+
+
+def bilan_redige(campagne: Campagne) -> dict:
+    """Draft of the F2 "bilan" by the local model, checked against the computed figures.
+
+    {texte, source}: source is "modele" when the draft passed the checks, else "regles" (the
+    rule-based proposal). Never saved here: the super-admin edits it first.
+    """
+    from apps.core import llm
+
+    s = Report(campagne).summary()
+    facts = "\n".join(f"- {label} : {s[code]}" for code, (label, _) in FIGURES_BILAN.items()
+                      if s[code])
+    text = llm.chat(BILAN_SYSTEM, f"Année {campagne.annee}. Chiffres :\n{facts}\n\nBilan :",
+                    max_tokens=160)
+    text = re.sub(r"\s+", " ", (text or "").strip().strip('"«» ')).strip()
+    if _bilan_ok(text, s, campagne.annee):
+        return {"texte": text, "source": "modele"}
+    return {"texte": bilan_propose(campagne), "source": "regles"}

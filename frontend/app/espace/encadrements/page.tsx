@@ -45,7 +45,20 @@ export default function EncadrementsPage() {
           { header: s.type, cell: (r) => typeLabel[r.type] },
           { header: s.sujet, cell: (r) => <span className="line-clamp-2 max-w-sm">{r.sujet}</span>, className: "hidden md:table-cell" },
           { header: s.encadrants, cell: (r) => r.encadrants_detail.map((e) => e.nom).join(", "), className: "hidden lg:table-cell" },
-          { header: s.statut, cell: (r) => statutLabel[r.statut ?? "EN_COURS"] },
+          {
+            header: s.statut,
+            cell: (r) => (
+              <span className="flex flex-wrap items-center gap-2">
+                {statutLabel[r.statut ?? "EN_COURS"]}
+                {r.annee_en_cours != null && <span className="text-xs text-muted-foreground">{s.year(r.annee_en_cours)}</span>}
+                {r.depassement && (
+                  <span className="font-display border-2 border-warning px-1.5 py-px text-[0.6875rem] leading-4 font-medium tracking-[0.08em] text-warning uppercase">
+                    {s.overrun}
+                  </span>
+                )}
+              </span>
+            ),
+          },
         ]}
       />
       <FormSheet

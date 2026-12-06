@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { Pager } from "@/components/site/pager";
 import { Facets } from "@/components/documents/facets";
 import { FacetsSheet } from "@/components/documents/facets-sheet";
+import { Experts } from "@/components/documents/experts";
 import { ResultItem } from "@/components/documents/result-item";
 import { SearchBox } from "@/components/documents/search-box";
 import { sessionHeaders } from "@/components/documents/session";
@@ -52,6 +53,10 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
     },
     headers: await sessionHeaders(),
   });
+  // First page of a real query only: the strip would repeat on every page otherwise.
+  const experts = sp.q?.trim() && page === 1
+    ? (await api.GET("/api/search/experts/", { params: { query: { q: sp.q } }, headers: await sessionHeaders() })).data
+    : undefined;
   const hasFilters = FILTERS.some((k) => sp[k]);
   const facets = data && <Facets facettes={data.facettes} params={sp} />;
 
@@ -131,6 +136,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
                 <p className="text-sm text-muted-foreground">{s.count(data.count, data.duree_ms)}</p>
                 <FacetsSheet>{facets}</FacetsSheet>
               </div>
+              {experts && experts.length > 0 && <Experts experts={experts.slice(0, 4)} />}
               {data.suggestion && (
                 <p className="mt-3 text-sm">
                   {s.didYouMean}{" "}

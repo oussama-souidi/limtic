@@ -14,6 +14,9 @@ export const events = {
   programmePdf: "Télécharger le programme (PDF)",
   gallery: "Galerie",
   back: "Tous les événements",
+  subscribe: "S'abonner à l'agenda (iCal)",
+  subscribeHint: "À ajouter dans Google Agenda, Outlook ou Thunderbird.",
+  addToCalendar: "Ajouter à mon agenda",
   types: [
     ["CONFERENCE", "Conférence"],
     ["JOURNEE", "Journée de recherche"],

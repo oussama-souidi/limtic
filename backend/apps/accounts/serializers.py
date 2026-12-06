@@ -8,10 +8,21 @@ class MeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "role", "membre_slug"]
+        fields = ["id", "email", "first_name", "last_name", "role", "membre_slug", "totp_active"]
         read_only_fields = fields
 
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+    code = serializers.CharField(required=False, allow_blank=True, max_length=10,
+                                 help_text="6-digit code, for accounts with two-step login.")
+
+
+class TotpCodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=10)
+
+
+class TotpSetupSerializer(serializers.Serializer):
+    secret = serializers.CharField(help_text="Base32 key to type into the authenticator app.")
+    uri = serializers.CharField(help_text="otpauth:// link (QR code content).")

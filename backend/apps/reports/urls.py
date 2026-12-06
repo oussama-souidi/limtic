@@ -16,6 +16,7 @@ router.register("gabarits", api.GabaritViewSet, basename="gabarit")
 urlpatterns = [
     path("identite/", api.IdentiteView.as_view()),
     path("<int:annee>/resume/", api.ResumeView.as_view()),
+    path("<int:annee>/resume/brouillon/", api.BilanBrouillonView.as_view()),
     path("<int:annee>/budget/", api.BudgetView.as_view()),
     path("<int:annee>/summary/", api.SummaryView.as_view()),
     path("<int:annee>/checks/", api.ChecksView.as_view()),

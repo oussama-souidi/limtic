@@ -66,6 +66,10 @@ export const reports = {
     useProposal: "Utiliser la proposition",
     proposal: "Proposition automatique",
     chars: (n: number) => `${n} / 500 caractères`,
+    draft: "Rédiger avec le modèle local",
+    drafting: "Rédaction…",
+    draftDone: "Brouillon rédigé par le modèle local, chiffres vérifiés. Relisez-le avant d'enregistrer.",
+    draftFallback: "Modèle local indisponible ou brouillon non conforme aux chiffres : la proposition automatique a été reprise.",
   },
   budget: {
     title: "F18 — Reliquat du budget",

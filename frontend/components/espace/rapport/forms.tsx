@@ -24,12 +24,22 @@ export function FormsTab({ annee, membres, readOnly, onSaved }: { annee: number;
   const [resume, setResume] = useState<Resume | null>(null);
   const [budget, setBudget] = useState<Ligne[] | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [drafting, setDrafting] = useState(false);
   const r = t.reports;
   useEffect(() => {
     get<Identite>("/api/report/identite/").then(setIdent);
     get<Resume>(`/api/report/${annee}/resume/`).then(setResume);
     get<Ligne[]>(`/api/report/${annee}/budget/`).then(setBudget);
   }, [annee]);
+
+  async function draftBilan() {
+    setDrafting(true);
+    const res = await send<Schemas["BilanBrouillon"]>(`/api/report/${annee}/resume/brouillon/`, "POST");
+    setDrafting(false);
+    if (!res.ok) { toast.error(res.errors.detail ?? t.espace.toast.error); return; }
+    setResume((cur) => cur && { ...cur, bilan: res.data.texte });
+    toast.info(res.data.source === "modele" ? r.resume.draftDone : r.resume.draftFallback);
+  }
 
   async function save(url: string, method: "PATCH" | "PUT", body: unknown, after: (d: never) => void) {
     const res = await send<never>(url, method, body as Record<string, unknown>);
@@ -80,7 +90,10 @@ export function FormsTab({ annee, membres, readOnly, onSaved }: { annee: number;
               <Textarea id="bilan" rows={4} maxLength={500} value={resume.bilan ?? ""} onChange={(e) => setResume({ ...resume, bilan: e.target.value })} aria-invalid={errors.bilan ? true : undefined} />
               <Counter value={resume.bilan ?? ""} />
               <p className="bg-wash p-2 text-xs text-muted-foreground">{r.resume.proposal} : {resume.bilan_propose}</p>
-              <Button type="button" variant="link" className="self-start px-0" onClick={() => setResume({ ...resume, bilan: resume.bilan_propose })}>{r.resume.useProposal}</Button>
+              <div className="flex flex-wrap gap-4">
+                <Button type="button" variant="link" className="px-0" onClick={() => setResume({ ...resume, bilan: resume.bilan_propose })}>{r.resume.useProposal}</Button>
+                <Button type="button" variant="link" className="px-0" disabled={drafting} onClick={draftBilan}>{drafting ? r.resume.drafting : r.resume.draft}</Button>
+              </div>
             </div>
             <div><Button type="submit">{t.espace.actions.save}</Button></div>
           </fieldset>

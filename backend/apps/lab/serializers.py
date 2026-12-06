@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import AxeRecherche, Encadrement, Etablissement, Membre
@@ -45,10 +46,17 @@ class EncadrementSerializer(serializers.ModelSerializer):
         ]
 
 
+class CoauteurSerializer(serializers.Serializer):
+    membre = MembreLiteSerializer()
+    nombre = serializers.IntegerField(help_text="Validated publications written together.")
+
+
 class MembreDetailSerializer(MembreListSerializer):
     """Public profile. Never includes CIN."""
 
+    COAUTEURS = 10
     etablissement = EtablissementSerializer(read_only=True)
+    coauteurs = serializers.SerializerMethodField()
     encadrements = EncadrementSerializer(many=True, read_only=True)
     inscriptions = EncadrementSerializer(many=True, read_only=True)
 
@@ -56,8 +64,24 @@ class MembreDetailSerializer(MembreListSerializer):
         fields = MembreListSerializer.Meta.fields + [
             "email", "telephone", "bureau", "biographie", "mot_du_directeur", "orcid",
             "google_scholar_url", "researchgate_url", "linkedin_url", "etablissement",
-            "encadrements", "inscriptions",
+            "encadrements", "inscriptions", "coauteurs",
         ]
+
+    @extend_schema_field(CoauteurSerializer(many=True))
+    def get_coauteurs(self, obj):
+        """Lab members who co-signed validated publications with this one, most frequent first."""
+        from django.db.models import Count
+
+        from apps.publications.models import PUBLIC_STATUTS, PublicationAuteur
+
+        pubs = PublicationAuteur.objects.filter(
+            membre=obj, publication__statut__in=PUBLIC_STATUTS).values("publication_id")
+        rows = (PublicationAuteur.objects.filter(publication_id__in=pubs, membre__isnull=False)
+                .exclude(membre=obj).values("membre").annotate(n=Count("publication", distinct=True))
+                .order_by("-n", "membre")[:self.COAUTEURS])
+        membres = Membre.objects.in_bulk([r["membre"] for r in rows])
+        return CoauteurSerializer([{"membre": membres[r["membre"]], "nombre": r["n"]}
+                                   for r in rows], many=True).data
 
 
 class AxeSerializer(serializers.ModelSerializer):
@@ -88,6 +112,22 @@ class StatsSerializer(serializers.Serializer):
     evenements_a_venir = serializers.IntegerField()
     axes = serializers.IntegerField()
     projets_en_cours = serializers.IntegerField()
+
+
+class Compte(serializers.Serializer):
+    cle = serializers.CharField()
+    libelle = serializers.CharField()
+    nombre = serializers.IntegerField()
+
+
+class StatistiquesSerializer(serializers.Serializer):
+    """Public statistics page: validated publications and defended theses only."""
+
+    publications_par_annee = Compte(many=True)
+    publications_par_type = Compte(many=True)
+    publications_par_classement = Compte(many=True)
+    publications_par_axe = Compte(many=True)
+    soutenances_par_annee = Compte(many=True)
 
 
 class ActualiteSerializer(serializers.Serializer):

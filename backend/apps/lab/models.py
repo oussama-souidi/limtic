@@ -175,5 +175,22 @@ class Encadrement(models.Model):
     class Meta:
         ordering = ["-annee_premiere_inscription"]
 
+    # Nominal length of a doctorate; past it the thesis is flagged on the dashboard.
+    DUREE_THESE = 3
+
     def __str__(self):
         return f"{self.get_type_display()} — {self.etudiant}"
+
+    @property
+    def annee_en_cours(self) -> int | None:
+        """Year of study (1st, 2nd…) of an ongoing enrolment; academic years start in September."""
+        if self.statut != self.Statut.EN_COURS or not self.annee_premiere_inscription:
+            return None
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        return today.year - self.annee_premiere_inscription + (1 if today.month >= 9 else 0)
+
+    @property
+    def depassement(self) -> bool:
+        return self.type == self.Type.THESE and (self.annee_en_cours or 0) > self.DUREE_THESE

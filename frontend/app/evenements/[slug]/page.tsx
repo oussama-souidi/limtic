@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, FileDown, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, CalendarPlus, FileDown, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/components/events/format";
 import { api } from "@/lib/api/server";
@@ -46,6 +46,9 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
             </span>
           )}
         </p>
+        <a href={`/api/evenements/${ev.slug}/ics/`} className="mt-3 inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
+          <CalendarPlus aria-hidden className="size-4" /> {e.addToCalendar}
+        </a>
       </header>
       {ev.image && (
         // eslint-disable-next-line @next/next/no-img-element -- media served by Caddy

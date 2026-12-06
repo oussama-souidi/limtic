@@ -31,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: s?.seo_titre || `${name} — ISI`, template: `%s · ${name}` },
     description: s?.seo_description || s?.nom_complet || t.common.labFullName,
     keywords: s?.seo_mots_cles || undefined,
+    alternates: { types: { "application/rss+xml": [{ url: "/api/actualites/rss/", title: t.public.home.rss }] } },
   };
 }
 

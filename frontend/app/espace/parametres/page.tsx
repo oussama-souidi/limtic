@@ -8,7 +8,7 @@ import { get, send, type FieldErrors } from "@/lib/api/send";
 import type { Schemas } from "@/lib/api/types";
 import { t } from "@/messages/fr";
 
-type S = Schemas["SiteSettings"];
+type S = Schemas["SiteSettingsAdmin"];
 
 export default function ParametresPage() {
   const [s, setS] = useState<S | null>(null);

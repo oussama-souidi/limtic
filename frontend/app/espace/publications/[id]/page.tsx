@@ -17,6 +17,7 @@ import { indexations, publicationTypes } from "@/lib/labels";
 import { t } from "@/messages/fr";
 
 type Pub = Schemas["PublicationWrite"];
+type DoiDraft = Schemas["DoiDraft"];
 type Venue = Schemas["Venue"];
 const VENUE_TYPES = new Set(["JOURNAL", "CONF_INT", "CONF_NAT"]);
 
@@ -36,6 +37,10 @@ export default function PublicationFormPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
   const [motif, setMotif] = useState("");
+  const [doi, setDoi] = useState("");
+  const [draft, setDraft] = useState<Partial<Pub> | null>(null);
+  const [doublon, setDoublon] = useState<number | null>(null);
+  const [formKey, setFormKey] = useState(0);
   const axes = useArray<Schemas["Axe"]>("/api/axes/").data;
   const p = t.espace.publications;
 
@@ -57,6 +62,34 @@ export default function PublicationFormPage() {
   }, [id, isNew, me.membre_slug]);
 
   const editable = isNew || admin || pub?.statut === "BROUILLON";
+
+  async function importDoi() {
+    setPending(true);
+    const res = await fetch(`/api/gestion/publications/doi/?doi=${encodeURIComponent(doi.trim())}`, { credentials: "same-origin" });
+    const body = await res.json().catch(() => ({}));
+    setPending(false);
+    if (!res.ok) {
+      const msg = body.doi ?? body.detail;
+      setErrors({ doi_import: Array.isArray(msg) ? msg.join(" ") : msg ?? t.espace.toast.error });
+      return;
+    }
+    const d = body as DoiDraft;
+    setErrors({});
+    setType(d.type);
+    setVenueId(d.venue ? String(d.venue) : "");
+    if (!d.venue && d.venue_nom) setNewVenue(d.venue_nom);
+    if (d.auteurs.length) {
+      setAuteurs(d.auteurs.map((a) => (a.membre ? { membre: a.membre } : { nom_externe: a.nom_externe })));
+    }
+    const { titre, resume, doi: doiValue, url, volume, numero, pages, editeur, titre_ouvrage, isbn } = d;
+    setDraft({
+      titre, resume, doi: doiValue, url, volume, numero, pages, editeur, titre_ouvrage, isbn,
+      type: d.type as Pub["type"], annee: d.annee ?? undefined, venue: d.venue ?? undefined,
+    });
+    setDoublon(d.doublon ?? null);
+    setFormKey((k) => k + 1); // remount: the inputs are uncontrolled and read defaultValue once
+    toast.success(p.doiImported);
+  }
 
   async function addVenue() {
     const r = await send<Venue>("/api/gestion/venues/", "POST", {
@@ -106,6 +139,7 @@ export default function PublicationFormPage() {
 
   if (!isNew && !pub) return null;
   const v = pub;
+  const d = pub ?? draft; // form defaults: the saved record, or the DOI draft
   const show = (types: string[]) => types.includes(type);
 
   return (
@@ -128,12 +162,35 @@ export default function PublicationFormPage() {
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+      {isNew && (
+        <div className="flex flex-col gap-2 bg-wash p-3">
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="flex min-w-60 flex-1 flex-col gap-1 text-sm font-medium">
+              {p.doiImport}
+              <Input value={doi} onChange={(e) => setDoi(e.target.value)} placeholder="10.xxxx/…" className="h-9" aria-invalid={errors.doi_import ? true : undefined} />
+            </label>
+            <Button type="button" variant="outline" disabled={pending || doi.trim().length < 7} onClick={importDoi}>{p.doiImportButton}</Button>
+          </div>
+          {errors.doi_import ? (
+            <p role="alert" className="text-xs text-destructive">{errors.doi_import}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">{p.doiImportHelp}</p>
+          )}
+          {doublon && (
+            <p role="status" className="text-sm text-warning">
+              {p.doiDuplicate}{" "}
+              <a href={`/espace/publications/${doublon}`} className="underline">{p.doiDuplicateLink}</a>
+            </p>
+          )}
+        </div>
+      )}
+
+      <form key={formKey} onSubmit={onSubmit} className="flex flex-col gap-6">
         <fieldset disabled={!editable} className="grid gap-4 md:grid-cols-2">
           {errors.detail && <p role="alert" className="text-sm text-destructive md:col-span-2">{errors.detail}</p>}
-          <SelectField name="type" label={p.type} required options={publicationTypes} defaultValue={v?.type ?? type} onChange={setType} errors={errors} />
-          <TextField name="annee" type="number" label={p.annee} required min={1950} max={2100} defaultValue={v?.annee ?? new Date().getFullYear()} errors={errors} />
-          <TextField name="titre" label={p.titre} required defaultValue={v?.titre} errors={errors} className="md:col-span-2" />
+          <SelectField name="type" label={p.type} required options={publicationTypes} defaultValue={d?.type ?? type} onChange={setType} errors={errors} />
+          <TextField name="annee" type="number" label={p.annee} required min={1950} max={2100} defaultValue={d?.annee ?? new Date().getFullYear()} errors={errors} />
+          <TextField name="titre" label={p.titre} required defaultValue={d?.titre} errors={errors} className="md:col-span-2" />
           <div className="md:col-span-2">
             <AuthorsEditor value={auteurs} onChange={setAuteurs} membres={membres} error={errors.auteurs ?? errors["auteurs.0"]} />
           </div>
@@ -152,33 +209,33 @@ export default function PublicationFormPage() {
             </div>
           )}
           {show(["JOURNAL"]) && <>
-            <TextField name="volume" label={p.volume} defaultValue={v?.volume} errors={errors} />
-            <TextField name="numero" label={p.numero} defaultValue={v?.numero} errors={errors} />
+            <TextField name="volume" label={p.volume} defaultValue={d?.volume} errors={errors} />
+            <TextField name="numero" label={p.numero} defaultValue={d?.numero} errors={errors} />
           </>}
-          {show(["CONF_INT", "CONF_NAT"]) && <TextField name="lieu" label={p.lieu} defaultValue={v?.lieu} errors={errors} />}
-          {show(["CHAPITRE"]) && <TextField name="titre_ouvrage" label={p.titreOuvrage} required defaultValue={v?.titre_ouvrage} errors={errors} />}
+          {show(["CONF_INT", "CONF_NAT"]) && <TextField name="lieu" label={p.lieu} defaultValue={d?.lieu} errors={errors} />}
+          {show(["CHAPITRE"]) && <TextField name="titre_ouvrage" label={p.titreOuvrage} required defaultValue={d?.titre_ouvrage} errors={errors} />}
           {show(["CHAPITRE", "OUVRAGE"]) && <>
-            <TextField name="editeur" label={p.editeur} required defaultValue={v?.editeur} errors={errors} />
-            <TextField name="isbn" label={p.isbn} defaultValue={v?.isbn} errors={errors} />
+            <TextField name="editeur" label={p.editeur} required defaultValue={d?.editeur} errors={errors} />
+            <TextField name="isbn" label={p.isbn} defaultValue={d?.isbn} errors={errors} />
           </>}
           {show(["RAPPORT"]) && <>
-            <TextField name="numero_rapport" label={p.numeroRapport} defaultValue={v?.numero_rapport} errors={errors} />
-            <TextField name="institution" label={p.institution} required defaultValue={v?.institution} errors={errors} />
+            <TextField name="numero_rapport" label={p.numeroRapport} defaultValue={d?.numero_rapport} errors={errors} />
+            <TextField name="institution" label={p.institution} required defaultValue={d?.institution} errors={errors} />
           </>}
-          <TextField name="pages" label={p.pages} defaultValue={v?.pages} errors={errors} />
-          <TextField name="doi" label={p.doi} defaultValue={v?.doi} errors={errors} placeholder="10.xxxx/…" />
-          <TextField name="url" type="url" label={p.url} defaultValue={v?.url} errors={errors} />
-          <TextField name="citations" type="number" min={0} label={p.citations} defaultValue={v?.citations} errors={errors} />
-          <TextField name="classement" label={p.classement} help={p.classementHelp} maxLength={4} defaultValue={v?.classement} errors={errors} />
-          <TextField name="source_classement" label={p.sourceClassement} defaultValue={v?.source_classement} errors={errors} placeholder="Scimago, CORE…" />
-          <SelectField name="indexation" label={p.indexation} options={indexations} emptyLabel={t.espace.none} defaultValue={v?.indexation} errors={errors} />
-          <TextField name="mots_cles" label={p.motsCles} help={p.motsClesHelp} defaultValue={v?.mots_cles_detail.join(", ")} errors={errors} />
-          <TextAreaField name="resume" label={p.resume} rows={6} defaultValue={v?.resume} errors={errors} className="md:col-span-2" />
-          {axes && <CheckboxList name="axes" label={p.axes} options={axes.map((a) => [a.id, a.intitule] as const)} defaultValue={v?.axes ?? []} errors={errors} />}
+          <TextField name="pages" label={p.pages} defaultValue={d?.pages} errors={errors} />
+          <TextField name="doi" label={p.doi} defaultValue={d?.doi} errors={errors} placeholder="10.xxxx/…" />
+          <TextField name="url" type="url" label={p.url} defaultValue={d?.url} errors={errors} />
+          <TextField name="citations" type="number" min={0} label={p.citations} defaultValue={d?.citations} errors={errors} />
+          <TextField name="classement" label={p.classement} help={p.classementHelp} maxLength={4} defaultValue={d?.classement} errors={errors} />
+          <TextField name="source_classement" label={p.sourceClassement} defaultValue={d?.source_classement} errors={errors} placeholder="Scimago, CORE…" />
+          <SelectField name="indexation" label={p.indexation} options={indexations} emptyLabel={t.espace.none} defaultValue={d?.indexation} errors={errors} />
+          <TextField name="mots_cles" label={p.motsCles} help={p.motsClesHelp} defaultValue={d?.mots_cles_detail?.join(", ")} errors={errors} />
+          <TextAreaField name="resume" label={p.resume} rows={6} defaultValue={d?.resume} errors={errors} className="md:col-span-2" />
+          {axes && <CheckboxList name="axes" label={p.axes} options={axes.map((a) => [a.id, a.intitule] as const)} defaultValue={d?.axes ?? []} errors={errors} />}
           {admin && (
             <div className="flex flex-col gap-3">
-              <CheckboxField name="est_impactee" label={p.impactee} defaultChecked={v?.est_impactee} />
-              <CheckboxField name="featured" label={p.featured} defaultChecked={v?.featured} />
+              <CheckboxField name="est_impactee" label={p.impactee} defaultChecked={d?.est_impactee} />
+              <CheckboxField name="featured" label={p.featured} defaultChecked={d?.featured} />
             </div>
           )}
         </fieldset>

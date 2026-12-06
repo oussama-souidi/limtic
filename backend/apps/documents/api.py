@@ -9,6 +9,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.core.audit import audit
@@ -28,8 +29,10 @@ from .serializers import (
     DocumentDetailSerializer,
     DocumentEditSerializer,
     DocumentListSerializer,
+    ExpertSerializer,
     FileLinkSerializer,
     SearchResponseSerializer,
+    SuggestionMetadonneesSerializer,
     SuggestResponseSerializer,
     ThemesResponseSerializer,
     UploadResultSerializer,
@@ -86,6 +89,13 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         if self.action == "retrieve":
             return DocumentDetailSerializer
         return DocumentListSerializer
+
+    def get_throttles(self):
+        # Each local-model call can hold a server thread for up to LLM_TIMEOUT.
+        if self.action == "suggestion_metadonnees":
+            self.throttle_scope = "llm"
+            return [ScopedRateThrottle()]
+        return super().get_throttles()
 
     def _editable(self):
         doc = self.get_object()
@@ -152,6 +162,14 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     def edition(self, request, pk=None):
         """Back-office view of a document (verification screen)."""
         return Response(DocumentEditSerializer(self._editable(), context={"request": request}).data)
+
+    @extend_schema(request=None, responses=SuggestionMetadonneesSerializer)
+    @action(detail=True, methods=["post"], url_path="suggestion-metadonnees")
+    def suggestion_metadonnees(self, request, pk=None):
+        """Title, authors, year and DOI proposed by the local model from page 1. Not saved."""
+        from .llm_metadata import suggest
+
+        return Response(SuggestionMetadonneesSerializer(suggest(self._editable())).data)
 
     @extend_schema(request=None, responses=DocumentEditSerializer)
     @action(detail=True, methods=["post"])
@@ -292,6 +310,20 @@ class ThemesView(APIView):
                 .annotate(nombre=Count("documents__document", distinct=True))
                 .order_by("-nombre", "libelle").values("libelle", "nombre")[:30])
         return Response({"axes": axes, "mots_cles": list(mots)})
+
+
+class ExpertsView(APIView):
+    """Who in the lab works on a topic: members ranked by their closest searchable document."""
+
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(parameters=[OpenApiParameter("q", str, required=True)],
+                   responses=ExpertSerializer(many=True))
+    def get(self, request):
+        from .experts import find_experts
+
+        q = request.query_params.get("q", "").strip()[:200]
+        return Response(ExpertSerializer(find_experts(request.user, q), many=True).data)
 
 
 class AskView(APIView):

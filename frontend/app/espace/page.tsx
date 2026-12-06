@@ -70,6 +70,22 @@ export default function EspacePage() {
               <CountRow code="TH" label={b.thesesInProgress} value={d.theses_en_cours} />
             </dl>
           </Panel>
+          {d.theses_en_depassement.length > 0 && (
+            <Panel title={`${b.overrun} (${d.theses_en_depassement.length})`}>
+              <p className="mb-2 text-xs text-muted-foreground">{b.overrunHelp}</p>
+              <ul>
+                {d.theses_en_depassement.map((e) => (
+                  <li key={e.id} className={`${row} grid grid-cols-[6rem_1fr] gap-x-3`}>
+                    <span className="cote">{t.espace.supervisions.year(Number(e.statut))}</span>
+                    <span className="min-w-0">
+                      <Link href="/espace/encadrements" className="font-bold hover:underline">{e.titre}</Link>
+                      <span className="block text-xs text-muted-foreground">{e.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
           {admin && (
             <Panel title={`${b.toValidate} (${d.a_valider.length})`}>
               {d.a_valider.length === 0 ? <p className={empty}>{b.nothingToValidate}</p> : (

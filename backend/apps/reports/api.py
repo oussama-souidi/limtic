@@ -201,6 +201,24 @@ class ResumeView(APIView):
         return Response(s.data)
 
 
+class BilanBrouillonSerializer(serializers.Serializer):
+    texte = serializers.CharField()
+    source = serializers.ChoiceField(choices=["modele", "regles"],
+                                     help_text="modele: local LLM draft; regles: fixed template.")
+
+
+class BilanBrouillonView(APIView):
+    """F2 bilan drafted by the local model from the year's figures. Returned, never saved."""
+
+    permission_classes = [IsSuperAdmin]
+
+    @extend_schema(request=None, responses=BilanBrouillonSerializer)
+    def post(self, request, annee):
+        campagne = campagne_or_404(annee)
+        _editable(campagne)
+        return Response(BilanBrouillonSerializer(rules.bilan_redige(campagne)).data)
+
+
 class LigneBudgetSerializer(serializers.ModelSerializer):
     rubrique_label = serializers.CharField(source="get_rubrique_display", read_only=True)
     reliquat = serializers.DecimalField(max_digits=12, decimal_places=3, read_only=True)

@@ -34,6 +34,12 @@ class User(AbstractUser):
         "lab.Membre", null=True, blank=True, on_delete=models.SET_NULL, related_name="compte"
     )
 
+    # Optional two-step login (TOTP). The secret is encrypted like the CIN; the last accepted
+    # time step blocks replaying a code within its 30-second window.
+    totp_secret_chiffre = models.TextField(blank=True, editable=False)
+    totp_active = models.BooleanField(default=False)
+    totp_dernier_pas = models.BigIntegerField(null=True, blank=True, editable=False)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
     objects = UserManager()
@@ -48,3 +54,26 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+    @property
+    def totp_secret(self) -> str:
+        from apps.lab.models import _fernet
+
+        return _fernet().decrypt(self.totp_secret_chiffre.encode()).decode() \
+            if self.totp_secret_chiffre else ""
+
+    def set_totp_secret(self, secret: str):
+        from apps.lab.models import _fernet
+
+        self.totp_secret_chiffre = _fernet().encrypt(secret.encode()).decode() if secret else ""
+
+    def check_totp(self, code: str) -> bool:
+        """True once per valid code; records the step so the same code cannot be reused."""
+        from .totp import matching_step
+
+        step = matching_step(self.totp_secret, code) if self.totp_secret else None
+        if step is None or (self.totp_dernier_pas is not None and step <= self.totp_dernier_pas):
+            return False
+        self.totp_dernier_pas = step
+        self.save(update_fields=["totp_dernier_pas"])
+        return True
