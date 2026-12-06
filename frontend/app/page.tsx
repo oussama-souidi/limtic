@@ -29,9 +29,10 @@ export default async function HomePage() {
     : [];
 
   return (
-    <div className="flex flex-col gap-16">
-      <div className="grid gap-10 md:grid-cols-[12rem_1fr] md:gap-12">
-        <aside aria-labelledby="fonds-title" className="order-2 md:order-1">
+    <div>
+      <div className="grid gap-10 md:grid-cols-[14rem_1fr] md:gap-12">
+        <aside className="order-2 flex flex-col gap-10 md:order-1">
+          <section aria-labelledby="fonds-title">
           <h2 id="fonds-title" className="field-label text-muted-foreground">
             {h.holdings}
           </h2>
@@ -46,6 +47,46 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
+          </section>
+
+          <section aria-labelledby="agenda-title">
+            <SideHead id="agenda-title" title={h.upcomingEvents} href="/evenements" />
+            <ul className="mt-3 border-t border-rule">
+              {events.data?.results.length ? (
+                events.data.results.map((e) => (
+                  <li key={e.id} className="border-b border-rule">
+                    <Link href={`/evenements/${e.slug}`} className="group block py-3 hover:bg-wash">
+                      <span className="cote block">{dateFmt.format(new Date(e.date_debut))}</span>
+                      <span className="mt-1 block text-sm font-bold group-hover:underline">{e.titre}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        {e.type_label}
+                        {e.lieu && ` · ${e.lieu}`}
+                      </span>
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li className="border-b border-rule py-3 text-sm text-muted-foreground">{h.noEvents}</li>
+              )}
+            </ul>
+          </section>
+
+          <section aria-labelledby="axes-title">
+            <SideHead id="axes-title" title={h.axes} href="/axes" />
+            <ol className="mt-3 border-t border-rule">
+              {axes.data?.map((axe, i) => (
+                <li key={axe.id} className="border-b border-rule">
+                  <Link href={`/axes/${axe.slug}`} className="group grid grid-cols-[3.25rem_1fr] py-3 hover:bg-wash">
+                    <span className="cote">AX·{String(i + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold group-hover:underline">{axe.intitule}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{h.members(axe.nb_membres)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
         </aside>
 
         <div className="order-1 min-w-0 md:order-2">
@@ -97,60 +138,16 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <div className="grid gap-12 md:grid-cols-[2fr_1fr]">
-        <section aria-labelledby="axes-title">
-          <SectionHead
-            id="axes-title"
-            title={h.axes}
-            aside={
-              <Link href="/axes" className="text-sm text-brand-ink hover:underline">
-                {t.common.actions.seeAll}
-              </Link>
-            }
-          />
-          <ol className="grid sm:grid-cols-2 sm:gap-x-8">
-            {axes.data?.map((axe, i) => (
-              <li key={axe.id} className="grid grid-cols-[3.5rem_1fr] border-b border-rule py-4">
-                <p className="cote">AX·{String(i + 1).padStart(2, "0")}</p>
-                <div className="min-w-0">
-                <h3 className="font-sans text-base font-bold tracking-normal">
-                  <Link href={`/axes/${axe.slug}`} className="hover:underline">
-                    {axe.intitule}
-                  </Link>
-                </h3>
-                <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{axe.description}</p>
-                <p className="field-label mt-2 text-muted-foreground">{h.members(axe.nb_membres)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section aria-labelledby="agenda-title">
-          <SectionHead id="agenda-title" title={h.upcomingEvents} />
-          <ul>
-            {events.data?.results.length ? (
-              events.data.results.map((e) => (
-                <li key={e.id} className="grid grid-cols-[5.5rem_1fr] gap-x-3 border-b border-rule py-4">
-                  <p className="cote">{dateFmt.format(new Date(e.date_debut))}</p>
-                  <div className="min-w-0">
-                  <p className="font-bold">
-                    <Link href={`/evenements/${e.slug}`} className="hover:underline">
-                      {e.titre}
-                    </Link>
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {e.type_label}
-                    {e.lieu && ` · ${e.lieu}`}
-                  </p>
-                  </div>
-                </li>
-              ))
-            ) : (
-              <li className="py-4 text-sm text-muted-foreground">{h.noEvents}</li>
-            )}
-          </ul>
-        </section>
-      </div>
+    </div>
+  );
+}
+
+/** Small-caps heading for the sidebar lists, with a "see all" link. */
+function SideHead({ id, title, href }: { id: string; title: string; href: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="field-label text-muted-foreground">{title}</h2>
+      <Link href={href} className="text-xs text-brand-ink hover:underline">{t.common.actions.seeAll}</Link>
     </div>
   );
 }
