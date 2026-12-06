@@ -1386,7 +1386,7 @@ Captures prises le 2026-12-06 à 1440 px de large, sur les données de démonstr
 
 | Fichier | Route | Contenu attendu |
 |---|---|---|
-| `01-accueil.png` | `/` | Page d'accueil, chiffres clés |
+| `01-accueil.png` | `/` | Page d'accueil : prochain rendez-vous, compteurs, fil d'actualités, agenda, mot du directeur |
 | `02-chercheurs.png` | `/chercheurs` | Annuaire des chercheurs, filtres |
 | `03-chercheur-profil.png` | `/chercheurs/[slug]` | Profil et publications d'un chercheur |
 | `04-axes.png` | `/axes` et `/axes/[slug]` | Axes de recherche |
@@ -1398,6 +1398,7 @@ Captures prises le 2026-12-06 à 1440 px de large, sur les données de démonstr
 | `10-thematiques.png` | `/thematiques` | Thématiques et mots-clés |
 | `11-document.png` | `/documents/[id]` | Fiche d'un document, documents similaires |
 | `12-connexion.png` | `/connexion`, `/mot-de-passe-oublie`, `/reinitialiser` | Authentification |
+| `13-questions.png` | `/questions` | Questions-réponses citées sur les documents publics (§26.7, optionnel) |
 
 ### 5.2 Back-office `/espace`
 
