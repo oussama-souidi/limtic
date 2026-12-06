@@ -99,7 +99,20 @@ Variables facultatives :
 - `EMBEDDINGS_ENABLED` : active le calcul des vecteurs (défaut `true`). Sans vecteurs, seule la recherche lexicale donne des résultats ;
 - `EMBEDDING_MODEL` : modèle sentence-transformers (défaut `intfloat/multilingual-e5-small`). Le modèle tourne localement ; aucun texte ne sort du serveur ;
 - `SEARCH_DEFAULT_MODE` : mode de recherche par défaut de l'API, `lexical`, `semantic` ou `hybrid` (défaut `hybrid`) ;
-- `SEARCH_SEMANTIC_MIN_SIM` : similarité minimale pour qu'un document soit retenu en recherche sémantique (défaut `0.82`, calibré avec `eval/`).
+- `SEARCH_SEMANTIC_MIN_SIM` : similarité minimale pour qu'un document soit retenu en recherche sémantique (défaut `0.82`, calibré avec `eval/`) ;
+- `DUPLICATE_MIN_SIM` : similarité minimale (titre et résumé) pour signaler un quasi-doublon à la vérification (défaut `0.95`) ;
+- `CROSSREF_URL` : API utilisée par l'import par DOI (défaut `https://api.crossref.org`). Seul le DOI est envoyé ;
+- `LLM_URL` : modèle de langue local (profil Compose `llm`). Il sert aux questions-réponses, aux propositions de métadonnées et au brouillon du bilan F2. Sans modèle, ces fonctions reviennent à leur comportement sans IA.
+
+### Désactiver la double authentification d'un compte
+
+Si un utilisateur perd son téléphone :
+
+```bash
+docker compose exec api python manage.py desactiver_2fa utilisateur@exemple.tn
+```
+
+L'action est inscrite au journal d'audit.
 
 ### Recalculer les vecteurs
 

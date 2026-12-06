@@ -56,6 +56,8 @@ L'utilisateur reçoit un lien pour choisir son mot de passe. Le lien est valable
 
 Garde-fou : vous ne pouvez pas désactiver, rétrograder ni supprimer votre propre compte.
 
+Chaque compte peut activer la **double authentification** depuis **Ma fiche** (voir le guide du chercheur, § 4). Elle est recommandée pour les administrateurs.
+
 Le tableau affiche aussi la **Dernière connexion** (« Jamais » si l'utilisateur ne s'est jamais connecté).
 
 ---
@@ -106,6 +108,8 @@ Le champ **Description pour la classification automatique** sert à rattacher au
 2. Cliquez sur **Nouveau**, ou sur une ligne.
 3. Remplissez **Type**, **Étudiant**, **Sujet**, **Encadrants**, **Année de 1re inscription**, **Promotion**, **Statut**, **Date de soutenance** et **Mention**.
 4. Cliquez sur **Enregistrer**, ou sur **Supprimer**.
+
+Une thèse en cours depuis plus de 3 ans porte la mention **Au-delà de 3 ans** dans la liste. Le **Tableau de bord** les regroupe dans **Thèses au-delà de 3 ans**.
 
 ---
 
@@ -249,7 +253,7 @@ Statuts et transitions (boutons en haut de la page, super-administrateur) :
 | **Complétude** | pour chaque **Chercheur** : **Publications**, **En attente**, **Compte** |
 | **Correspondances** | tables de correspondance (**Table**, **Clé**, **Valeur**), modifiables par le super-administrateur |
 
-Dans **F2**, le bouton **Utiliser la proposition** reprend le texte proposé automatiquement. Le code de la structure suit le format `LRnnESnn`.
+Dans **F2**, le bouton **Utiliser la proposition** reprend le texte proposé automatiquement. Le bouton **Rédiger avec le modèle local** demande un brouillon du **Bilan global** au modèle de langue du serveur, à partir des seuls chiffres de l'année (aucun nom). Les chiffres cités dans le brouillon sont comparés aux chiffres calculés ; si l'un ne correspond pas, la proposition automatique est reprise et un message l'indique. Un nombre écrit en lettres (« un prix ») ne peut pas être vérifié. Relisez le texte, puis cliquez sur **Enregistrer** : rien n'est enregistré avant. Le code de la structure suit le format `LRnnESnn`.
 
 ### 12.3 Saisir et valider les fiches
 

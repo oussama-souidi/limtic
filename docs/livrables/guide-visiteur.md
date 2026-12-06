@@ -12,8 +12,8 @@ Le menu principal contient : **Accueil**, **Chercheurs**, **Publications**, **Ax
 La page **Accueil** présente :
 - une présentation du laboratoire et une barre **Rechercher** dans ses documents. Tapez une requête puis cliquez sur la flèche ; une barre vide ouvre la page **Recherche** ;
 - le **Prochain rendez-vous** : le premier événement à venir, avec sa date, son type et son lieu ;
-- les compteurs du laboratoire : chercheurs, doctorants, publications, projets en cours et axes de recherche. Chaque compteur ouvre la liste correspondante ;
-- le **Fil d'actualités** : les dix dernières nouvelles, toutes sources confondues (publications validées, documents mis en ligne, soutenances de thèse ou de mastère, événements passés). Chaque ligne indique sa date et son type ; les publications affichent leur classement (Q1 à Q4, CORE) ;
+- les compteurs du laboratoire : chercheurs, doctorants, publications, projets en cours et axes de recherche. Chaque compteur ouvre la liste correspondante. Le lien **Statistiques détaillées** ouvre la page **Statistiques** : publications validées par année, par type, par classement et par axe, et soutenances par année, sur dix ans. Sous chaque graphique, **Voir les chiffres** affiche le tableau des valeurs ;
+- le **Fil d'actualités** : les dix dernières nouvelles, toutes sources confondues (publications validées, documents mis en ligne, soutenances de thèse ou de mastère, événements passés). Chaque ligne indique sa date et son type ; les publications affichent leur classement (Q1 à Q4, CORE). Le lien **RSS** donne le flux des actualités, à suivre dans un lecteur de flux ;
 - l'**Agenda** des événements suivants et la liste **Nos axes de recherche** ;
 - un extrait du **Mot du directeur**, avec un lien vers sa page.
 
@@ -29,6 +29,8 @@ La page **Accueil** présente :
    - **Publications** : ses publications validées ;
    - **Encadrements** : les **Thèses** et **Mastères** qu'il encadre ;
    - **Profil** : biographie, **Coordonnées**, **Bureau** et **Profils externes** (ORCID, Google Scholar…).
+
+   Sous les coordonnées, **Co-auteurs au laboratoire** liste les membres avec qui il a signé des publications validées, et leur nombre.
 
 La page **Mot du directeur** est accessible à l'adresse `/directeur`.
 
@@ -74,6 +76,10 @@ Les publications d'une année dont le rapport annuel est clôturé (statut **Ver
 4. Si un programme PDF existe, cliquez sur **Télécharger le programme (PDF)**.
 5. Cliquez sur **Tous les événements** pour revenir à la liste.
 
+Pour suivre l'agenda dans votre calendrier (Google Agenda, Outlook, Thunderbird) :
+- sur la page **Événements**, cliquez sur **S'abonner à l'agenda (iCal)** ;
+- sur la page d'un événement, cliquez sur **Ajouter à mon agenda**.
+
 ---
 
 ## 6. Envoyer un message (formulaire de contact)
@@ -100,6 +106,8 @@ La page **Recherche** (`/recherche`) cherche dans le **texte intégral** des art
 5. Cliquez sur la flèche au bout de la barre de recherche, ou appuyez sur Entrée.
 
 Le nombre de résultats et le temps de réponse s'affichent au-dessus de la liste, par exemple « 12 résultats · 18 ms ».
+
+Sur la première page de résultats, l'encadré **Chercheurs proches de ce sujet** montre jusqu'à quatre membres dont un document est proche de votre recherche, avec ce document. Seuls les documents que vous avez le droit de voir comptent.
 
 ### 7.2 Syntaxe de la requête
 

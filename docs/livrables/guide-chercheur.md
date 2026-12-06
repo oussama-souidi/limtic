@@ -17,6 +17,8 @@ Le menu de gauche d'un chercheur contient : **Tableau de bord**, **Ma fiche**, *
 3. Cliquez sur **Se connecter**. Vous arrivez sur le **Tableau de bord** de **Mon espace**.
 4. Pour quitter, cliquez sur **Déconnexion**.
 
+Si vous avez activé la double authentification (voir § 4), un champ **Code de vérification** apparaît après le mot de passe : saisissez le code à 6 chiffres de votre application, puis cliquez à nouveau sur **Se connecter**.
+
 Si les identifiants sont faux, le message « Identifiants invalides. » s'affiche. Après 10 tentatives par minute, la connexion est temporairement bloquée.
 
 ### Premier accès (invitation)
@@ -46,6 +48,7 @@ Le lien est valable 3 jours. Un lien expiré affiche « Lien invalide ou expiré
 
 Le **Tableau de bord** affiche :
 - **Mes brouillons** : vos publications pas encore soumises ;
+- **Thèses au-delà de 3 ans** : les thèses que vous encadrez, en cours depuis plus que la durée normale du doctorat (affiché seulement s'il y en a) ;
 - **Événements à venir** ;
 - **Dernières modifications**.
 
@@ -62,6 +65,18 @@ Le bouton **Voir ma page publique** ouvre votre fiche sur le site public.
 Ces informations apparaissent sur votre page publique. Le nom, la catégorie, le grade et les axes sont gérés par un administrateur.
 
 Si la page affiche « Aucune fiche membre n'est liée à votre compte. Contactez un administrateur. », demandez à un administrateur de lier votre compte à votre fiche.
+
+---
+
+### Double authentification
+
+En bas de la page **Ma fiche**, la section **Double authentification** ajoute un code à 6 chiffres au mot de passe :
+1. Installez une application d'authentification sur votre téléphone (Aegis, FreeOTP, Google Authenticator…).
+2. Cliquez sur **Configurer**.
+3. Dans l'application, ajoutez un compte avec la clé affichée. Sur téléphone, le lien **Ou ouvrir le lien dans l'application** le fait directement.
+4. Saisissez le code affiché par l'application, puis cliquez sur **Activer**.
+
+Pour la désactiver, saisissez un code actuel et cliquez sur **Désactiver**. Si vous perdez votre téléphone, demandez à l'administrateur du serveur de la désactiver (voir le guide d'installation).
 
 ---
 
@@ -82,6 +97,7 @@ Une publication rejetée revient en **Brouillon** avec le motif du rejet.
 
 1. Cliquez sur **Publications**. La page **Mes publications** s'affiche.
 2. Cliquez sur **Nouveau**.
+   Si la publication a un DOI, saisissez-le dans **Remplir depuis un DOI** et cliquez sur **Importer** : le formulaire se remplit avec les métadonnées publiques de Crossref (titre, année, type, revue, pages, résumé, auteurs ; les auteurs du laboratoire sont reconnus). Vérifiez chaque champ. Si la publication existe déjà, un lien **ouvrir la fiche existante** s'affiche. Les DOI arXiv (`10.48550/arXiv…`) ne sont pas enregistrés chez Crossref : saisissez ces prépublications à la main.
 3. Choisissez le **Type** : Article de journal, Conférence internationale, Conférence nationale, Chapitre d'ouvrage, Ouvrage ou Rapport technique. Les champs du formulaire s'adaptent au type.
 4. Remplissez **Année** et **Titre**.
 5. Choisissez la **Revue / conférence**. Si elle n'existe pas, saisissez son nom dans **Ajouter une revue ou conférence** et cliquez sur **Nouveau**.
@@ -116,6 +132,8 @@ Les onglets **Tous**, **Brouillon**, **Soumis** et **Validé** filtrent votre li
 2. Cliquez sur **Nouveau** pour en ajouter un.
 3. Remplissez **Type**, **Étudiant**, **Sujet**, **Encadrants**, **Année de 1re inscription**, **Promotion** (mastère), **Statut**, **Date de soutenance**, **Mention**.
 4. Cliquez sur **Enregistrer**.
+
+Dans la colonne **Statut**, un encadrement en cours indique l'année d'études (par exemple « 2e année »). Une thèse en cours depuis plus de 3 ans porte la mention **Au-delà de 3 ans**.
 
 ---
 
@@ -158,11 +176,12 @@ Pour retrouver vos fichiers, cochez **Mes dépôts uniquement**. Vous pouvez aus
 1. Dans la liste, cliquez sur **Vérifier**. L'écran **Vérification du document** s'affiche.
 2. À gauche, l'**Aperçu du PDF**. À droite, les **Métadonnées** extraites.
 3. Chaque champ porte un indicateur : **Confiance élevée**, **À vérifier** ou **Non trouvé**. Corrigez en priorité les deux derniers.
-4. Vérifiez **Titre**, **Type**, **Année**, **Langue**, **DOI**, **Auteurs (un par ligne)**, **Résumé (français)**, **Résumé (anglais)**, **Mots-clés** et **Axes de recherche**.
+4. Si le titre ou les auteurs sont mal extraits, cliquez sur **Proposer avec le modèle local**. Le modèle de langue du serveur lit la première page et propose titre, auteurs, année et DOI. Seules les valeurs écrites sur la page sont gardées. Cliquez sur **Appliquer les propositions**, puis vérifiez. Le PDF ne quitte pas le serveur. Sans modèle démarré, un message l'indique.
+5. Vérifiez **Titre**, **Type**, **Année**, **Langue**, **DOI**, **Auteurs (un par ligne)**, **Résumé (français)**, **Résumé (anglais)**, **Mots-clés** et **Axes de recherche**.
    - Le champ **Résumé automatique (extractif)** est rempli par le système quand le PDF n'a pas de résumé d'auteur.
    - Dans **Axes de recherche**, les axes suggérés affichent un score entre parenthèses. Ils ne sont validés que si la case est cochée ; un administrateur les confirme avant publication.
-5. Si un encadré **Doublons possibles** apparaît, ouvrez le document indiqué pour comparer (fichier identique, même DOI ou même titre).
-6. Cliquez sur **Enregistrer le brouillon**.
+6. Si un encadré **Doublons possibles** apparaît, ouvrez le document indiqué pour comparer (fichier identique, même DOI, même titre, ou titre et résumé presque identiques, par exemple une prépublication et la version finale).
+7. Cliquez sur **Enregistrer le brouillon**.
 
 En cas d'**Échec**, cliquez sur **Relancer le traitement**. Le **Journal de traitement**, en bas de page, montre chaque étape.
 
