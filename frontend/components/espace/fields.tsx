@@ -1,10 +1,13 @@
 "use client";
+import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldErrors } from "@/lib/api/send";
 import { cn } from "@/lib/utils";
+import { t } from "@/messages/fr";
 
 /** Label + control + help + server error, wired for screen readers (aria-describedby). */
 export function FormField({
@@ -42,11 +45,37 @@ export function FormField({
 
 type Common = { name: string; label: string; help?: string; errors?: FieldErrors; required?: boolean; className?: string };
 
-export function TextField({ defaultValue, type = "text", ...p }: Common & { defaultValue?: string | number | null; type?: string; maxLength?: number; min?: number; max?: number; placeholder?: string }) {
+export function TextField({ defaultValue, type = "text", ...p }: Common & { defaultValue?: string | number | null; type?: string; maxLength?: number; min?: number; max?: number; placeholder?: string; autoComplete?: string }) {
   const { name, label, help, errors, required, className, ...rest } = p;
   return (
     <FormField {...{ name, label, help, errors, required, className }}>
       {(f) => <Input {...f} {...rest} type={type} defaultValue={defaultValue ?? ""} className="h-9" />}
+    </FormField>
+  );
+}
+
+/** File picker in the app's language (the native one follows the browser), with the current image. */
+export function FileField({ accept, preview, ...p }: Common & { accept?: string; preview?: string | null }) {
+  const [chosen, setChosen] = useState("");
+  const f = t.espace.file;
+  return (
+    <FormField {...p}>
+      {(props) => (
+        <div className="flex items-center gap-3">
+          {preview && (
+            // eslint-disable-next-line @next/next/no-img-element -- media served by Caddy
+            <img src={preview} alt={f.current} className="size-12 shrink-0 border border-rule object-cover" />
+          )}
+          <input {...props} type="file" accept={accept} className="peer sr-only" onChange={(e) => setChosen(e.target.files?.[0]?.name ?? "")} />
+          <label
+            htmlFor={props.id}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring" })}
+          >
+            {f.choose}
+          </label>
+          <span className="min-w-0 truncate text-sm text-muted-foreground">{chosen || f.none}</span>
+        </div>
+      )}
     </FormField>
   );
 }
@@ -60,7 +89,7 @@ export function TextAreaField({ defaultValue, rows = 4, maxLength, ...p }: Commo
 }
 
 export const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive";
+  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50";
 
 export function SelectField({ options, defaultValue, emptyLabel, onChange, ...p }: Common & { options: readonly (readonly [string | number, string])[]; defaultValue?: string | number | null; emptyLabel?: string; onChange?: (v: string) => void }) {
   return (

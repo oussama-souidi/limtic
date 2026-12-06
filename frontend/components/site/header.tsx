@@ -3,7 +3,7 @@ import { Menu } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { t } from "@/messages/fr";
-import { Wordmark } from "./logo";
+import { IsiLogo, LimticLogo } from "./logo";
 import { navLinks } from "./nav-links";
 import { NavLink, NavTab } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
@@ -11,14 +11,15 @@ import { ThemeToggle } from "./theme-toggle";
 export function Header() {
   return (
     <header className="bg-background">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 pt-6 pb-4">
-        <Link href="/" aria-label={t.common.nav.home}>
-          <Wordmark name={t.common.labName} />
+      <div className="mx-auto flex max-w-(--shell) items-center gap-3 px-6 pt-6 pb-4 sm:gap-6">
+        <Link href="/" aria-label={t.common.nav.home} className="shrink-0">
+          <LimticLogo className="h-6 sm:h-9 lg:h-11" />
         </Link>
-        <p className="font-display hidden max-w-sm text-xs leading-snug text-muted-foreground lg:block">
-          {t.common.labFullName} · {t.common.institution}
+        <p className="font-display hidden max-w-sm text-xs leading-snug text-muted-foreground xl:block">
+          {t.common.labFullName}
         </p>
         <div className="ml-auto flex items-center gap-1">
+          <IsiLogo className="mr-3 hidden h-10 md:block" />
           <ThemeToggle />
           <Link href="/espace" prefetch={false} className={buttonVariants({ variant: "outline", size: "sm" })}>
             {t.common.nav.myspace}
@@ -36,10 +37,10 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="p-6">
               <SheetTitle className="sr-only">{t.common.nav.menu}</SheetTitle>
-              <Wordmark name={t.common.labName} />
+              <LimticLogo className="h-8" />
               <nav aria-label="Navigation principale" className="mt-6 flex flex-col border-t border-rule">
                 {navLinks.map((l) => (
-                  <NavLink key={l.href} href={l.href}>
+                  <NavLink key={l.href} href={l.href} also={l.also}>
                     {l.label}
                   </NavLink>
                 ))}
@@ -48,10 +49,10 @@ export function Header() {
           </Sheet>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-(--shell) px-6">
         <nav aria-label="Navigation principale" className="hidden items-end gap-1 lg:flex">
           {navLinks.map((l) => (
-            <NavTab key={l.href} href={l.href}>
+            <NavTab key={l.href} href={l.href} also={l.also}>
               {l.label}
             </NavTab>
           ))}

@@ -23,6 +23,7 @@ function ResetForm() {
   return (
     <form
       className="mt-6 flex flex-col gap-4"
+      noValidate
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

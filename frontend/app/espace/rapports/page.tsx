@@ -18,6 +18,7 @@ export default function RapportsPage() {
   const { data, reload } = useArray<Campagne>("/api/report/campagnes/");
   const [annee, setAnnee] = useState(String(new Date().getFullYear()));
   const r = t.reports;
+  const active = data?.find((c) => c.statut === "SAISIE_OUVERTE" || c.statut === "REVUE");
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
@@ -35,14 +36,16 @@ export default function RapportsPage() {
             {r.year}
             <Input type="number" min={2000} max={2100} value={annee} onChange={(e) => setAnnee(e.target.value)} className="h-9 w-32" />
           </label>
-          <Button type="submit">{r.newCampaign}</Button>
+          <Button type="submit">{r.newCampaign(annee)}</Button>
+          <p className="basis-full text-xs text-muted-foreground">{r.newCampaignHelp}</p>
+          {active && <p role="status" className="basis-full text-sm text-warning">{r.alreadyActive(active.annee)}</p>}
         </form>
       )}
       {data && data.length === 0 && <p className="text-muted-foreground">{r.noCampaign}</p>}
       <ul className="border-t border-foreground">
         {data?.map((c) => (
           <li key={c.id} className="border-b border-rule">
-            <Link href={`/espace/rapports/${c.annee}`} className="group flex items-center gap-6 py-4 outline-none focus-visible:bg-wash">
+            <Link href={`/espace/rapports/${c.annee}`} className="group flex items-center gap-6 py-4 focus-visible:bg-wash">
               <span className="cote w-24">RA·{c.annee}</span>
               <span className="font-display flex-1 text-2xl font-medium group-hover:underline">{c.annee}</span>
               <span

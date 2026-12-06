@@ -6,12 +6,17 @@ import { FilterSelect } from "@/components/site/filter-select";
 import { MemberCard } from "@/components/site/member-card";
 import { PageHeader } from "@/components/site/page-header";
 import { Pager } from "@/components/site/pager";
+import { SectionHead } from "@/components/site/section-head";
 import { api } from "@/lib/api/server";
 import { categories, grades } from "@/lib/labels";
+import type { Membre } from "@/lib/api/types";
 import { t } from "@/messages/fr";
 
 export const metadata: Metadata = { title: t.common.nav.researchers };
-const PAGE_SIZE = 24;
+// The whole lab fits on one page (about 30 people): it is shown grouped by category.
+const PAGE_SIZE = 100;
+const GROUP_ORDER = ["ENSEIGNANT_CHERCHEUR", "CADRE_ASSIMILE", "DOCTORANT", "MASTERIEN"];
+const GRADE_ORDER = ["PES", "MC", "MT", "MA", "TECHNOLOGUE", "ASSISTANT_TECHNOLOGUE", "ASSISTANT", "AUTRE"];
 
 type Query = { q?: string; categorie?: string; axe?: string; grade?: string; page?: string };
 
@@ -58,13 +63,29 @@ export default async function ResearchersPage({ searchParams }: PageProps<"/cher
         <Button type="submit" size="lg">{t.common.actions.filter}</Button>
       </form>
       {list?.results.length ? (
-        <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-          {list.results.map((m) => <MemberCard key={m.id} m={m} />)}
-        </div>
+        GROUP_ORDER.map((cat) => {
+          const people = list.results.filter((m) => m.categorie === cat).sort(byRank);
+          if (!people.length) return null;
+          const label = categories.find(([k]) => k === cat)?.[1] ?? cat;
+          return (
+            <section key={cat} aria-labelledby={`cat-${cat}`}>
+              <SectionHead id={`cat-${cat}`} title={`${label} (${people.length})`} />
+              <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                {people.map((m) => <MemberCard key={m.id} m={m} />)}
+              </div>
+            </section>
+          );
+        })
       ) : (
         <p className="py-12 text-center text-muted-foreground">{t.common.states.empty}</p>
       )}
       {list && <Pager page={page} pageSize={PAGE_SIZE} count={list.count} params={sp} />}
     </div>
   );
+}
+
+/** Director first, then by grade, then by name. */
+function byRank(a: Membre, b: Membre) {
+  const rank = (m: Membre) => (m.est_directeur ? -1 : GRADE_ORDER.indexOf(m.grade ?? "AUTRE"));
+  return rank(a) - rank(b) || a.nom.localeCompare(b.nom, "fr");
 }

@@ -79,7 +79,10 @@ export default async function PublicationsPage({ searchParams }: PageProps<"/pub
         <Button type="submit" size="lg">{t.common.actions.filter}</Button>
       </form>
       {list?.results.length ? (
-        <div className="border-t border-foreground">{list.results.map((x) => <PublicationItem key={x.id} pub={x} />)}</div>
+        <section aria-labelledby="liste-publications">
+          <h2 id="liste-publications" className="sr-only">{p.listHeading}</h2>
+          <div className="border-t border-foreground">{list.results.map((x) => <PublicationItem key={x.id} pub={x} />)}</div>
+        </section>
       ) : (
         <p className="py-12 text-center text-muted-foreground">{t.common.states.empty}</p>
       )}

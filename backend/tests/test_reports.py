@@ -112,6 +112,7 @@ def test_checks_block_then_pass(dataset, superadmin):
     checks = superadmin.get(f"/api/report/{N}/checks/").json()
     assert not checks["bloquants"], checks["bloquants"]
     assert any(x["code"] == "F2_INCOHERENT" for x in checks["avertissements"])
+    assert all(x["lien"].startswith("/espace/") for x in checks["avertissements"])
     # closing is refused while blocking checks exist
     Membre.objects.filter(nom="Ma").update(cin_hash=None, cin_chiffre="")
     for st in ("SAISIE_OUVERTE", "REVUE"):
@@ -121,6 +122,15 @@ def test_checks_block_then_pass(dataset, superadmin):
     assert r.status_code == 400 and r.json()["controles"]
     c.refresh_from_db()
     assert c.statut == "REVUE"
+
+
+def test_only_one_campaign_open_at_a_time(dataset, superadmin):
+    open_campaign(superadmin)
+    superadmin.patch(f"/api/report/campagnes/{N}/statut/", {"statut": "SAISIE_OUVERTE"}, format="json")
+    superadmin.post("/api/report/campagnes/", {"annee": N + 1}, format="json")
+    r = superadmin.patch(f"/api/report/campagnes/{N + 1}/statut/", {"statut": "SAISIE_OUVERTE"},
+                         format="json")
+    assert r.status_code == 400 and str(N) in r.json()["detail"]
 
 
 def ready_to_close(api):

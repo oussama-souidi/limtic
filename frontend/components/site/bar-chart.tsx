@@ -23,11 +23,14 @@ export function BarChart({ id, title, note, rows, columns = false }: {
       {rows.length === 0 ? (
         <p className="py-4 text-sm text-muted-foreground">{s.empty}</p>
       ) : columns ? (
-        <ol aria-hidden className="mt-4 flex h-48 items-end gap-0.5 border-b border-rule">
+        <ol aria-hidden className="mt-4 flex items-end gap-0.5">
           {rows.map((r) => (
-            <li key={r.cle} title={`${r.libelle} : ${r.nombre}`} className="group flex h-full min-w-0 flex-1 flex-col justify-end hover:bg-wash">
-              <span className="text-center text-xs tabular-nums">{r.nombre || ""}</span>
-              <span className="mt-1 block bg-brand group-hover:bg-brand-ink" style={{ height: `${(r.nombre / max) * 85}%` }} />
+            <li key={r.cle} title={`${r.libelle} : ${r.nombre}`} className="group flex min-w-0 flex-1 flex-col hover:bg-wash">
+              <span className="flex h-48 flex-col justify-end border-b border-rule">
+                <span className="text-center text-xs tabular-nums">{r.nombre || ""}</span>
+                <span className="mt-1 block bg-brand group-hover:bg-brand-ink" style={{ height: `${(r.nombre / max) * 85}%` }} />
+              </span>
+              <span className="mt-1 truncate text-center text-xs text-muted-foreground tabular-nums">{r.libelle}</span>
             </li>
           ))}
         </ol>
@@ -35,7 +38,7 @@ export function BarChart({ id, title, note, rows, columns = false }: {
         <ul aria-hidden className="mt-3 flex flex-col gap-0.5">
           {rows.map((r) => (
             <li key={r.cle} title={`${r.libelle} : ${r.nombre}`} className="group grid grid-cols-[minmax(0,11rem)_1fr] items-center gap-3 py-1 hover:bg-wash">
-              <span className="truncate text-sm">{r.libelle}</span>
+              <span className="text-sm leading-snug">{r.libelle}</span>
               <span className="flex items-center gap-2">
                 <span className="h-4 bg-brand group-hover:bg-brand-ink" style={{ width: `${(r.nombre / max) * 85}%` }} />
                 <span className="text-xs tabular-nums">{r.nombre}</span>
@@ -43,12 +46,6 @@ export function BarChart({ id, title, note, rows, columns = false }: {
             </li>
           ))}
         </ul>
-      )}
-      {columns && rows.length > 0 && (
-        <p aria-hidden className="mt-1 flex justify-between text-xs text-muted-foreground tabular-nums">
-          <span>{rows[0].libelle}</span>
-          <span>{rows[rows.length - 1].libelle}</span>
-        </p>
       )}
       {/* The chart is aria-hidden: screen readers and keyboard users get the table. */}
       <details className="mt-3 text-sm">

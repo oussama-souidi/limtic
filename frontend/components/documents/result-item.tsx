@@ -12,6 +12,11 @@ export function ResultItem({ hit }: { hit: SearchHit }) {
       <p className="cote">
         DOC·{d.annee ?? "—"}·{String(d.id).padStart(3, "0")}
         <span className="block font-sans text-xs font-normal text-muted-foreground">{d.type_label}</span>
+        {d.visibilite && d.visibilite !== "PUBLIC" && d.visibilite !== "PUBLIC_RESUME" && (
+          <span className="font-display mt-1 inline-block border-2 border-warning px-1 text-[0.625rem] leading-4 tracking-[0.08em] text-warning uppercase">
+            {t.documents.visibility[d.visibilite]}
+          </span>
+        )}
       </p>
       <div className="min-w-0">
       <h3 className="font-sans text-lg leading-snug font-bold tracking-normal">
@@ -36,7 +41,7 @@ export function ResultItem({ hit }: { hit: SearchHit }) {
         ))}
       </p>
       {hit.extrait && (
-        <p className="mt-2 text-sm leading-relaxed [&_mark]:bg-accent [&_mark]:px-0.5 [&_mark]:text-accent-foreground">
+        <p className="mt-2 max-w-[32rem] text-sm leading-relaxed [&_mark]:bg-accent [&_mark]:px-0.5 [&_mark]:text-accent-foreground">
           {hit.extrait.page != null ? (
             <span className="mr-2 text-xs font-medium text-muted-foreground">{s.page(hit.extrait.page)}</span>
           ) : (

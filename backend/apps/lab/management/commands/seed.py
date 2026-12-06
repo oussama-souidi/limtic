@@ -14,6 +14,8 @@ from apps.events.models import Evenement, Intervenant
 from apps.lab.models import AxeRecherche, Encadrement, Etablissement, Membre
 from apps.publications.models import MotCle, Publication, PublicationAuteur, Venue, WorkflowStatut
 
+from .demo_texts import MOT_DU_DIRECTEUR, abstract, biography, event_description
+
 AXES = [
     ("Modélisation et optimisation des problèmes informatiques",
      "Recherche opérationnelle, métaheuristiques, optimisation combinatoire et cloud."),
@@ -34,6 +36,8 @@ TOPICS = [
     "Metaheuristics for Vehicle Routing", "Federated Learning for Healthcare",
     "Chaotic Maps for Secure Transmission",
 ]
+EVENT_TITLES = ("Journée doctorale LIMTIC 2026", "Séminaire : IA explicable en imagerie médicale",
+                "Atelier apprentissage profond", "Conférence internationale LIMTIC")
 PREFIXES = ["Towards", "A Novel Approach to", "Efficient", "Robust", "On", "Improving"]
 
 
@@ -42,9 +46,14 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete existing lab data first.")
+        parser.add_argument("--refresh-texts", action="store_true",
+                            help="Rewrite demo bios, director's word, abstracts and event "
+                                 "descriptions of the existing data, without touching anything else.")
 
     @transaction.atomic
-    def handle(self, *args, reset=False, **opts):
+    def handle(self, *args, reset=False, refresh_texts=False, **opts):
+        if refresh_texts:
+            return self._refresh_texts()
         fake = Faker("fr_FR")
         Faker.seed(42)
         random.seed(42)
@@ -102,19 +111,21 @@ class Command(BaseCommand):
                 nom=fake.last_name(), prenom=fake.first_name(), categorie=categorie, grade=grade,
                 specialite=random.choice(TOPICS).split(" for ")[0],
                 email=fake.unique.email(domain="isi.utm.tn"), telephone=fake.phone_number(),
-                bureau=f"B{random.randint(100, 330)}", biographie=fake.paragraph(nb_sentences=4),
+                bureau=f"B{random.randint(100, 330)}",
                 etablissement=random.choice(etabs),
                 date_entree=fake.date_between("-15y", "-1y"),
             )
             m.set_cin(fake_cin())
             m.save()
             m.axes.set(random.sample(axes, k=random.randint(1, 2)))
+            m.biographie = biography(m)
+            m.save(update_fields=["biographie"])
             return m
 
         G = Membre.Grade
         directeur = membre(Membre.Categorie.ENSEIGNANT_CHERCHEUR, G.PES)
         directeur.est_directeur = True
-        directeur.mot_du_directeur = "<p>" + fake.paragraph(nb_sentences=6) + "</p>"
+        directeur.mot_du_directeur = MOT_DU_DIRECTEUR
         directeur.save()
         chercheurs = [directeur] + [
             membre(Membre.Categorie.ENSEIGNANT_CHERCHEUR,
@@ -169,10 +180,10 @@ class Command(BaseCommand):
         for i in range(36):
             is_journal = random.random() < 0.55
             venue = random.choice(journals if is_journal else confs)
+            titre = f"{random.choice(PREFIXES)} {random.choice(TOPICS)}"
             pub = Publication.objects.create(
                 type=Publication.Type.JOURNAL if is_journal else Publication.Type.CONF_INT,
-                titre=f"{random.choice(PREFIXES)} {random.choice(TOPICS)}",
-                annee=random.randint(2021, 2025), resume=fake.paragraph(nb_sentences=6),
+                titre=titre, annee=random.randint(2021, 2025), resume=abstract(titre),
                 doi=f"10.9999/limtic.demo.{i:04d}", venue=venue,
                 volume=str(random.randint(10, 90)) if is_journal else "",
                 pages=f"{(p := random.randint(1, 900))}-{p + random.randint(8, 20)}",
@@ -212,7 +223,7 @@ class Command(BaseCommand):
             debut = now + timedelta(days=delta)
             ev = Evenement.objects.create(
                 titre=titre, type=t, date_debut=debut, date_fin=debut + timedelta(hours=6),
-                lieu="ISI, Ariana", description="<p>" + fake.paragraph(nb_sentences=5) + "</p>",
+                lieu="ISI, Ariana", description=event_description(titre),
             )
             Intervenant.objects.create(evenement=ev, nom=fake.name(),
                                        affiliation="Université de Tunis El Manar",
@@ -234,6 +245,22 @@ class Command(BaseCommand):
             f"Comptes : {admin.email} (super-admin), {email} (chercheur). "
             "Mot de passe : SEED_PASSWORD du fichier .env."
         ))
+
+    def _refresh_texts(self):
+        """Replace the old Faker filler in an existing database, leaving everything else as is."""
+        with transaction.atomic():
+            for m in Membre.objects.prefetch_related("axes").select_related("etablissement"):
+                m.biographie = biography(m)
+                if m.est_directeur:
+                    m.mot_du_directeur = MOT_DU_DIRECTEUR
+                m.save(update_fields=["biographie", "mot_du_directeur"])
+            for p in Publication.objects.filter(doi__startswith="10.9999/limtic.demo."):
+                p.resume = abstract(p.titre)
+                p.save(update_fields=["resume"])
+            for e in Evenement.objects.filter(titre__in=list(EVENT_TITLES)):
+                e.description = event_description(e.titre)
+                e.save(update_fields=["description"])
+        self.stdout.write(self.style.SUCCESS("Textes de démonstration remplacés."))
 
     def _ensure_admin(self):
         email = os.environ.get("SEED_ADMIN_EMAIL", "admin@limtic.local")

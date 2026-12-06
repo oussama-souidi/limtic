@@ -39,6 +39,8 @@ class User(AbstractUser):
     totp_secret_chiffre = models.TextField(blank=True, editable=False)
     totp_active = models.BooleanField(default=False)
     totp_dernier_pas = models.BigIntegerField(null=True, blank=True, editable=False)
+    # One-time recovery codes for a lost phone, stored as SHA-256 hashes; each works once.
+    totp_codes_secours = models.JSONField(default=list, blank=True, editable=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -66,6 +68,17 @@ class User(AbstractUser):
         from apps.lab.models import _fernet
 
         self.totp_secret_chiffre = _fernet().encrypt(secret.encode()).decode() if secret else ""
+
+    def use_recovery_code(self, code: str) -> bool:
+        """True once per recovery code; the used code is removed."""
+        from .totp import hash_recovery_code
+
+        h = hash_recovery_code(code)
+        if h not in (self.totp_codes_secours or []):
+            return False
+        self.totp_codes_secours = [c for c in self.totp_codes_secours if c != h]
+        self.save(update_fields=["totp_codes_secours"])
+        return True
 
     def check_totp(self, code: str) -> bool:
         """True once per valid code; records the step so the same code cannot be reused."""

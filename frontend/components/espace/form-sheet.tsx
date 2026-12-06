@@ -39,6 +39,7 @@ export function FormSheet({
         </SheetHeader>
         <form
           className="flex flex-col gap-4 px-4 pb-6"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit(new FormData(e.currentTarget));

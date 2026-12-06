@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Jost, Red_Hat_Mono } from "next/font/google";
+import { ChatBubble } from "@/components/documents/chat-bubble";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { ThemeProvider } from "@/components/site/theme-provider";
@@ -47,11 +48,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {t.common.nav.skip}
           </a>
           <Header />
-          <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+          <main id="contenu" className="mx-auto w-full max-w-(--shell) flex-1 px-6 py-10">
             {children}
           </main>
           <Footer />
-          <Toaster />
+          <ChatBubble />
+          {/* Lifted above the floating chat bubble (bottom right). */}
+          <Toaster offset={{ bottom: "6.5rem" }} />
         </ThemeProvider>
       </body>
     </html>

@@ -29,7 +29,7 @@ export default async function ThemesPage() {
                   {axe.intitule}
                 </Link>
               </h2>
-              {axe.description && <p className="mt-2 max-w-[65ch] text-muted-foreground">{axe.description}</p>}
+              {axe.description && <p className="mt-2 max-w-measure text-muted-foreground">{axe.description}</p>}
               {axe.recents.length > 0 && (
                 <div className="mt-4">
                   <h3 className="field-label text-muted-foreground">{th.recent}</h3>

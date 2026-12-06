@@ -1,4 +1,11 @@
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import (
+    authenticate,
+    login,
+    logout,
+    password_validation,
+    update_session_auth_hash,
+)
+from django.core.exceptions import ValidationError
 from django.middleware.csrf import get_token
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, status
@@ -9,7 +16,14 @@ from rest_framework.views import APIView
 from apps.core.audit import audit
 
 from . import totp
-from .serializers import LoginSerializer, MeSerializer, TotpCodeSerializer, TotpSetupSerializer
+from .serializers import (
+    LoginSerializer,
+    MeSerializer,
+    PasswordChangeSerializer,
+    TotpCodeSerializer,
+    TotpEnabledSerializer,
+    TotpSetupSerializer,
+)
 
 
 class CsrfView(APIView):
@@ -43,7 +57,7 @@ class LoginView(APIView):
             if not v.get("code"):
                 return Response({"otp_requis": True, "detail": "Code de vérification requis."},
                                 status=status.HTTP_400_BAD_REQUEST)
-            if not user.check_totp(v["code"]):
+            if not (user.check_totp(v["code"]) or user.use_recovery_code(v["code"])):
                 return Response({"otp_requis": True, "code": "Code invalide ou expiré."},
                                 status=status.HTTP_400_BAD_REQUEST)
         login(request, user)
@@ -92,11 +106,12 @@ class TotpSetupView(_TotpBase):
         user.set_totp_secret(secret)
         user.totp_dernier_pas = None
         user.save(update_fields=["totp_secret_chiffre", "totp_dernier_pas"])
-        return Response({"secret": secret, "uri": totp.provisioning_uri(secret, user.email)})
+        uri = totp.provisioning_uri(secret, user.email)
+        return Response({"secret": secret, "uri": uri, "qr": totp.qr_data_uri(uri)})
 
 
 class TotpEnableView(_TotpBase):
-    @extend_schema(request=TotpCodeSerializer, responses=MeSerializer)
+    @extend_schema(request=TotpCodeSerializer, responses=TotpEnabledSerializer)
     def post(self, request):
         user = request.user
         if user.totp_active or not user.totp_secret_chiffre:
@@ -104,10 +119,12 @@ class TotpEnableView(_TotpBase):
                             status=status.HTTP_400_BAD_REQUEST)
         if not user.check_totp(self._code(request)):
             return Response({"code": "Code invalide ou expiré."}, status=status.HTTP_400_BAD_REQUEST)
+        codes = totp.new_recovery_codes()
         user.totp_active = True
-        user.save(update_fields=["totp_active"])
+        user.totp_codes_secours = [totp.hash_recovery_code(c) for c in codes]
+        user.save(update_fields=["totp_active", "totp_codes_secours"])
         audit(user, "2fa_on", user)
-        return Response(MeSerializer(user).data)
+        return Response({"me": MeSerializer(user).data, "codes_secours": codes})
 
 
 class TotpDisableView(_TotpBase):
@@ -122,6 +139,33 @@ class TotpDisableView(_TotpBase):
             return Response({"code": "Code invalide ou expiré."}, status=status.HTTP_400_BAD_REQUEST)
         user.totp_active = False
         user.set_totp_secret("")
-        user.save(update_fields=["totp_active", "totp_secret_chiffre"])
+        user.totp_codes_secours = []
+        user.save(update_fields=["totp_active", "totp_secret_chiffre", "totp_codes_secours"])
         audit(user, "2fa_off", user)
         return Response(MeSerializer(user).data)
+
+
+class PasswordChangeView(APIView):
+    """Any signed-in user changes their own password; the session stays open."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    @extend_schema(request=PasswordChangeSerializer, responses={204: None})
+    def post(self, request):
+        ser = PasswordChangeSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        user = request.user
+        if not user.check_password(ser.validated_data["ancien"]):
+            return Response({"ancien": "Mot de passe actuel incorrect."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            password_validation.validate_password(ser.validated_data["nouveau"], user)
+        except ValidationError as e:
+            return Response({"nouveau": " ".join(e.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(ser.validated_data["nouveau"])
+        user.save(update_fields=["password"])
+        update_session_auth_hash(request, user)
+        audit(user, "password_change", user)
+        return Response(status=status.HTTP_204_NO_CONTENT)

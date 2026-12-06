@@ -28,7 +28,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default:
-          "w-full max-w-full items-end gap-1 overflow-x-auto border-b-[3px] border-brand group-data-horizontal/tabs:h-auto",
+          "w-full max-w-full items-end gap-1 overflow-x-auto overflow-y-hidden border-b-[3px] border-brand group-data-horizontal/tabs:h-auto",
         line: "gap-1 bg-transparent",
       },
     },

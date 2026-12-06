@@ -76,6 +76,8 @@ class PublicationWriteSerializer(serializers.ModelSerializer):
     venue_detail = VenueSerializer(source="venue", read_only=True)
     type_label = serializers.CharField(source="get_type_display", read_only=True)
     cree_par_email = serializers.EmailField(source="cree_par.email", read_only=True)
+    document = serializers.SerializerMethodField(
+        help_text="Full-text document linked to this publication that the user can see.")
 
     class Meta:
         model = Publication
@@ -85,9 +87,16 @@ class PublicationWriteSerializer(serializers.ModelSerializer):
             "isbn", "numero_rapport", "institution", "classement", "source_classement",
             "indexation", "est_impactee", "citations", "featured", "axes", "axes_detail",
             "mots_cles", "mots_cles_detail", "auteurs", "auteurs_detail", "statut",
-            "motif_rejet", "cree_par_email", "valide_le", "cree_le", "modifie_le",
+            "motif_rejet", "cree_par_email", "valide_le", "cree_le", "modifie_le", "document",
         ]
         read_only_fields = ["statut", "motif_rejet", "valide_le", "cree_le", "modifie_le"]
+
+    def get_document(self, obj) -> int | None:
+        # Detail only: one query per row would slow the list.
+        view = self.context.get("view")
+        if not view or view.action == "list":
+            return None
+        return linked_document(self.context["request"].user, obj)
 
     def validate_annee(self, v):
         if not 1950 <= v <= timezone.now().year + 1:
@@ -198,6 +207,23 @@ class MotifSerializer(serializers.Serializer):
     motif = serializers.CharField(min_length=3)
 
 
+def linked_document(user, pub):
+    """Id of a processed document attached to this publication that the user may see."""
+    from apps.documents.access import visible_documents
+
+    return (visible_documents(user).filter(publication=pub).exclude(texte="")
+            .values_list("id", flat=True).first())
+
+
+def own_publications_q(user) -> Q:
+    """Publications the user created or authored. Without a member record only the first:
+    `auteurs__membre=None` would match every publication with an external author."""
+    q = Q(cree_par=user)
+    if user.membre_id:
+        q |= Q(auteurs__membre=user.membre_id)
+    return q
+
+
 class PublicationGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
     """Admins see and moderate everything. Researchers manage publications they authored/created,
     editable only while in draft (brouillon → soumis → validé, §4.3.3)."""
@@ -217,7 +243,7 @@ class PublicationGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
             return qs.none()
         user = self.request.user
         if not user.is_admin:
-            qs = qs.filter(Q(cree_par=user) | Q(auteurs__membre=user.membre_id))
+            qs = qs.filter(own_publications_q(user))
         return qs.distinct()
 
     def _check_editable(self, pub):
@@ -257,9 +283,12 @@ class PublicationGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
         return Response(DoiDraftSerializer(data).data)
 
     def get_throttles(self):
-        if self.action == "doi":
-            from rest_framework.throttling import ScopedRateThrottle
+        from rest_framework.throttling import ScopedRateThrottle
 
+        if self.action == "resume_genere":
+            self.throttle_scope = "llm"
+            return [ScopedRateThrottle()]
+        if self.action == "doi":
             self.throttle_scope = "doi"
             return [ScopedRateThrottle()]
         return super().get_throttles()
@@ -274,6 +303,41 @@ class PublicationGestionViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
             return self._transition(pub, S.VALIDE, valide_par=request.user,
                                     valide_le=timezone.now(), motif_rejet="")
         return self._transition(pub, S.SOUMIS, motif_rejet="")
+
+    @extend_schema(request=None, responses=None)
+    @action(detail=True, methods=["post"], url_path="resume-genere")
+    def resume_genere(self, request, pk=None):
+        """Abstract drafted from the publication's full-text document. Not saved."""
+        from apps.documents.models import Document
+        from apps.documents.serializers import ResumeDemandeSerializer, ResumeGenereSerializer
+        from apps.documents.summary import summarize
+
+        doc_id = linked_document(request.user, self.get_object())
+        if not doc_id:
+            return Response({"detail": "Aucun document en texte intégral n'est lié à cette "
+                                       "publication."}, status=404)
+        ask = ResumeDemandeSerializer(data=request.data)
+        ask.is_valid(raise_exception=True)
+        doc = Document.objects.get(pk=doc_id)
+        out = summarize(doc, ask.validated_data.get("langue") or doc.langue or "fr")
+        return Response(ResumeGenereSerializer(out).data)
+
+    @extend_schema(request=None, responses=PublicationWriteSerializer)
+    @action(detail=True, methods=["post"])
+    def corriger(self, request, pk=None):
+        """An author reopens their validated publication as a draft to fix it; an admin
+        validates it again. Locked publications (closed campaign) stay locked."""
+        pub = self.get_object()
+        if pub.statut != S.VALIDE:
+            return Response({"detail": "Seule une publication validée peut être corrigée."},
+                            status=400)
+        from apps.reports.models import Campagne
+
+        if Campagne.objects.filter(annee=pub.annee, statut__in=[Campagne.Statut.REVUE,
+                                                                Campagne.Statut.CLOTUREE]).exists():
+            return Response({"detail": "La campagne de cette année est en revue : demandez la "
+                                       "correction à un administrateur."}, status=400)
+        return self._transition(pub, S.BROUILLON, valide_par=None, valide_le=None, motif_rejet="")
 
     @extend_schema(request=None, responses=PublicationWriteSerializer)
     @action(detail=True, methods=["post"], permission_classes=[IsAdminRole])

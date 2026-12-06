@@ -18,7 +18,8 @@ def search(api, q, mode, **params):
     return res.json()
 
 
-def test_hybrid_adds_semantic_hits_and_explains_them(api):
+def test_hybrid_adds_semantic_hits_and_explains_them(api, settings):
+    settings.SEARCH_HYBRID_EXTRA_MIN_SIM = settings.SEARCH_SEMANTIC_MIN_SIM  # fusion, no extra bar
     lexical = make_doc("Cloud resource allocation", texte="cloud resource allocation agents")
     semantic = make_doc("Mobile agents", texte="allocation of resources with mobile agents cloud")
     res = search(api, "resource allocation cloud", "hybrid")
@@ -30,6 +31,18 @@ def test_hybrid_adds_semantic_hits_and_explains_them(api):
     assert "cloud" in why["termes"]
     assert search(api, "resource allocation cloud", "lexical")["results"][0]["pourquoi"][
         "rang_semantique"] is None
+
+
+def test_hybrid_lists_weak_meaning_only_hits_after_word_matches(api, settings):
+    lexical = make_doc("Cloud resource allocation", texte="cloud resource allocation agents")
+    other = make_doc("Mobile agents", texte="allocation of resources with mobile agents cloud")
+    settings.SEARCH_HYBRID_EXTRA_MIN_SIM = 0.999
+    res = search(api, "resource allocation cloud", "hybrid")["results"]
+    flags = {r["document"]["id"]: r["apparente"] for r in res}
+    assert flags[lexical.id] is False and res[0]["document"]["id"] == lexical.id
+    if other.id in flags and not flags[other.id]:  # matched by words too
+        return
+    assert all(r["apparente"] for r in res[[r["document"]["id"] for r in res].index(other.id):])
 
 
 def test_semantic_respects_not_and_threshold(api, settings):

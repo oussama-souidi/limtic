@@ -1,12 +1,20 @@
 import { t } from "@/messages/fr";
 
-/** Public navigation. Dev B: uncomment events/search/contact when the pages exist. */
+/** Public navigation. `also`: pages without a tab of their own that light up this one. */
 export const navLinks = [
-  { href: "/", label: t.common.nav.home },
-  { href: "/chercheurs", label: t.common.nav.researchers },
-  { href: "/publications", label: t.common.nav.publications },
-  { href: "/axes", label: t.common.nav.axes }, // Dev A
-  { href: "/evenements", label: t.common.nav.events }, // Dev B
-  { href: "/recherche", label: t.common.nav.search }, // Dev B
-  { href: "/contact", label: t.common.nav.contact }, // Dev B
+  { href: "/", label: t.common.nav.home, also: [] },
+  { href: "/chercheurs", label: t.common.nav.researchers, also: ["/directeur"] },
+  { href: "/publications", label: t.common.nav.publications, also: ["/statistiques"] },
+  { href: "/axes", label: t.common.nav.axes, also: ["/thematiques"] },
+  { href: "/evenements", label: t.common.nav.events, also: [] },
+  { href: "/recherche", label: t.common.nav.search, also: ["/questions", "/documents"] },
+  { href: "/contact", label: t.common.nav.contact, also: [] },
+] as const;
+
+/** Secondary pages, listed in the footer. */
+export const moreLinks = [
+  { href: "/statistiques", label: t.common.nav.stats },
+  { href: "/questions", label: t.common.nav.ask },
+  { href: "/thematiques", label: t.common.nav.themes },
+  { href: "/directeur", label: t.common.nav.director },
 ] as const;

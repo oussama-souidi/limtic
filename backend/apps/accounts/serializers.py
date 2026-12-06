@@ -26,3 +26,15 @@ class TotpCodeSerializer(serializers.Serializer):
 class TotpSetupSerializer(serializers.Serializer):
     secret = serializers.CharField(help_text="Base32 key to type into the authenticator app.")
     uri = serializers.CharField(help_text="otpauth:// link (QR code content).")
+    qr = serializers.CharField(help_text="The same link as an SVG QR code (data: URI).")
+
+
+class TotpEnabledSerializer(serializers.Serializer):
+    me = MeSerializer()
+    codes_secours = serializers.ListField(
+        child=serializers.CharField(), help_text="One-time recovery codes, shown once.")
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    ancien = serializers.CharField(write_only=True)
+    nouveau = serializers.CharField(write_only=True)

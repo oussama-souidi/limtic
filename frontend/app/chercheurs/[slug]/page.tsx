@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UrlTabs } from "@/components/site/url-tabs";
 import { PublicationItem } from "@/components/site/publication-item";
 import { api } from "@/lib/api/server";
 import type { MembreDetail } from "@/lib/api/types";
@@ -99,28 +100,36 @@ export default async function ResearcherPage({ params }: PageProps<"/chercheurs/
         )}
       </aside>
 
-      <Tabs defaultValue="publications">
-        <TabsList>
-          <TabsTrigger value="publications">
-            {r.tabs.publications} ({pubs.data?.count ?? 0})
-          </TabsTrigger>
-          <TabsTrigger value="encadrements">{r.tabs.supervision}</TabsTrigger>
-          <TabsTrigger value="profil">{r.tabs.about}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="publications" className="divide-y">
-          {pubs.data?.results.length ? (
-            pubs.data.results.map((p) => <PublicationItem key={p.id} pub={p} />)
-          ) : (
-            <p className="py-8 text-muted-foreground">{r.noPublications}</p>
-          )}
-        </TabsContent>
-        <TabsContent value="encadrements">
-          <Supervision m={m} />
-        </TabsContent>
-        <TabsContent value="profil" className="max-w-prose py-4 leading-relaxed">
-          {m.biographie}
-        </TabsContent>
-      </Tabs>
+      {(() => {
+        const nPubs = pubs.data?.count ?? 0;
+        const nSup = m.encadrements.length + m.inscriptions.length;
+        // Open on the first tab that has something to show.
+        const first = nPubs ? "publications" : nSup ? "encadrements" : m.biographie ? "profil" : "publications";
+        return (
+          <UrlTabs defaultValue={first} values={["publications", "encadrements", "profil"]}>
+            <TabsList>
+              <TabsTrigger value="publications">{r.tabs.publications} ({nPubs})</TabsTrigger>
+              <TabsTrigger value="encadrements">{r.tabs.supervision} ({nSup})</TabsTrigger>
+              {m.biographie && <TabsTrigger value="profil">{r.tabs.about}</TabsTrigger>}
+            </TabsList>
+            <TabsContent value="publications" className="divide-y">
+              {pubs.data?.results.length ? (
+                pubs.data.results.map((p) => <PublicationItem key={p.id} pub={p} />)
+              ) : (
+                <p className="py-8 text-muted-foreground">{r.noPublications}</p>
+              )}
+            </TabsContent>
+            <TabsContent value="encadrements">
+              <Supervision m={m} />
+            </TabsContent>
+            {m.biographie && (
+              <TabsContent value="profil" className="max-w-measure py-4 leading-relaxed">
+                {m.biographie}
+              </TabsContent>
+            )}
+          </UrlTabs>
+        );
+      })()}
     </div>
   );
 }

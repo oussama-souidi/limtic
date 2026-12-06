@@ -38,13 +38,7 @@ export function PublicationItem({ pub }: { pub: Publication }) {
       </p>
       <div className="min-w-0">
         <h3 className="font-sans text-lg leading-snug font-bold tracking-normal">
-          {pub.doi ? (
-            <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noreferrer" className="hover:underline">
-              {pub.titre}
-            </a>
-          ) : (
-            pub.titre
-          )}
+          <Link href={`/publications/${pub.id}`} className="hover:underline">{pub.titre}</Link>
         </h3>
         <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
           <Field label={f.authors}>

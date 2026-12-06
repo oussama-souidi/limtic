@@ -1,16 +1,18 @@
 "use client";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/espace/confirm-button";
-import { CheckboxField, CheckboxList, SelectField, TextAreaField, TextField, formValues } from "@/components/espace/fields";
+import { CheckboxField, CheckboxList, SelectField, TextAreaField, FileField, TextField, formValues } from "@/components/espace/fields";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { useArray } from "@/components/espace/use-list";
 import { get, send, type FieldErrors } from "@/lib/api/send";
 import { check, membreDatesSchema } from "@/lib/validate";
 import type { Schemas } from "@/lib/api/types";
 import { categories, categoryLabel, grades, memberStatuts } from "@/lib/labels";
+import { mediaUrl } from "@/lib/media";
 import { t } from "@/messages/fr";
 
 type Membre = Schemas["MembreAdmin"];
@@ -22,6 +24,9 @@ export default function MembreFormPage() {
   const [membre, setMembre] = useState<Membre | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
+  // Show only the fields that apply: a grade for staff, the director's word for the director.
+  const [cat, setCat] = useState<string | null>(null);
+  const [dir, setDir] = useState<boolean | null>(null);
   const axes = useArray<Schemas["AxeAdmin"]>("/api/gestion/axes/").data;
   const etabs = useArray<Schemas["Etablissement"]>("/api/gestion/etablissements/").data;
   const m = t.espace.members;
@@ -67,8 +72,20 @@ export default function MembreFormPage() {
   if (!isNew && !membre) return null;
   const v = membre;
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-8" noValidate={false}>
+    <form
+      onSubmit={onSubmit}
+      onChange={(e) => {
+        const el = e.target as unknown as HTMLInputElement;
+        if (el.name === "categorie") setCat(el.value);
+        if (el.name === "est_directeur") setDir(el.checked);
+      }}
+      className="flex flex-col gap-8"
+      noValidate
+    >
       <EspaceTitle title={isNew ? m.newTitle : `${v?.prenom} ${v?.nom}`} back="/espace/membres">
+        {!isNew && v && !v.a_un_compte && (
+          <Link href={`/espace/comptes?membre=${v.id}`} className={buttonVariants({ variant: "outline" })}>{t.espace.invite}</Link>
+        )}
         {!isNew && <ConfirmButton label={t.espace.actions.delete} title={t.espace.actions.deleteTitle} description={t.espace.actions.deleteDesc} onConfirm={onDelete} />}
         <Button type="submit" disabled={pending}>{pending ? t.espace.actions.saving : t.espace.actions.save}</Button>
       </EspaceTitle>
@@ -79,13 +96,15 @@ export default function MembreFormPage() {
         <TextField name="nom" label={m.nom} required defaultValue={v?.nom} errors={errors} />
         <TextField name="prenom" label={m.prenom} required defaultValue={v?.prenom} errors={errors} />
         <TextField name="cin" label={m.cin} help={v?.cin_masque ? m.cinCurrent(v.cin_masque) : m.cinHelp} errors={errors} maxLength={8} />
-        <TextField name="photo" type="file" label={m.photo} help={m.photoHelp} errors={errors} />
+        <FileField name="photo" accept="image/jpeg,image/png" preview={v?.photo ? mediaUrl(v.photo) : null} label={m.photo} help={m.photoHelp} errors={errors} />
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
         <h2 className="text-lg font-semibold md:col-span-2">{m.position}</h2>
         <SelectField name="categorie" label={m.categorie} required options={categories.map(([k]) => [k, categoryLabel[k]] as const)} defaultValue={v?.categorie} errors={errors} />
-        <SelectField name="grade" label={m.grade} options={grades} emptyLabel={t.espace.none} defaultValue={v?.grade} errors={errors} />
+        {["ENSEIGNANT_CHERCHEUR", "CADRE_ASSIMILE"].includes(cat ?? v?.categorie ?? "ENSEIGNANT_CHERCHEUR") && (
+          <SelectField name="grade" label={m.grade} options={grades} emptyLabel={t.espace.none} defaultValue={v?.grade} errors={errors} />
+        )}
         <TextField name="specialite" label={m.specialite} defaultValue={v?.specialite} errors={errors} />
         <SelectField name="statut" label={m.statut} options={memberStatuts} defaultValue={v?.statut ?? "ACTIF"} errors={errors} />
         <SelectField name="etablissement" label={m.etablissement} emptyLabel={t.espace.none} options={(etabs ?? []).map((e) => [e.id, e.nom] as const)} defaultValue={v?.etablissement} errors={errors} />
@@ -106,7 +125,9 @@ export default function MembreFormPage() {
         <TextField name="researchgate_url" type="url" label="ResearchGate" defaultValue={v?.researchgate_url} errors={errors} />
         <TextField name="linkedin_url" type="url" label="LinkedIn" defaultValue={v?.linkedin_url} errors={errors} />
         <TextAreaField name="biographie" label={m.biographie} defaultValue={v?.biographie} errors={errors} className="md:col-span-2" />
-        <TextAreaField name="mot_du_directeur" label={m.motDirecteur} help={m.motDirecteurHelp} rows={8} defaultValue={v?.mot_du_directeur} errors={errors} className="md:col-span-2" />
+        {(dir ?? v?.est_directeur) && (
+          <TextAreaField name="mot_du_directeur" label={m.motDirecteur} help={m.motDirecteurHelp} rows={8} defaultValue={v?.mot_du_directeur} errors={errors} className="md:col-span-2" />
+        )}
       </section>
     </form>
   );

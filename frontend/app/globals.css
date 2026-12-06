@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Reading measure: about 65-75 characters of Atkinson at body and lead sizes. */
+  --container-measure: 36rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -184,8 +186,17 @@
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
   }
+  /* Keyboard focus: a solid 2px ring in ink green, offset so it never merges with a rule. */
   :focus-visible {
-    outline-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Site width: reading pages stay at 72rem; the back-office (data-shell="wide") gets 96rem. */
+  :root {
+    --shell: 72rem;
+  }
+  body:has([data-shell="wide"]) {
+    --shell: 96rem;
   }
   table {
     font-variant-numeric: tabular-nums;
@@ -195,6 +206,9 @@
   }
   summary::-webkit-details-marker {
     display: none;
+  }
+  p {
+    text-wrap: pretty;
   }
   h1, h2, h3 {
     @apply font-heading;

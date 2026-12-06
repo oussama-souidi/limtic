@@ -37,8 +37,14 @@ SYSTEM_PROMPT = (
     "Utilise UNIQUEMENT les sources numérotées fournies. Après chaque affirmation, cite la "
     "source entre crochets, par exemple [1] ou [2]. Si les sources ne permettent pas de "
     "répondre, réponds exactement : JE NE SAIS PAS. Réponds dans la langue de la question, "
-    "en 3 à 6 phrases, sans inventer de faits."
+    "en 3 à 6 phrases, sans inventer de faits. Recopie les termes techniques et les sigles "
+    "tels qu'ils sont écrits dans les sources (MRI, U-Net, BERT…) : ne les traduis pas. "
+    "S'il y a des questions précédentes, elles servent seulement à comprendre la nouvelle "
+    "question (par exemple « et pour l'IRM ? ») : réponds à la nouvelle question avec les "
+    "faits des sources uniquement."
 )
+# Conversation memory: how many earlier questions are given to the model.
+HISTORY_TURNS = 3
 
 
 def public_levels() -> list[str]:
@@ -71,11 +77,27 @@ def retrieve(question: str, k: int | None = None) -> list[dict]:
             for i, (pid, did, page, texte, sim) in enumerate(rows)]
 
 
-def build_prompt(question: str, sources: list[dict]) -> str:
+def _history_block(historique: list[dict]) -> str:
+    """Earlier questions only. They resolve "it" / "et pour…" in a follow-up; earlier answers
+    are left out because a small model copies their facts into an unrelated new answer."""
+    lines = [f"- {turn['question']}" for turn in historique[-HISTORY_TURNS:]]
+    return ("Questions précédentes de la conversation (pour comprendre la nouvelle question, "
+            "pas comme source) :\n" + "\n".join(lines) + "\n\n") if lines else ""
+
+
+def build_prompt(question: str, sources: list[dict], historique: list[dict] | None = None) -> str:
     blocks = [f"[{s['n']}] {s['titre']} (p. {s['page']})\n{s['texte']}" for s in sources]
     # Small local models follow the citation rule better when it comes right after the question.
-    return ("Sources :\n\n" + "\n\n".join(blocks) + f"\n\nQuestion : {question}\n\n"
+    return (_history_block(historique or []) + "Sources :\n\n" + "\n\n".join(blocks)
+            + f"\n\nQuestion : {question}\n\n"
             + LANG_RULE.get(detect_language(question), LANG_RULE["fr"]))
+
+
+def retrieval_query(question: str, historique: list[dict]) -> str:
+    """A follow-up ("et pour l'IRM ?") says little alone: search with the previous question too."""
+    if not historique:
+        return question
+    return f"{historique[-1]['question']} {question}"
 
 
 def generate(prompt: str) -> str | None:
@@ -89,12 +111,23 @@ def _public_source(s: dict) -> dict:
         "extrait": texte[:400] + ("…" if len(texte) > 400 else "")}
 
 
-def answer(question: str) -> dict:
-    """{statut: reponse | extraits | refus, reponse, sources, avertissement}."""
+def answer(question: str, historique: list[dict] | None = None) -> dict:
+    """{statut: reponse | extraits | refus, reponse, sources, avertissement}.
+    `historique`: earlier {question, reponse} exchanges of the same conversation, oldest first."""
+    historique = historique or []
     sources = retrieve(question)
+    if historique:
+        # A follow-up may say little alone ("et la perte ?"), a new topic may be diluted by the
+        # previous question: search both ways and keep the closest passages overall.
+        merged = {s["passage_id"]: s for s in sources}
+        for s in retrieve(retrieval_query(question, historique)):
+            if s["passage_id"] not in merged or s["similarite"] > merged[s["passage_id"]]["similarite"]:
+                merged[s["passage_id"]] = s
+        best = sorted(merged.values(), key=lambda s: -s["similarite"])[:settings.QA_SOURCES]
+        sources = [s | {"n": i + 1} for i, s in enumerate(best)]
     if not sources:
         return {"statut": "refus", "reponse": REFUSAL, "sources": [], "avertissement": ""}
-    text = generate(build_prompt(question, sources))
+    text = generate(build_prompt(question, sources, historique))
     cited = {int(n) for n in CITATION_RE.findall(text or "")} & {s["n"] for s in sources}
     if text and "JE NE SAIS PAS" in text.upper():
         return {"statut": "refus", "reponse": REFUSAL, "sources": [], "avertissement": ""}

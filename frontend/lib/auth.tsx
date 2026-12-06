@@ -29,5 +29,12 @@ export function hardNavigate(path: string) {
 
 export async function logout() {
   await browserApi.POST("/api/auth/logout/");
+  try {
+    // The assistant's conversation belongs to the session that is ending.
+    sessionStorage.removeItem("limtic-qa-conversation-v1");
+    sessionStorage.removeItem("limtic-qa-open");
+  } catch {
+    // storage blocked: nothing was kept
+  }
   hardNavigate("/");
 }

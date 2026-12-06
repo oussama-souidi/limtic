@@ -3,14 +3,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-function useActive(href: string) {
+function useActive(href: string, also: readonly string[] = []) {
   const pathname = usePathname();
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  if (href === "/") return pathname === "/";
+  return [href, ...also].some((h) => pathname.startsWith(h));
 }
 
 /** Drawer guide tab: the catalogue's index into each section. */
-export function NavTab({ href, children }: { href: string; children: React.ReactNode }) {
-  const active = useActive(href);
+export function NavTab({ href, also, children }: { href: string; also?: readonly string[]; children: React.ReactNode }) {
+  const active = useActive(href, also);
   return (
     <Link
       href={href}
@@ -28,8 +29,8 @@ export function NavTab({ href, children }: { href: string; children: React.React
 }
 
 /** Plain index entry, for the mobile menu. */
-export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const active = useActive(href);
+export function NavLink({ href, also, children }: { href: string; also?: readonly string[]; children: React.ReactNode }) {
+  const active = useActive(href, also);
   return (
     <Link
       href={href}

@@ -12,7 +12,7 @@ export function PageHeader({
     <div className="flex flex-col gap-4 border-b border-foreground pb-5 md:flex-row md:items-end md:justify-between">
       <div>
         <h1 className="font-display text-3xl leading-tight font-medium md:text-4xl">{title}</h1>
-        {description && <p className="mt-2 max-w-[65ch] text-muted-foreground">{description}</p>}
+        {description && <p className="mt-2 max-w-measure text-muted-foreground">{description}</p>}
       </div>
       {children}
     </div>

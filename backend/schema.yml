@@ -47,7 +47,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Me'
+                $ref: '#/components/schemas/TotpEnabled'
           description: ''
   /api/auth/2fa/configurer/:
     post:
@@ -156,6 +156,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/auth/mot-de-passe/:
+    post:
+      operationId: auth_mot_de_passe_create
+      description: Any signed-in user changes their own password; the session stays
+        open.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/auth/password-reset/:
     post:
       operationId: auth_password_reset_create
@@ -674,6 +698,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentEdit'
+          description: ''
+  /api/documents/{id}/resume-genere/:
+    post:
+      operationId: documents_resume_genere_create
+      description: |-
+        Abstract drafted from the document's text (local model, checked; else extractive).
+        Not saved: the verification screen fills the field and the user decides.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) document.
+        required: true
+      tags:
+      - documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResumeDemandeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResumeDemandeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResumeDemandeRequest'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeGenere'
           description: ''
   /api/documents/{id}/similar/:
     get:
@@ -1326,13 +1386,10 @@ paths:
   /api/gestion/comptes/:
     get:
       operationId: gestion_comptes_list
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       parameters:
-      - in: query
-        name: is_active
-        schema:
-          type: boolean
       - name: ordering
         required: false
         in: query
@@ -1351,20 +1408,6 @@ paths:
         description: Nombre de résultats à retourner par page.
         schema:
           type: integer
-      - in: query
-        name: role
-        schema:
-          type: string
-          enum:
-          - ADMIN
-          - CHERCHEUR
-          - MEMBRE
-          - SUPER_ADMIN
-        description: |-
-          * `SUPER_ADMIN` - Super-administrateur
-          * `ADMIN` - Administrateur
-          * `CHERCHEUR` - Chercheur
-          * `MEMBRE` - Membre (visiteur authentifié)
       - name: search
         required: false
         in: query
@@ -1384,8 +1427,9 @@ paths:
           description: ''
     post:
       operationId: gestion_comptes_create
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       tags:
       - gestion
       requestBody:
@@ -1412,14 +1456,14 @@ paths:
   /api/gestion/comptes/{id}/:
     get:
       operationId: gestion_comptes_retrieve
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+          type: string
         required: true
       tags:
       - gestion
@@ -1434,14 +1478,14 @@ paths:
           description: ''
     put:
       operationId: gestion_comptes_update
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+          type: string
         required: true
       tags:
       - gestion
@@ -1468,14 +1512,14 @@ paths:
           description: ''
     patch:
       operationId: gestion_comptes_partial_update
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+          type: string
         required: true
       tags:
       - gestion
@@ -1501,14 +1545,14 @@ paths:
           description: ''
     delete:
       operationId: gestion_comptes_destroy
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+          type: string
         required: true
       tags:
       - gestion
@@ -1520,14 +1564,14 @@ paths:
   /api/gestion/comptes/{id}/renvoyer_invitation/:
     post:
       operationId: gestion_comptes_renvoyer_invitation_create
-      description: Super-admin manages accounts (§4.2). New accounts get an invitation
-        e-mail.
+      description: |-
+        Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+        researcher and member accounts; only the super-admin deletes accounts.
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+          type: string
         required: true
       tags:
       - gestion
@@ -1926,6 +1970,10 @@ paths:
         schema:
           type: string
           format: date
+      - in: query
+        name: masquer_lectures
+        schema:
+          type: boolean
       - name: ordering
         required: false
         in: query
@@ -2557,6 +2605,30 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/gestion/publications/{id}/corriger/:
+    post:
+      operationId: gestion_publications_corriger_create
+      description: |-
+        An author reopens their validated publication as a draft to fix it; an admin
+        validates it again. Locked publications (closed campaign) stay locked.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationWrite'
+          description: ''
   /api/gestion/publications/{id}/rejeter/:
     post:
       operationId: gestion_publications_rejeter_create
@@ -2593,6 +2665,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicationWrite'
           description: ''
+  /api/gestion/publications/{id}/resume-genere/:
+    post:
+      operationId: gestion_publications_resume_genere_create
+      description: Abstract drafted from the publication's full-text document. Not
+        saved.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) publication.
+        required: true
+      tags:
+      - gestion
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/gestion/publications/{id}/soumettre/:
     post:
       operationId: gestion_publications_soumettre_create
@@ -3037,6 +3128,10 @@ paths:
         name: featured
         schema:
           type: boolean
+      - in: query
+        name: id
+        schema:
+          type: integer
       - name: ordering
         required: false
         in: query
@@ -5783,6 +5878,12 @@ components:
           type: string
           minLength: 3
           maxLength: 500
+        historique:
+          type: array
+          items:
+            $ref: '#/components/schemas/AskTurnRequest'
+          description: Earlier exchanges of this conversation, oldest first (kept
+            in the browser).
       required:
       - question
     AskResponse:
@@ -5837,6 +5938,19 @@ components:
       - page
       - similarite
       - titre
+    AskTurnRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+        reponse:
+          type: string
+          maxLength: 4000
+      required:
+      - question
+      - reponse
     AuditLog:
       type: object
       properties:
@@ -6643,10 +6757,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DashboardItem'
-        mes_brouillons:
+        mes_elements:
           type: array
           items:
             $ref: '#/components/schemas/DashboardItem'
+        mes_compteurs:
+          type: object
+          additionalProperties:
+            type: integer
+        campagne:
+          allOf:
+          - $ref: '#/components/schemas/DashboardCampagne'
+          nullable: true
         evenements_a_venir:
           type: array
           items:
@@ -6657,13 +6779,31 @@ components:
             $ref: '#/components/schemas/DashboardItem'
       required:
       - a_valider
+      - campagne
       - dernieres_modifications
       - evenements_a_venir
       - membres_par_categorie
-      - mes_brouillons
+      - mes_compteurs
+      - mes_elements
       - publications_par_type
       - theses_en_cours
       - theses_en_depassement
+    DashboardCampagne:
+      type: object
+      properties:
+        annee:
+          type: integer
+        statut:
+          type: string
+        statut_label:
+          type: string
+        date_echeance:
+          type: string
+      required:
+      - annee
+      - date_echeance
+      - statut
+      - statut_label
     DashboardItem:
       type: object
       properties:
@@ -6677,12 +6817,18 @@ components:
           type: string
         detail:
           type: string
+        type:
+          type: string
+        lien:
+          type: string
       required:
       - date
       - detail
       - id
+      - lien
       - statut
       - titre
+      - type
     DocumentAuteur:
       type: object
       properties:
@@ -8153,6 +8299,14 @@ components:
           type: string
           format: date-time
           nullable: true
+    LangueEnum:
+      enum:
+      - fr
+      - en
+      type: string
+      description: |-
+        * `fr` - fr
+        * `en` - en
     LigneBudget:
       type: object
       properties:
@@ -9347,6 +9501,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Venue'
+    PasswordChangeRequest:
+      type: object
+      properties:
+        ancien:
+          type: string
+          writeOnly: true
+          minLength: 1
+        nouveau:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - ancien
+      - nouveau
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -10458,10 +10626,16 @@ components:
           items:
             type: string
           readOnly: true
+        document:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Public full-text document of this publication, if any.
       required:
       - annee
       - auteurs
       - axes
+      - document
       - id
       - mots_cles
       - titre
@@ -10701,12 +10875,19 @@ components:
           type: string
           format: date-time
           readOnly: true
+        document:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Full-text document linked to this publication that the user
+            can see.
       required:
       - annee
       - auteurs_detail
       - axes_detail
       - cree_le
       - cree_par_email
+      - document
       - id
       - modifie_le
       - motif_rejet
@@ -10898,6 +11079,48 @@ components:
       required:
       - bilan_propose
       - thematiques_proposees
+    ResumeDemandeRequest:
+      type: object
+      properties:
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Omitted: the document's own language.
+
+            * `fr` - fr
+            * `en` - en
+    ResumeGenere:
+      type: object
+      properties:
+        texte:
+          type: string
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ResumeGenereSourceEnum'
+          description: |-
+            modele: drafted by the local model and checked against the text; extractif: the document's most central sentences; aucun: no text.
+
+            * `modele` - modele
+            * `extractif` - extractif
+            * `aucun` - aucun
+        langue:
+          type: string
+          description: Language of `texte` (extractive keeps the document's).
+      required:
+      - langue
+      - source
+      - texte
+    ResumeGenereSourceEnum:
+      enum:
+      - modele
+      - extractif
+      - aucun
+      type: string
+      description: |-
+        * `modele` - modele
+        * `extractif` - extractif
+        * `aucun` - aucun
     Role368Enum:
       enum:
       - SUPER_ADMIN
@@ -10948,9 +11171,14 @@ components:
           allOf:
           - $ref: '#/components/schemas/Extrait'
           nullable: true
+        apparente:
+          type: boolean
+          description: 'Hybrid: found by meaning only, below the bar for word matches;
+            listed after them.'
         pourquoi:
           $ref: '#/components/schemas/Pourquoi'
       required:
+      - apparente
       - document
       - extrait
       - pourquoi
@@ -11348,6 +11576,19 @@ components:
           maxLength: 10
       required:
       - code
+    TotpEnabled:
+      type: object
+      properties:
+        me:
+          $ref: '#/components/schemas/Me'
+        codes_secours:
+          type: array
+          items:
+            type: string
+          description: One-time recovery codes, shown once.
+      required:
+      - codes_secours
+      - me
     TotpSetup:
       type: object
       properties:
@@ -11357,7 +11598,11 @@ components:
         uri:
           type: string
           description: otpauth:// link (QR code content).
+        qr:
+          type: string
+          description: 'The same link as an SVG QR code (data: URI).'
       required:
+      - qr
       - secret
       - uri
     TraitementJobEtapeEnum:

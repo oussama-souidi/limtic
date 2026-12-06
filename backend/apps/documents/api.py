@@ -31,6 +31,8 @@ from .serializers import (
     DocumentListSerializer,
     ExpertSerializer,
     FileLinkSerializer,
+    ResumeDemandeSerializer,
+    ResumeGenereSerializer,
     SearchResponseSerializer,
     SuggestionMetadonneesSerializer,
     SuggestResponseSerializer,
@@ -92,7 +94,7 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 
     def get_throttles(self):
         # Each local-model call can hold a server thread for up to LLM_TIMEOUT.
-        if self.action == "suggestion_metadonnees":
+        if self.action in ("suggestion_metadonnees", "resume_genere"):
             self.throttle_scope = "llm"
             return [ScopedRateThrottle()]
         return super().get_throttles()
@@ -170,6 +172,18 @@ class DocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         from .llm_metadata import suggest
 
         return Response(SuggestionMetadonneesSerializer(suggest(self._editable())).data)
+
+    @extend_schema(request=ResumeDemandeSerializer, responses=ResumeGenereSerializer)
+    @action(detail=True, methods=["post"], url_path="resume-genere")
+    def resume_genere(self, request, pk=None):
+        """Abstract drafted from the document's text (local model, checked; else extractive).
+        Not saved: the verification screen fills the field and the user decides."""
+        from .summary import summarize
+
+        doc = self._editable()
+        ask = ResumeDemandeSerializer(data=request.data)
+        ask.is_valid(raise_exception=True)
+        return Response(ResumeGenereSerializer(summarize(doc, ask.validated_data.get("langue") or doc.langue or "fr")).data)
 
     @extend_schema(request=None, responses=DocumentEditSerializer)
     @action(detail=True, methods=["post"])
@@ -347,4 +361,5 @@ class AskView(APIView):
             raise PermissionDenied("Les questions-réponses ne sont pas activées.")
         ser = AskRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        return Response(qa.answer(ser.validated_data["question"]))
+        v = ser.validated_data
+        return Response(qa.answer(v["question"], v.get("historique") or []))

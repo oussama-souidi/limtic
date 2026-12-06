@@ -103,6 +103,14 @@ class CampagneViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
         new = s.validated_data["statut"]
         if new not in TRANSITIONS[c.statut]:
             return Response({"detail": f"Transition {c.statut} → {new} impossible."}, status=400)
+        if new == Campagne.Statut.SAISIE_OUVERTE:
+            # One campaign at a time: researchers see a single open campaign.
+            other = Campagne.objects.filter(
+                statut__in=[Campagne.Statut.SAISIE_OUVERTE, Campagne.Statut.REVUE]
+            ).exclude(pk=c.pk).first()
+            if other:
+                return Response({"detail": f"La campagne {other.annee} est encore active : "
+                                           "clôturez-la d'abord."}, status=400)
         if new == Campagne.Statut.CLOTUREE:
             bloquants = [x for x in rules.checks(c) if x["niveau"] == rules.BLOQUANT]
             if bloquants:
@@ -536,7 +544,7 @@ class CompletudeView(APIView):
         for m in Membre.objects.filter(categorie="ENSEIGNANT_CHERCHEUR", statut="ACTIF"):
             pubs = Publication.objects.filter(annee=annee, auteurs__membre=m).distinct()
             chercheurs.append({
-                "membre": f"{m.nom.upper()} {m.prenom}", "slug": m.slug,
+                "id": m.id, "membre": f"{m.nom.upper()} {m.prenom}", "slug": m.slug,
                 "publications": pubs.count(),
                 "brouillons": pubs.filter(statut__in=[S.BROUILLON, S.SOUMIS]).count(),
                 "a_un_compte": hasattr(m, "compte"),

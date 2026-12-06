@@ -36,7 +36,7 @@ def test_feed_mixes_sources_and_hides_non_public(api):
     feed = api.get("/api/actualites/").json()
     assert [i["titre"] for i in feed] == ["Validated", "Open thesis", "Past seminar", "Graphs"]
     assert [i["type"] for i in feed] == ["publication", "document", "evenement", "soutenance"]
-    assert feed[0]["rang"] == "Q1" and feed[0]["url"].startswith("/publications?q=")
+    assert feed[0]["rang"] == "Q1" and feed[0]["url"].startswith("/publications/")
     assert feed[1]["url"] == f"/documents/{pub_doc.id}"
     assert feed[3]["url"] == f"/chercheurs/{phd.slug}"
 

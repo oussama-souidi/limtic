@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { CheckboxField, TextAreaField, TextField, formValues } from "@/components/espace/fields";
+import { CheckboxField, TextAreaField, FileField, TextField, formValues } from "@/components/espace/fields";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { get, send, type FieldErrors } from "@/lib/api/send";
 import type { Schemas } from "@/lib/api/types";
+import { mediaUrl } from "@/lib/media";
 import { t } from "@/messages/fr";
 
 type S = Schemas["SiteSettingsAdmin"];
@@ -19,6 +20,7 @@ export default function ParametresPage() {
   return (
     <form
       className="flex flex-col gap-8"
+      noValidate
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -40,8 +42,7 @@ export default function ParametresPage() {
         <h2 className="text-lg font-semibold md:col-span-2">{p.identity}</h2>
         <TextField name="nom_labo" label={p.nom} required defaultValue={s.nom_labo} errors={errors} />
         <TextField name="nom_complet" label={p.nomComplet} defaultValue={s.nom_complet} errors={errors} />
-        <TextField name="logo" type="file" label={p.logo} errors={errors} />
-        <TextField name="couleur_primaire" label={p.couleur} help={p.couleurHelp} defaultValue={s.couleur_primaire} placeholder={p.couleurPlaceholder} errors={errors} />
+        <FileField name="logo" accept="image/*" preview={s.logo ? mediaUrl(s.logo) : null} label={p.logo} errors={errors} />
       </section>
       <section className="grid gap-4 md:grid-cols-2">
         <h2 className="text-lg font-semibold md:col-span-2">{p.seo}</h2>

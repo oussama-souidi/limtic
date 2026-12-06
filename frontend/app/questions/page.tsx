@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AskForm } from "@/components/documents/ask-form";
+import { Chat } from "@/components/documents/chat";
 import { PageHeader } from "@/components/site/page-header";
 import { api } from "@/lib/api/server";
 import { t } from "@/messages/fr";
@@ -12,7 +12,7 @@ export default async function QuestionsPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader title={q.title} description={q.description} />
-      {settings?.qa_active ? <AskForm /> : <p className="text-muted-foreground">{q.disabled}</p>}
+      {settings?.qa_active ? <Chat /> : <p className="text-muted-foreground">{q.disabled}</p>}
     </div>
   );
 }

@@ -24,23 +24,19 @@ export function Pager({
   };
   return (
     <nav aria-label="Pagination" className="mt-6 flex items-center justify-between">
-      <Link
-        aria-disabled={page <= 1}
-        className={buttonVariants({ variant: "outline", className: page <= 1 ? "pointer-events-none opacity-50" : "" })}
-        href={href(page - 1)}
-      >
-        {t.common.actions.previous}
-      </Link>
+      {page <= 1 ? (
+        <span aria-disabled className={buttonVariants({ variant: "outline", className: "opacity-50" })}>{t.common.actions.previous}</span>
+      ) : (
+        <Link className={buttonVariants({ variant: "outline" })} href={href(page - 1)}>{t.common.actions.previous}</Link>
+      )}
       <span className="text-sm text-muted-foreground">
         {page} / {pages}
       </span>
-      <Link
-        aria-disabled={page >= pages}
-        className={buttonVariants({ variant: "outline", className: page >= pages ? "pointer-events-none opacity-50" : "" })}
-        href={href(page + 1)}
-      >
-        {t.common.actions.next}
-      </Link>
+      {page >= pages ? (
+        <span aria-disabled className={buttonVariants({ variant: "outline", className: "opacity-50" })}>{t.common.actions.next}</span>
+      ) : (
+        <Link className={buttonVariants({ variant: "outline" })} href={href(page + 1)}>{t.common.actions.next}</Link>
+      )}
     </nav>
   );
 }

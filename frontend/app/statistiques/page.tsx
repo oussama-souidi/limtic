@@ -16,7 +16,8 @@ export default async function StatsPage() {
       <BarChart id="per-year" title={s.perYear} rows={data.publications_par_annee} columns />
       <div className="grid gap-12 md:grid-cols-2">
         <BarChart id="per-type" title={s.perType} rows={data.publications_par_type} />
-        <BarChart id="per-rank" title={s.perRank} note={s.perRankNote} rows={data.publications_par_classement} />
+        <BarChart id="per-quartile" title={s.perQuartile} rows={data.publications_par_classement.filter((r) => r.cle.startsWith("Q") && r.nombre > 0)} />
+        <BarChart id="per-core" title={s.perCore} rows={data.publications_par_classement.filter((r) => !r.cle.startsWith("Q") && r.nombre > 0)} />
         <BarChart id="per-axis" title={s.perAxis} rows={data.publications_par_axe} />
         <BarChart id="defences" title={s.defences} rows={data.soutenances_par_annee} columns />
       </div>

@@ -7,6 +7,8 @@ const styles: Record<string, string> = {
   SOUMIS: "border-warning text-warning",
   VALIDE: "border-double border-[3px] border-success text-success",
   VERROUILLE: "border-foreground bg-foreground text-background",
+  A_VERIFIER: "border-warning text-warning",
+  ECHEC: "border-destructive text-destructive",
 };
 
 export function StatusBadge({ statut }: { statut?: string }) {

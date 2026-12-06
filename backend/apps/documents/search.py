@@ -396,7 +396,13 @@ def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_si
         fused = {r[0]: [0.0, float(r[1])] for r in sem}
     else:
         fused = rrf([r[0] for r in rows], [r[0] for r in sem])
-    ranking = sorted(fused, key=lambda i: (-sum(fused[i]), i))
+    # Hybrid: when the words matched, meaning-only hits below the bar are kept (they help recall)
+    # but listed after the word matches and flagged, so the reader sees which is which.
+    weak = set()
+    if mode == "hybrid" and rows and sort not in SORTS:
+        extra_min = getattr(settings, "SEARCH_HYBRID_EXTRA_MIN_SIM", 0.0)
+        weak = {i for i, sim, _ in sem if i not in lex_rank and sim < extra_min}
+    ranking = sorted(fused, key=lambda i: (i in weak, -sum(fused[i]), i))
 
     qs = Document.objects.filter(id__in=ranking)
     if axe := params.get("axe") or pq.filters.get("axe"):
@@ -443,6 +449,7 @@ def search(user, q: str, *, params: dict, sort: str = "", page: int = 1, page_si
             "score": round(total_score, 4),
             "titre_html": titre_html,
             "extrait": extrait,
+            "apparente": d.id in weak,
             "pourquoi": {
                 "termes": list(dict.fromkeys(t.lower() for t in found))[:10],
                 "rang_lexical": lex_rank.get(d.id),

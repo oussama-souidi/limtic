@@ -15,6 +15,7 @@ class PublicationFilter(django_filters.FilterSet):
     auteur = django_filters.CharFilter(field_name="auteurs__membre__slug")
     annee_min = django_filters.NumberFilter(field_name="annee", lookup_expr="gte")
     annee_max = django_filters.NumberFilter(field_name="annee", lookup_expr="lte")
+    id = django_filters.NumberFilter(field_name="id")  # one-record export (BibTeX of a page)
 
     class Meta:
         model = Publication

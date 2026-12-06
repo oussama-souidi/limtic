@@ -38,9 +38,19 @@ class PublicationListSerializer(serializers.ModelSerializer):
 
 class PublicationDetailSerializer(PublicationListSerializer):
     mots_cles = serializers.SlugRelatedField(many=True, read_only=True, slug_field="libelle")
+    document = serializers.SerializerMethodField(
+        help_text="Public full-text document of this publication, if any.")
+
+    def get_document(self, obj) -> int | None:
+        from django.contrib.auth.models import AnonymousUser
+
+        from apps.documents.access import visible_documents
+
+        return (visible_documents(AnonymousUser()).filter(publication=obj, statut="PUBLIE")
+                .values_list("id", flat=True).first())
 
     class Meta(PublicationListSerializer.Meta):
         fields = PublicationListSerializer.Meta.fields + [
             "resume", "volume", "numero", "pages", "lieu", "editeur", "titre_ouvrage", "isbn",
-            "numero_rapport", "institution", "indexation", "mots_cles",
+            "numero_rapport", "institution", "indexation", "mots_cles", "document",
         ]

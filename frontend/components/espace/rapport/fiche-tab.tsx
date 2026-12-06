@@ -29,12 +29,14 @@ export function FicheTab({
   fields,
   columns,
   membres,
+  empty,
 }: {
   endpoint: string;
   annee: number;
   fields: FieldSpec[];
   columns: [string, string][];
   membres: MembreLite[];
+  empty?: string;
 }) {
   const me = useMe();
   const admin = me.role === "ADMIN" || me.role === "SUPER_ADMIN";
@@ -58,6 +60,7 @@ export function FicheTab({
         <Button onClick={() => crud.open("new")}><Plus /> {t.espace.actions.new}</Button>
       </div>
       <DataTable<Row>
+        empty={empty}
         data={data}
         error={error}
         onRowClick={(r) => { setMotif(""); crud.open(r); }}

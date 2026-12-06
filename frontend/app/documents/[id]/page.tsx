@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CiteButtons, DownloadButton } from "@/components/documents/doc-actions";
@@ -52,6 +54,14 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
     headers: await sessionHeaders(),
   });
   const d = t.documents.detail;
+  // Coming from a result list: offer the way back to it, query and filters included.
+  const referer = (await headers()).get("referer") ?? "";
+  const back = (() => {
+    try {
+      const u = new URL(referer);
+      return u.pathname === "/recherche" ? `${u.pathname}${u.search}` : null;
+    } catch { return null; }
+  })();
   const abstracts = [
     ["fr", t.documents.languages.fr, doc.resume_auteur_fr],
     ["en", t.documents.languages.en, doc.resume_auteur_en],
@@ -60,12 +70,23 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_18rem]">
       <article className="flex min-w-0 flex-col gap-6">
+        {back && (
+          <Link href={back} className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
+            <ArrowLeft className="size-4" /> {d.backToResults}
+          </Link>
+        )}
         <header className="flex flex-col gap-3 border-b pb-6">
           <div className="flex flex-wrap gap-2">
             <Badge variant="secondary">{doc.type_label}</Badge>
             {doc.annee && <Badge variant="outline">{doc.annee}</Badge>}
             {doc.langue && <Badge variant="outline">{t.documents.languages[doc.langue] ?? doc.langue}</Badge>}
             {doc.nb_pages && <Badge variant="outline">{d.pages(doc.nb_pages)}</Badge>}
+            {doc.visibilite && doc.visibilite !== "PUBLIC" && (
+              <span title={doc.visibilite === "PUBLIC_RESUME" ? undefined : d.restricted}
+                className="font-display border-2 border-warning px-1.5 py-px text-[0.6875rem] leading-4 font-medium tracking-[0.08em] text-warning uppercase">
+                {t.documents.visibility[doc.visibilite]}
+              </span>
+            )}
           </div>
           <h1 className="text-3xl font-semibold leading-tight">{doc.titre}</h1>
           <p className="text-muted-foreground">
@@ -94,7 +115,9 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
 
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{d.abstract}</h2>
-          {abstracts.length > 0 ? (
+          {abstracts.length === 1 ? (
+            <p lang={abstracts[0][0]} className="max-w-measure leading-relaxed">{abstracts[0][2]}</p>
+          ) : abstracts.length > 1 ? (
             <Tabs defaultValue={abstracts[0][0]}>
               <TabsList>
                 {abstracts.map(([lang, label]) => (

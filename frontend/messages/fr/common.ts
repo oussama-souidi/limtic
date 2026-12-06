@@ -3,9 +3,14 @@ export const common = {
   labFullName:
     "Laboratoire d'Informatique, Modélisation et Traitement de l'Information et de la Connaissance",
   institution: "Institut Supérieur d'Informatique — Université de Tunis El Manar",
+  isiName: "Institut Supérieur d'Informatique",
   nav: {
     home: "Accueil",
-    researchers: "Chercheurs",
+    researchers: "Membres",
+    stats: "Statistiques",
+    ask: "Poser une question",
+    themes: "Thématiques",
+    director: "Mot du directeur",
     publications: "Publications",
     axes: "Axes",
     events: "Événements",
@@ -29,6 +34,12 @@ export const common = {
     empty: "Aucun résultat.",
     error: "Une erreur est survenue. Réessayez plus tard.",
     loading: "Chargement…",
+  },
+  notFound: {
+    title: "Page introuvable",
+    text: "Cette adresse ne correspond à aucune page du site. Elle a peut-être été déplacée, ou le lien est incomplet.",
+    search: "Chercher dans les documents",
+    home: "Retour à l'accueil",
   },
   theme: { toggle: "Changer de thème" },
   footer: { rights: "Tous droits réservés." },

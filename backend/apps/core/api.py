@@ -74,10 +74,17 @@ class AuditLogSerializer(serializers.ModelSerializer):
 class AuditFilter(django_filters.FilterSet):
     depuis = django_filters.DateFilter(field_name="created_at", lookup_expr="date__gte")
     jusqu = django_filters.DateFilter(field_name="created_at", lookup_expr="date__lte")
+    masquer_lectures = django_filters.BooleanFilter(method="filter_lectures")
 
     class Meta:
         model = AuditLog
         fields = ["action", "entity", "user"]
+
+    def filter_lectures(self, qs, name, value):
+        """Hide sign-ins and downloads, which outnumber the changes."""
+        from .dashboard import QUIET_ACTIONS
+
+        return qs.exclude(action__in=QUIET_ACTIONS) if value else qs
 
 
 class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):

@@ -24,8 +24,9 @@ function statusVariant(statut?: string) {
 }
 
 export default function DocumentsAdminPage() {
-  const [filters, setFilters] = useState<Filters>({ statut: "", type: "", annee: "", mine: false });
   const me = useMe();
+  // Researchers start on their own deposits; the whole holdings stay one click away.
+  const [filters, setFilters] = useState<Filters>({ statut: "", type: "", annee: "", mine: me.role === "CHERCHEUR" });
   const isAdmin = me.role === "ADMIN" || me.role === "SUPER_ADMIN";
   const [docs, setDocs] = useState<DocumentList[] | null>(null);
 

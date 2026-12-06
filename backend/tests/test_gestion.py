@@ -134,6 +134,10 @@ def test_publication_workflow(chercheur_api, admin):
     assert p.statut == "BROUILLON" and p.motif_rejet == "DOI manquant"
     admin.post(f"/api/gestion/publications/{pid}/valider/")
     assert Publication.objects.get(pk=pid).statut == "VALIDE"
+    # The author reopens it to fix a mistake; it needs validating again.
+    assert chercheur_api.post(f"/api/gestion/publications/{pid}/corriger/").status_code == 200
+    assert Publication.objects.get(pk=pid).statut == "BROUILLON"
+    admin.post(f"/api/gestion/publications/{pid}/valider/")
     dup = chercheur_api.post("/api/gestion/publications/",
                              pub_payload(m, venue=v.pk, titre="Deep  Glioma segmentation!"),
                              format="json")
@@ -214,3 +218,61 @@ def test_profile_lists_coauthors_from_validated_publications(api):
     pub("BROUILLON", a, c)
     co = api.get(f"/api/membres/{a.slug}/").json()["coauteurs"]
     assert [(x["membre"]["slug"], x["nombre"]) for x in co] == [(b.slug, 2), (c.slug, 1)]
+
+
+def test_dashboard_queue_and_personal_items(admin, chercheur_api):
+    """Admins get one queue across kinds and no sign-in noise; researchers get their own items."""
+    from apps.core.audit import audit
+    from apps.publications.models import Publication
+
+    u = User.objects.get(email="a@x.tn")
+    audit(u, "login", u)
+    audit(u, "download", u)
+    d = admin.get("/api/gestion/tableau-de-bord/").json()
+    assert all(x["statut"] not in ("login", "download") for x in d["dernieres_modifications"])
+    assert all(x["lien"].startswith("/espace/") for x in d["a_valider"])
+    assert "campagne" in d and d["mes_elements"] == []
+
+    me = User.objects.get(email="c@x.tn")
+    pub = Publication.objects.create(titre="Brouillon perso", type="JOURNAL", annee=2025, cree_par=me)
+    mine = chercheur_api.get("/api/gestion/tableau-de-bord/").json()
+    assert [x["lien"] for x in mine["mes_elements"]] == [f"/espace/publications/{pub.id}"]
+    assert set(mine["mes_compteurs"]) == {"publications_validees", "publications_en_attente",
+                                          "encadrements_en_cours"}
+
+
+def test_admin_invites_researchers_but_not_admins():
+    User.objects.create_user("boss@x.tn", "s3cret-pass!", role=User.Role.SUPER_ADMIN)
+    User.objects.create_user("adm@x.tn", "s3cret-pass!", role=User.Role.ADMIN)
+    api = login(client_(), "adm@x.tn")
+    r = api.post("/api/gestion/comptes/", {"email": "doc@x.tn", "role": "CHERCHEUR"}, format="json")
+    assert r.status_code == 201, r.json()
+    r = api.post("/api/gestion/comptes/", {"email": "x@x.tn", "role": "ADMIN"}, format="json")
+    assert r.status_code == 400 and "role" in r.json()
+    emails = [u["email"] for u in api.get("/api/gestion/comptes/").json()["results"]]
+    assert emails == ["doc@x.tn"]  # no admin accounts in an admin's list
+    uid = User.objects.get(email="doc@x.tn").pk
+    assert api.patch(f"/api/gestion/comptes/{uid}/", {"role": "SUPER_ADMIN"},
+                     format="json").status_code == 400
+    assert api.delete(f"/api/gestion/comptes/{uid}/").status_code == 403
+
+
+def test_accounts_without_member_record_see_only_their_own_publications(admin):
+    """`auteurs__membre=None` must not match other people's publications (external authors)."""
+    from apps.publications.models import Publication, PublicationAuteur
+
+    other = Publication.objects.create(titre="Someone else", type="JOURNAL", annee=2025,
+                                       statut="VALIDE")
+    PublicationAuteur.objects.create(publication=other, ordre=1, nom_externe="John Doe")
+    sub = Publication.objects.create(titre="Pending elsewhere", type="JOURNAL", annee=2025,
+                                     statut="SOUMIS")
+    PublicationAuteur.objects.create(publication=sub, ordre=1, nom_externe="Jane Roe")
+    for role in ("CHERCHEUR", "MEMBRE"):
+        User.objects.create_user(f"{role}@x.tn", "s3cret-pass!", role=role)
+        api = login(client_(), f"{role}@x.tn")
+        if role == "CHERCHEUR":
+            assert api.get("/api/gestion/publications/").json()["count"] == 0
+            assert api.post(f"/api/gestion/publications/{other.pk}/corriger/").status_code == 404
+            assert api.get("/api/gestion/encadrements/").json()["count"] == 0
+        assert api.get("/api/gestion/tableau-de-bord/").json()["mes_elements"] == []
+    assert Publication.objects.get(pk=other.pk).statut == "VALIDE"

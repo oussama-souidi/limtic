@@ -19,7 +19,7 @@ function Counter({ value }: { value: string }) {
   return <p className={cn("text-xs", value.length > 500 ? "text-destructive" : "text-muted-foreground")}>{t.reports.resume.chars(value.length)}</p>;
 }
 
-export function FormsTab({ annee, membres, readOnly, onSaved }: { annee: number; membres: MembreLite[]; readOnly: boolean; onSaved: () => void }) {
+export function FormsTab({ annee, membres, readOnly, readOnlyReason, onSaved }: { annee: number; membres: MembreLite[]; readOnly: boolean; readOnlyReason?: string; onSaved: () => void }) {
   const [ident, setIdent] = useState<Identite | null>(null);
   const [resume, setResume] = useState<Resume | null>(null);
   const [budget, setBudget] = useState<Ligne[] | null>(null);
@@ -52,6 +52,7 @@ export function FormsTab({ annee, membres, readOnly, onSaved }: { annee: number;
 
   return (
     <div className="flex flex-col gap-10">
+      {readOnly && readOnlyReason && <p role="status" className="border-l-4 border-rule bg-wash p-3 text-sm">{readOnlyReason}</p>}
       {ident && (
         <form className="grid gap-4 md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save("/api/report/identite/", "PATCH", formValues(new FormData(e.currentTarget), { ints: ["chef"] }), setIdent); }}>
           <h2 className="text-lg font-semibold md:col-span-2">{r.identity.title}</h2>

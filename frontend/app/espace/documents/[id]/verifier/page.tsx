@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GenerateSummary } from "@/components/espace/generate-summary";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/site/page-header";
 import type { DocumentEdit } from "@/components/documents/types";
@@ -268,19 +269,31 @@ export default function VerifyPage() {
             <div className="flex flex-col gap-2 bg-wash p-3 text-sm">
               <p className="field-label text-muted-foreground">{v.suggestTitle}</p>
               <p className="text-xs text-muted-foreground">{v.suggestHelp}</p>
-              {suggestion.titre || suggestion.annee || suggestion.doi || suggestion.auteurs.length ? (
-                <>
-                  <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1">
-                    {suggestion.titre && <><dt className="text-muted-foreground">{f.titre}</dt><dd>{suggestion.titre}</dd></>}
-                    {suggestion.auteurs.length > 0 && <><dt className="text-muted-foreground">{f.auteurs}</dt><dd>{suggestion.auteurs.map((a) => a.nom).join(", ")}</dd></>}
-                    {suggestion.annee && <><dt className="text-muted-foreground">{f.annee}</dt><dd>{suggestion.annee}</dd></>}
-                    {suggestion.doi && <><dt className="text-muted-foreground">{f.doi}</dt><dd className="break-all">{suggestion.doi}</dd></>}
-                  </dl>
-                  <Button type="button" size="sm" className="self-start" onClick={applySuggestion}>{v.suggestApply}</Button>
-                </>
-              ) : (
-                <p>{v.suggestNone}</p>
-              )}
+              {(() => {
+                // Only what would change: values equal to the form's are not worth reviewing.
+                const norm = (x: unknown) => String(x ?? "").trim().toLowerCase();
+                const names = suggestion.auteurs.map((a) => a.nom).join(", ");
+                const diff = {
+                  titre: suggestion.titre && norm(suggestion.titre) !== norm(form.titre) ? suggestion.titre : "",
+                  auteurs: names && norm(names) !== norm(form.auteurs.map((a) => a.label).join(", ")) ? names : "",
+                  annee: suggestion.annee && norm(suggestion.annee) !== norm(form.annee) ? String(suggestion.annee) : "",
+                  doi: suggestion.doi && norm(suggestion.doi) !== norm(form.doi) ? suggestion.doi : "",
+                };
+                const changed = Object.values(diff).some(Boolean);
+                if (!suggestion.titre && !suggestion.annee && !suggestion.doi && !suggestion.auteurs.length) return <p>{v.suggestNone}</p>;
+                if (!changed) return <p>{v.suggestSame}</p>;
+                return (
+                  <>
+                    <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1">
+                      {diff.titre && <><dt className="text-muted-foreground">{f.titre}</dt><dd>{diff.titre}</dd></>}
+                      {diff.auteurs && <><dt className="text-muted-foreground">{f.auteurs}</dt><dd>{diff.auteurs}</dd></>}
+                      {diff.annee && <><dt className="text-muted-foreground">{f.annee}</dt><dd>{diff.annee}</dd></>}
+                      {diff.doi && <><dt className="text-muted-foreground">{f.doi}</dt><dd className="break-all">{diff.doi}</dd></>}
+                    </dl>
+                    <Button type="button" size="sm" className="self-start" onClick={applySuggestion}>{v.suggestApply}</Button>
+                  </>
+                );
+              })()}
             </div>
           )}
           <Field label={f.titre} confidence={conf.titre}>
@@ -348,9 +361,13 @@ export default function VerifyPage() {
 
           <Field label={f.resume_fr} confidence={conf.resume}>
             <Textarea rows={5} lang="fr" value={form.resume_auteur_fr} onChange={(e) => set("resume_auteur_fr", e.target.value)} />
+            <GenerateSummary url={`/api/documents/${id}/resume-genere/`} langue="fr" current={() => form.resume_auteur_fr}
+              onText={(text) => setForm((f) => f && { ...f, resume_auteur_fr: text })} />
           </Field>
           <Field label={f.resume_en}>
             <Textarea rows={5} lang="en" value={form.resume_auteur_en} onChange={(e) => set("resume_auteur_en", e.target.value)} />
+            <GenerateSummary url={`/api/documents/${id}/resume-genere/`} langue="en" current={() => form.resume_auteur_en}
+              onText={(text) => setForm((f) => f && { ...f, resume_auteur_en: text })} />
           </Field>
 
           <fieldset className="flex flex-col gap-2 text-sm">

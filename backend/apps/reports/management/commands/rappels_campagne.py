@@ -5,10 +5,10 @@ Run once a day (cron, or the worker loop): `python manage.py rappels_campagne`.
 
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand
-from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.publications.gestion import own_publications_q
 from apps.publications.models import Publication, WorkflowStatut
 from apps.reports.models import Campagne
 
@@ -29,7 +29,7 @@ class Command(BaseCommand):
             for user in User.objects.filter(role=User.Role.CHERCHEUR, is_active=True,
                                             membre__isnull=False):
                 pubs = Publication.objects.filter(
-                    Q(cree_par=user) | Q(auteurs__membre=user.membre_id), annee=c.annee
+                    own_publications_q(user), annee=c.annee
                 ).distinct()
                 brouillons = pubs.filter(statut=WorkflowStatut.BROUILLON).count()
                 if pubs.exists() and not brouillons:

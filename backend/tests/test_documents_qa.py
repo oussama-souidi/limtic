@@ -96,3 +96,31 @@ def test_question_is_validated(api, enabled, llm):
 def test_no_model_configured_means_no_network(settings):
     settings.LLM_URL = ""
     assert qa.generate("anything") is None
+
+
+def test_follow_up_uses_the_conversation(api, enabled, llm):
+    """A short follow-up is searched together with the previous question, and the model sees
+    the earlier exchange (without its old [n] markers) before the sources."""
+    make_doc("GNN", texte=TEXT)
+    historique = [{"question": "graph neural networks for medication",
+                   "reponse": "They recommend medication from patient records [1]."}]
+    r = api.post("/api/search/ask/", {"question": "and from patient records?",
+                                      "historique": historique}, format="json")
+    assert r.status_code == 200 and r.json()["statut"] == "reponse"
+    prompt = llm["prompts"][-1]
+    assert prompt.index("Questions précédentes") < prompt.index("Sources")
+    assert "graph neural networks for medication" in prompt
+    assert "They recommend" not in prompt  # earlier answers are not fed back
+    assert "Question : and from patient records?" in prompt
+
+
+def test_history_is_bounded(api, enabled, llm):
+    make_doc("GNN", texte=TEXT)
+    too_long = [{"question": "q", "reponse": "r"}] * 11
+    r = api.post("/api/search/ask/", {"question": TEXT, "historique": too_long}, format="json")
+    assert r.status_code == 400
+    many = [{"question": f"question {i}", "reponse": "x" * 3000} for i in range(6)]
+    api.post("/api/search/ask/", {"question": TEXT, "historique": many}, format="json")
+    prompt = llm["prompts"][-1]
+    assert "question 2" not in prompt and "question 5" in prompt  # last 3 turns only
+    assert "xxx" not in prompt

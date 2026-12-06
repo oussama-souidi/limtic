@@ -22,6 +22,7 @@ export function DataTable<T extends { id?: number | string }>({
   onSearch,
   toolbar,
   onRowClick,
+  empty,
 }: {
   columns: Column<T>[];
   data: Page<T> | T[] | null;
@@ -33,6 +34,8 @@ export function DataTable<T extends { id?: number | string }>({
   onSearch?: (q: string) => void;
   toolbar?: React.ReactNode;
   onRowClick?: (row: T) => void;
+  /** Empty-state text that says what to do; defaults to “Aucun résultat.” */
+  empty?: React.ReactNode;
 }) {
   const rows = Array.isArray(data) ? data : data?.results;
   const count = Array.isArray(data) ? data.length : (data?.count ?? 0);
@@ -75,13 +78,16 @@ export function DataTable<T extends { id?: number | string }>({
                 <TableRow key={i}><TableCell colSpan={columns.length}><Skeleton className="h-5 w-full" /></TableCell></TableRow>
               ))
             ) : rows.length === 0 ? (
-              <TableRow><TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">{t.common.states.empty}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">{empty ?? t.common.states.empty}</TableCell></TableRow>
             ) : (
               rows.map((row, i) => (
                 <TableRow
                   key={row.id ?? i}
-                  className={onRowClick ? "cursor-pointer" : undefined}
+                  className={onRowClick ? "cursor-pointer focus-visible:bg-wash" : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  // Clickable rows are reachable and openable from the keyboard too.
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={onRowClick ? (e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(row); } : undefined}
                 >
                   {columns.map((c) => (
                     <TableCell key={c.header} className={cn("whitespace-normal", c.className)}>{c.cell(row)}</TableCell>

@@ -2,7 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import type { Me } from "@/lib/api/types";
 
 export type Role = NonNullable<Me["role"]>;
+export type NavGroup = "mine" | "lab" | "campaign" | "admin";
 export type EspaceNavItem = {
+  group: NavGroup;
   href: string;
   label: string;
   icon: LucideIcon;

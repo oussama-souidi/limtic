@@ -11,6 +11,7 @@ x-backend-env: &backend-env
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
   CIN_ENCRYPTION_KEY: ${CIN_ENCRYPTION_KEY:?set CIN_ENCRYPTION_KEY in .env}
   SMTP_HOST: mail
+  SITE_URL: ${SITE_URL:-http://localhost}
   GOTENBERG_URL: http://gotenberg:3000
   SMTP_PORT: 1025
   LLM_URL: ${LLM_URL:-http://llm:11434}  # Dev B: questions-réponses (§26.7), profile "llm"
@@ -22,6 +23,7 @@ x-backend-env: &backend-env
   EMBEDDINGS_ENABLED: ${EMBEDDINGS_ENABLED:-true}
   SEARCH_DEFAULT_MODE: ${SEARCH_DEFAULT_MODE:-hybrid}
   SEARCH_SEMANTIC_MIN_SIM: ${SEARCH_SEMANTIC_MIN_SIM:-0.82}
+  SEARCH_HYBRID_EXTRA_MIN_SIM: ${SEARCH_HYBRID_EXTRA_MIN_SIM:-0.84}
 
 # The embedding model is baked into the image (offline at runtime): changing it needs a rebuild.
 x-backend-build: &backend-build

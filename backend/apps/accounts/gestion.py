@@ -1,4 +1,5 @@
-"""Account management (super-admin) and password reset."""
+"""Account management and password reset. The super-admin manages every account; an admin
+invites and manages researcher and member accounts only (onboarding during a campaign)."""
 
 from django.contrib.auth import password_validation
 from django.contrib.auth.tokens import default_token_generator
@@ -7,6 +8,7 @@ from django.utils.http import urlsafe_base64_decode
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -16,7 +18,10 @@ from apps.lab.models import Membre
 
 from .emails import send_invitation, send_password_reset
 from .models import User
-from .permissions import IsSuperAdmin
+from .permissions import IsAdminRole
+
+# Roles an ADMIN (not super-admin) may give and manage.
+STAFF_MANAGED_ROLES = (User.Role.CHERCHEUR, User.Role.MEMBRE)
 
 
 class UserAdminSerializer(serializers.ModelSerializer):
@@ -40,6 +45,12 @@ class UserAdminSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Ce membre a déjà un compte.")
         return membre
 
+    def validate_role(self, role):
+        user = self.context["request"].user
+        if not user.is_super_admin and role not in STAFF_MANAGED_ROLES:
+            raise serializers.ValidationError("Seul le super-administrateur attribue ce rôle.")
+        return role
+
     def validate(self, attrs):
         request = self.context["request"]
         own = self.instance and self.instance.pk == request.user.pk
@@ -56,11 +67,17 @@ class UserAdminSerializer(serializers.ModelSerializer):
 
 
 class UserAdminViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
-    """Super-admin manages accounts (§4.2). New accounts get an invitation e-mail."""
+    """Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+    researcher and member accounts; only the super-admin deletes accounts."""
 
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [IsAdminRole]
     serializer_class = UserAdminSerializer
-    queryset = User.objects.select_related("membre").order_by("email")
+
+    def get_queryset(self):
+        qs = User.objects.select_related("membre").order_by("email")
+        if not self.request.user.is_super_admin:
+            qs = qs.filter(role__in=STAFF_MANAGED_ROLES)
+        return qs
     filterset_fields = ["role", "is_active"]
     search_fields = ["email", "first_name", "last_name"]
 
@@ -69,6 +86,8 @@ class UserAdminViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
         send_invitation(serializer.instance)
 
     def perform_destroy(self, instance):
+        if not self.request.user.is_super_admin:
+            raise PermissionDenied("Seul le super-administrateur supprime un compte.")
         if instance.pk == self.request.user.pk:
             raise serializers.ValidationError("Vous ne pouvez pas supprimer votre propre compte.")
         super().perform_destroy(instance)

@@ -335,6 +335,8 @@ class SearchHitSerializer(serializers.Serializer):
     score = serializers.FloatField()
     titre_html = serializers.CharField()
     extrait = ExtraitSerializer(allow_null=True)
+    apparente = serializers.BooleanField(
+        help_text="Hybrid: found by meaning only, below the bar for word matches; listed after them.")
     pourquoi = PourquoiSerializer()
 
 
@@ -402,8 +404,16 @@ class ThemesResponseSerializer(serializers.Serializer):
     mots_cles = ThemeMotCleSerializer(many=True)
 
 
+class AskTurnSerializer(serializers.Serializer):
+    question = serializers.CharField(max_length=500)
+    reponse = serializers.CharField(max_length=4000, allow_blank=True)
+
+
 class AskRequestSerializer(serializers.Serializer):
     question = serializers.CharField(min_length=3, max_length=500, trim_whitespace=True)
+    historique = AskTurnSerializer(
+        many=True, required=False, max_length=10,
+        help_text="Earlier exchanges of this conversation, oldest first (kept in the browser).")
 
 
 class AskSourceSerializer(serializers.Serializer):
@@ -438,6 +448,20 @@ class ExpertSerializer(serializers.Serializer):
 class SuggestionAuteurSerializer(serializers.Serializer):
     nom = serializers.CharField()
     membre = serializers.IntegerField(allow_null=True)
+
+
+class ResumeDemandeSerializer(serializers.Serializer):
+    langue = serializers.ChoiceField(choices=["fr", "en"], required=False,
+                                     help_text="Omitted: the document's own language.")
+
+
+class ResumeGenereSerializer(serializers.Serializer):
+    texte = serializers.CharField(allow_blank=True)
+    source = serializers.ChoiceField(
+        choices=["modele", "extractif", "aucun"],
+        help_text="modele: drafted by the local model and checked against the text; "
+                  "extractif: the document's most central sentences; aucun: no text.")
+    langue = serializers.CharField(help_text="Language of `texte` (extractive keeps the document's).")
 
 
 class SuggestionMetadonneesSerializer(serializers.Serializer):

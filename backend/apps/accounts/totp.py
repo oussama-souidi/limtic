@@ -39,3 +39,20 @@ def matching_step(secret: str, code: str, now: float | None = None, window: int 
 def provisioning_uri(secret: str, email: str, issuer: str = "LIMTIC") -> str:
     return (f"otpauth://totp/{quote(issuer)}:{quote(email)}?secret={secret}"
             f"&issuer={quote(issuer)}&digits={DIGITS}&period={STEP}")
+
+
+def new_recovery_codes(n: int = 8) -> list[str]:
+    """Readable one-time codes, e.g. `k3f9-2mxq`."""
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+    return ["-".join("".join(secrets.choice(alphabet) for _ in range(4)) for _ in range(2)) for _ in range(n)]
+
+
+def hash_recovery_code(code: str) -> str:
+    return hashlib.sha256((code or "").strip().lower().replace(" ", "").encode()).hexdigest()
+
+
+def qr_data_uri(uri: str) -> str:
+    """The otpauth:// link as an SVG QR code, ready for an <img src>."""
+    import segno
+
+    return segno.make(uri, error="m").svg_data_uri(scale=5, border=2, dark="#010101", light="#ffffff")

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { FilterSelect } from "@/components/site/filter-select";
@@ -120,6 +121,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
 
       <div className="grid gap-8 md:grid-cols-[15rem_1fr]">
         <aside className="hidden flex-col gap-3 md:flex" aria-label={s.filters}>
+          <h2 className="sr-only">{s.filters}</h2>
           {hasFilters && (
             <Link href={`/recherche?q=${encodeURIComponent(sp.q ?? "")}`} className="text-sm text-brand-ink hover:underline">
               {s.clearFilters}
@@ -128,6 +130,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
           {facets}
         </aside>
         <section aria-live="polite" className="min-w-0">
+          <h2 className="sr-only">{s.resultsHeading}</h2>
           {!data ? (
             <p className="py-12 text-center text-muted-foreground">{t.common.states.error}</p>
           ) : (
@@ -136,7 +139,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
                 <p className="text-sm text-muted-foreground">{s.count(data.count, data.duree_ms)}</p>
                 <FacetsSheet>{facets}</FacetsSheet>
               </div>
-              {experts && experts.length > 0 && <Experts experts={experts.slice(0, 4)} />}
               {data.suggestion && (
                 <p className="mt-3 text-sm">
                   {s.didYouMean}{" "}
@@ -153,8 +155,18 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
               {data.fuzzy && data.count > 0 && <p className="mt-3 text-sm text-muted-foreground">{s.fuzzy}</p>}
               {data.results.length > 0 ? (
                 <div className="border-t border-foreground">
-                  {data.results.map((hit) => (
-                    <ResultItem key={hit.document.id} hit={hit} />
+                  {data.results.map((hit, i) => (
+                    <Fragment key={hit.document.id}>
+                      {hit.apparente && (i === 0 || !data.results[i - 1].apparente) && (
+                        <div className="border-b border-foreground bg-wash px-3 py-2">
+                          <h3 className="field-label">{s.related}</h3>
+                          <p className="text-xs text-muted-foreground">{s.relatedHelp}</p>
+                        </div>
+                      )}
+                      <ResultItem hit={hit} />
+                      {/* Experts after the first results: the documents answer the query first. */}
+                      {i === Math.min(2, data.results.length - 1) && experts && experts.length > 0 && <Experts experts={experts.slice(0, 4)} />}
+                    </Fragment>
                   ))}
                 </div>
               ) : (

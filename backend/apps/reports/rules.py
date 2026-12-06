@@ -206,12 +206,14 @@ NOMBRES_BILAN = {
 
 
 def checks(campagne: Campagne):
-    """List of {niveau, code, message}. Blocking checks prevent the final report."""
+    """List of {niveau, code, message, lien}. Blocking checks prevent the final report.
+    `lien` is the back-office page where the problem is fixed."""
     report = Report(campagne)
     out = []
+    forms = f"/espace/rapports/{campagne.annee}?onglet=forms"
 
-    def add(niveau, code, message):
-        out.append({"niveau": niveau, "code": code, "message": message})
+    def add(niveau, code, message, lien=""):
+        out.append({"niveau": niveau, "code": code, "message": message, "lien": lien})
 
     ident = StructureIdentite.load()
     manquants = [f for f in ("universite", "etablissement", "denomination", "code", "email",
@@ -219,33 +221,36 @@ def checks(campagne: Campagne):
     if not ident.chef_effectif:
         manquants.append("chef")
     if manquants:
-        add(BLOQUANT, "F1", f"Identité de la structure incomplète : {', '.join(manquants)}.")
+        add(BLOQUANT, "F1", f"Identité de la structure incomplète : {', '.join(manquants)}.", forms)
     resume = ResumeActivites.objects.filter(campagne=campagne).first()
     if not resume or not resume.historique or not resume.bilan:
-        add(BLOQUANT, "F2", "Résumé des activités (historique, bilan) non renseigné.")
+        add(BLOQUANT, "F2", "Résumé des activités (historique, bilan) non renseigné.", forms)
     else:
         for champ in ("historique", "bilan"):
             if len(getattr(resume, champ)) > 500:
-                add(BLOQUANT, "F2", f"Le champ « {champ} » dépasse 500 caractères.")
+                add(BLOQUANT, "F2", f"Le champ « {champ} » dépasse 500 caractères.", forms)
 
     for code in ("ec_a", "ec_b", "doctorants", "masteriens", "cadres"):
         ids = [r["_id"] for r in report.rows[code]]
         sans_cin = Membre.objects.filter(pk__in=ids, cin_hash__isnull=True)
         for m in sans_cin:
-            add(BLOQUANT, "CIN", f"CIN manquant : {_nom(m)}.")
+            add(BLOQUANT, "CIN", f"CIN manquant : {_nom(m)}.", f"/espace/membres/{m.pk}")
         for m in Membre.objects.filter(pk__in=ids, etablissement__isnull=True):
-            add(BLOQUANT, "ETABLISSEMENT", f"Établissement manquant : {_nom(m)}.")
+            add(BLOQUANT, "ETABLISSEMENT", f"Établissement manquant : {_nom(m)}.",
+                f"/espace/membres/{m.pk}")
     ec_sans_corps = Membre.objects.filter(
         categorie="ENSEIGNANT_CHERCHEUR", pk__in=_actifs(Membre.objects.all(), campagne.annee)
     ).exclude(grade__in=list(report.corps))
     for m in ec_sans_corps:
-        add(BLOQUANT, "CORPS", f"Grade sans corps A/B (table de correspondance) : {_nom(m)}.")
+        add(BLOQUANT, "CORPS", f"Grade sans corps A/B (table de correspondance) : {_nom(m)}.",
+            f"/espace/membres/{m.pk}")
 
     for p in report.publications():
         if not any(a.membre_id for a in p.auteurs.all()):
-            add(BLOQUANT, "F7", f"Publication sans auteur interne : « {p.titre} ».")
+            add(BLOQUANT, "F7", f"Publication sans auteur interne : « {p.titre} ».",
+                f"/espace/publications/{p.pk}")
         if not p.indexation:
-            add(BLOQUANT, "F7", f"Indexation manquante : « {p.titre} ».")
+            add(BLOQUANT, "F7", f"Indexation manquante : « {p.titre} ».", f"/espace/publications/{p.pk}")
 
     en_cours = (Publication.objects.filter(annee=campagne.annee,
                                            statut__in=[S.BROUILLON, S.SOUMIS]).count()
@@ -254,7 +259,8 @@ def checks(campagne: Campagne):
                                          Projet)))
     if en_cours:
         add(BLOQUANT if campagne.soumis_bloquant else AVERTISSEMENT, "EN_COURS",
-            f"{en_cours} enregistrement(s) de {campagne.annee} encore en brouillon ou soumis.")
+            f"{en_cours} enregistrement(s) de {campagne.annee} encore en brouillon ou soumis.",
+            "/espace/publications")
 
     summary = report.summary()
     if resume and resume.bilan:
@@ -263,7 +269,7 @@ def checks(campagne: Campagne):
                 if int(cite) != summary[code]:
                     add(AVERTISSEMENT, "F2_INCOHERENT",
                         f"Le bilan cite {cite} pour « {code} » alors que le calcul donne "
-                        f"{summary[code]}.")
+                        f"{summary[code]}.", forms)
     pubs = list(report.publications())
     titres = Counter(normalise_titre(p.titre) for p in pubs)
     dois = Counter(p.doi for p in pubs if p.doi)
@@ -276,17 +282,18 @@ def checks(campagne: Campagne):
     budget = LigneBudget.objects.filter(campagne=campagne)
     if not budget.exists() or all(not b.credits_disponibles and not b.credits_engages
                                   for b in budget):
-        add(AVERTISSEMENT, "F18", "Budget non renseigné.")
+        add(AVERTISSEMENT, "F18", "Budget non renseigné.", forms)
     for b in budget:
         if b.credits_engages > b.credits_disponibles:
             add(AVERTISSEMENT, "F18",
-                f"Crédits engagés supérieurs aux disponibles : {b.get_rubrique_display()}.")
+                f"Crédits engagés supérieurs aux disponibles : {b.get_rubrique_display()}.", forms)
     for r in report.rows["theses"]:
         if r["_titre_manquant"]:
-            add(AVERTISSEMENT, "F13", f"Thèse soutenue sans titre définitif : {r['etudiant']}.")
+            add(AVERTISSEMENT, "F13", f"Thèse soutenue sans titre définitif : {r['etudiant']}.",
+                "/espace/encadrements")
         if r["_sans_encadrant"]:
             add(AVERTISSEMENT, "F13", f"Thèse sans encadrant membre du laboratoire : "
-                                      f"{r['etudiant']}.")
+                                      f"{r['etudiant']}.", "/espace/encadrements")
     return out
 
 

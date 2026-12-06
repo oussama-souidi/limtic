@@ -1,5 +1,3 @@
-from urllib.parse import quote
-
 import django_filters
 from django.db.models import Count, F, Prefetch, Q
 from django.utils import timezone
@@ -183,29 +181,32 @@ def actualites(limit: int, per_source: int) -> list[dict]:
     # Each source gives at most per_source items, so one busy source cannot fill the feed.
     n, now = per_source, timezone.now()
     public_docs = visible_documents(AnonymousUser())
-    doc_of_pub = dict(public_docs.filter(publication__isnull=False)
-                      .values_list("publication_id", "id"))
     items = []
     pubs = (Publication.objects.filter(statut__in=PUBLIC_STATUTS)
             .select_related("venue").order_by(F("valide_le").desc(nulls_last=True), "-cree_le")[:n])
     for p in pubs:
-        url = (f"/documents/{doc_of_pub[p.id]}" if p.id in doc_of_pub
-               else f"/publications?q={quote(p.titre)}")
+        url = f"/publications/{p.id}"
         items.append({"type": "publication", "date": (p.valide_le or p.cree_le).date(),
                       "titre": p.titre, "rang": p.classement,
                       "detail": " · ".join(filter(None, [p.get_type_display(),
-                                                         p.venue.nom if p.venue else ""])),
+                                                         p.venue.nom if p.venue else "",
+                                                         str(p.annee)])),
                       "url": url})
     for e in Evenement.objects.filter(date_debut__lte=now).order_by("-date_debut")[:n]:
         items.append({"type": "evenement", "date": timezone.localdate(e.date_debut),
                       "titre": e.titre, "rang": "", "url": f"/evenements/{e.slug}",
                       "detail": " · ".join(filter(None, [e.get_type_display(), e.lieu]))})
+    # New documents in the holdings are news too, but a batch upload must not bury the rest:
+    # at most two, with their authors.
     docs = (public_docs.filter(statut="PUBLIE", publie_le__isnull=False)
-            .exclude(publication__isnull=False).order_by("-publie_le")[:n])
+            .exclude(publication__isnull=False).prefetch_related("auteurs__membre")
+            .order_by("-publie_le")[:min(n, 2)])
     for d in docs:
+        auteurs = ", ".join(str(a) for a in d.auteurs.all()[:3])
         items.append({"type": "document", "date": timezone.localdate(d.publie_le),
                       "titre": d.titre, "rang": "", "url": f"/documents/{d.id}",
-                      "detail": d.get_type_display()})
+                      "detail": " · ".join(filter(None, [d.get_type_display(), auteurs,
+                                                         str(d.annee or "")]))})
     sout = (Encadrement.objects.filter(statut=Encadrement.Statut.SOUTENU,
                                        date_soutenance__isnull=False)
             .select_related("etudiant").order_by("-date_soutenance")[:n])

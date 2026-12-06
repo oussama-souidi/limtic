@@ -16,7 +16,8 @@ function toggleHref(params: Params, key: string, value: string) {
 export function Facets({ facettes, params }: { facettes: SearchResponse["facettes"]; params: Params }) {
   const f = t.documents.search.facets;
   const groups = (Object.keys(FACET_PARAM) as (keyof typeof FACET_PARAM)[]).filter(
-    (k) => k !== "classement" && facettes[k].length > 0,
+    // A group with a single value filters nothing, unless it is the active filter (to undo it).
+    (k) => k !== "classement" && (facettes[k].length > 1 || (facettes[k].length === 1 && !!params[FACET_PARAM[k]])),
   );
   return (
     <div className="flex flex-col gap-6">
@@ -36,7 +37,7 @@ export function Facets({ facettes, params }: { facettes: SearchResponse["facette
                       aria-current={active ? "true" : undefined}
                       className={`flex justify-between gap-2 border-b border-rule px-1 py-1.5 text-sm hover:bg-wash ${active ? "bg-brand font-bold text-on-brand hover:bg-brand" : ""}`}
                     >
-                      <span className="truncate">{label}</span>
+                      <span className="min-w-0 leading-snug">{label}</span>
                       <span className={`font-mono text-xs ${active ? "" : "text-muted-foreground"}`}>{v.nombre}</span>
                     </Link>
                   </li>

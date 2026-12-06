@@ -37,6 +37,7 @@ export default function EncadrementsPage() {
         <Button onClick={() => { setType("THESE"); crud.open("new"); }}><Plus /> {t.espace.actions.new}</Button>
       </EspaceTitle>
       <DataTable<Row>
+        empty={t.espace.supervisions.empty}
         data={data} error={error} page={page} pageSize={25} onPage={setPage}
         search={search} onSearch={(q) => { setSearch(q); setPage(1); }}
         onRowClick={(r) => { setType(r.type); crud.open(r); }}

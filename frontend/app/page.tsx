@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Rss, Search } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RankBadge } from "@/components/site/rank-badge";
 import { SectionHead } from "@/components/site/section-head";
 import { api } from "@/lib/api/server";
-import { initials, mediaUrl } from "@/lib/media";
 import { t } from "@/messages/fr";
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Africa/Tunis" });
@@ -12,21 +10,14 @@ const dayFmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", timeZone: "Afr
 const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric", timeZone: "Africa/Tunis" });
 const shortFmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-/** Plain-text excerpt of the director's word (stored as sanitised HTML). */
-function excerpt(html: string, max = 320) {
-  const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, "")}…` : text;
-}
-
 export default async function HomePage() {
-  const [stats, feed, events, axes, director] = await Promise.all([
+  const [stats, feed, events, axes] = await Promise.all([
     api.GET("/api/stats/"),
     api.GET("/api/actualites/"),
     api.GET("/api/evenements/", {
       params: { query: { a_venir: true, ordering: "date_debut", page_size: 4 } },
     }),
     api.GET("/api/axes/"),
-    api.GET("/api/directeur/"),
   ]);
   const h = t.public.home;
   const s = stats.data;
@@ -39,8 +30,8 @@ export default async function HomePage() {
         [s.axes, h.holdingsItems.axes, "/axes"],
       ] as const)
     : [];
-  const [next, ...later] = events.data?.results ?? [];
-  const d = director.data;
+  const upcoming = events.data?.results ?? [];
+  const next = upcoming[0];
 
   return (
     <div className="flex flex-col gap-14">
@@ -50,7 +41,7 @@ export default async function HomePage() {
           <h1 className="font-display max-w-3xl text-3xl leading-tight font-medium md:text-[2.75rem]">
             {h.title}
           </h1>
-          <p className="mt-4 max-w-[65ch] text-lg text-muted-foreground">{h.intro}</p>
+          <p className="mt-4 max-w-measure text-lg text-muted-foreground">{h.intro}</p>
 
           <form action="/recherche" role="search" className="mt-8 flex h-16 items-stretch border-2 border-foreground">
             <label
@@ -160,8 +151,8 @@ export default async function HomePage() {
           <section aria-labelledby="agenda-title">
             <SideHead id="agenda-title" title={h.upcomingEvents} href="/evenements" />
             <ul className="mt-3 border-t border-rule">
-              {later.length ? (
-                later.map((e) => (
+              {upcoming.length ? (
+                upcoming.map((e) => (
                   <li key={e.id} className="border-b border-rule">
                     <Link href={`/evenements/${e.slug}`} className="group block py-3 hover:bg-wash">
                       <span className="cote block">{dateFmt.format(new Date(e.date_debut))}</span>
@@ -195,26 +186,22 @@ export default async function HomePage() {
               ))}
             </ol>
           </section>
+          <section aria-labelledby="explore-title">
+            <h2 id="explore-title" className="field-label text-muted-foreground">{h.explore}</h2>
+            <ul className="mt-3 border-t border-rule">
+              {([["/statistiques", h.exploreLinks.stats], ["/questions", h.exploreLinks.ask], ["/thematiques", h.exploreLinks.themes], ["/directeur", h.exploreLinks.director]] as const).map(([href, label]) => (
+                <li key={href} className="border-b border-rule">
+                  <Link href={href} className="group flex items-center justify-between py-3 text-sm font-bold hover:bg-wash">
+                    <span className="group-hover:underline">{label}</span>
+                    <ArrowRight aria-hidden className="size-4 text-brand-ink" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </aside>
       </div>
 
-      {d && (d.mot_du_directeur || d.biographie) && (
-        <section aria-labelledby="director-title" className="grid gap-6 border-t-2 border-foreground pt-8 sm:grid-cols-[8rem_1fr]">
-          <Avatar className="size-32">
-            {d.photo && <AvatarImage src={mediaUrl(d.photo)} alt="" />}
-            <AvatarFallback className="font-display bg-wash text-3xl font-medium text-brand-ink">{initials(d.prenom, d.nom)}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <h2 id="director-title" className="field-label text-muted-foreground">{h.director}</h2>
-            <p className="mt-3 max-w-[70ch] text-lg leading-relaxed">{excerpt(d.mot_du_directeur || d.biographie || "")}</p>
-            <p className="mt-3 text-sm">
-              <span className="font-bold">{d.prenom} {d.nom.toUpperCase()}</span>
-              <span className="text-muted-foreground"> · {d.grade_label}</span>
-            </p>
-            <Link href="/directeur" className="mt-3 inline-block text-sm text-brand-ink hover:underline">{h.readMore}</Link>
-          </div>
-        </section>
-      )}
     </div>
   );
 }

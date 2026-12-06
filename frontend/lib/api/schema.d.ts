@@ -139,6 +139,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/mot-de-passe/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Any signed-in user changes their own password; the session stays open. */
+        post: operations["auth_mot_de_passe_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/password-reset/": {
         parameters: {
             query?: never;
@@ -355,6 +372,26 @@ export interface paths {
         put?: never;
         /** @description Documents (§29). Every read goes through `visible_documents(user)`. */
         post: operations["documents_reprocess_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/resume-genere/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Abstract drafted from the document's text (local model, checked; else extractive).
+         *     Not saved: the verification screen fills the field and the user decides.
+         */
+        post: operations["documents_resume_genere_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -636,10 +673,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         get: operations["gestion_comptes_list"];
         put?: never;
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         post: operations["gestion_comptes_create"];
         delete?: never;
         options?: never;
@@ -654,16 +697,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         get: operations["gestion_comptes_retrieve"];
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         put: operations["gestion_comptes_update"];
         post?: never;
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         delete: operations["gestion_comptes_destroy"];
         options?: never;
         head?: never;
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         patch: operations["gestion_comptes_partial_update"];
         trace?: never;
     };
@@ -676,7 +731,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Super-admin manages accounts (§4.2). New accounts get an invitation e-mail. */
+        /**
+         * @description Accounts (§4.2). New accounts get an invitation e-mail. Admins see and manage only
+         *     researcher and member accounts; only the super-admin deletes accounts.
+         */
         post: operations["gestion_comptes_renvoyer_invitation_create"];
         delete?: never;
         options?: never;
@@ -952,6 +1010,26 @@ export interface paths {
         patch: operations["gestion_publications_partial_update"];
         trace?: never;
     };
+    "/api/gestion/publications/{id}/corriger/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description An author reopens their validated publication as a draft to fix it; an admin
+         *     validates it again. Locked publications (closed campaign) stay locked.
+         */
+        post: operations["gestion_publications_corriger_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gestion/publications/{id}/rejeter/": {
         parameters: {
             query?: never;
@@ -966,6 +1044,23 @@ export interface paths {
          *     editable only while in draft (brouillon → soumis → validé, §4.3.3).
          */
         post: operations["gestion_publications_rejeter_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gestion/publications/{id}/resume-genere/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Abstract drafted from the publication's full-text document. Not saved. */
+        post: operations["gestion_publications_resume_genere_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2189,6 +2284,8 @@ export interface components {
         ActualiteTypeEnum: "publication" | "evenement" | "document" | "soutenance";
         AskRequestRequest: {
             question: string;
+            /** @description Earlier exchanges of this conversation, oldest first (kept in the browser). */
+            historique?: components["schemas"]["AskTurnRequest"][];
         };
         AskResponse: {
             statut: components["schemas"]["AskResponseStatutEnum"];
@@ -2211,6 +2308,10 @@ export interface components {
             /** Format: double */
             similarite: number;
             extrait: string;
+        };
+        AskTurnRequest: {
+            question: string;
+            reponse: string;
         };
         AuditLog: {
             readonly id: number;
@@ -2499,9 +2600,19 @@ export interface components {
             theses_en_cours: number;
             theses_en_depassement: components["schemas"]["DashboardItem"][];
             a_valider: components["schemas"]["DashboardItem"][];
-            mes_brouillons: components["schemas"]["DashboardItem"][];
+            mes_elements: components["schemas"]["DashboardItem"][];
+            mes_compteurs: {
+                [key: string]: number;
+            };
+            campagne: components["schemas"]["DashboardCampagne"] | null;
             evenements_a_venir: components["schemas"]["DashboardItem"][];
             dernieres_modifications: components["schemas"]["DashboardItem"][];
+        };
+        DashboardCampagne: {
+            annee: number;
+            statut: string;
+            statut_label: string;
+            date_echeance: string;
         };
         DashboardItem: {
             id: number;
@@ -2509,6 +2620,8 @@ export interface components {
             statut: string;
             date: string;
             detail: string;
+            type: string;
+            lien: string;
         };
         DocumentAuteur: {
             ordre?: number;
@@ -3067,6 +3180,12 @@ export interface components {
             /** Format: date-time */
             fin?: string | null;
         };
+        /**
+         * @description * `fr` - fr
+         *     * `en` - en
+         * @enum {string}
+         */
+        LangueEnum: "fr" | "en";
         LigneBudget: {
             readonly rubrique: components["schemas"]["RubriqueEnum"];
             readonly rubrique_label: string;
@@ -3578,6 +3697,10 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Venue"][];
         };
+        PasswordChangeRequest: {
+            ancien: string;
+            nouveau: string;
+        };
         PasswordResetConfirmRequest: {
             uid: string;
             token: string;
@@ -3987,6 +4110,8 @@ export interface components {
             institution?: string;
             indexation?: components["schemas"]["IndexationEnum"] | components["schemas"]["BlankEnum"];
             readonly mots_cles: string[];
+            /** @description Public full-text document of this publication, if any. */
+            readonly document: number | null;
         };
         PublicationList: {
             readonly id: number;
@@ -4064,6 +4189,8 @@ export interface components {
             readonly cree_le: string;
             /** Format: date-time */
             readonly modifie_le: string;
+            /** @description Full-text document linked to this publication that the user can see. */
+            readonly document: number | null;
         };
         PublicationWriteRequest: {
             type: components["schemas"]["PublicationTypeEnum"];
@@ -4128,6 +4255,35 @@ export interface components {
             readonly bilan_propose: string;
             readonly thematiques_proposees: string;
         };
+        ResumeDemandeRequest: {
+            /**
+             * @description Omitted: the document's own language.
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue?: components["schemas"]["LangueEnum"];
+        };
+        ResumeGenere: {
+            texte: string;
+            /**
+             * @description modele: drafted by the local model and checked against the text; extractif: the document's most central sentences; aucun: no text.
+             *
+             *     * `modele` - modele
+             *     * `extractif` - extractif
+             *     * `aucun` - aucun
+             */
+            source: components["schemas"]["ResumeGenereSourceEnum"];
+            /** @description Language of `texte` (extractive keeps the document's). */
+            langue: string;
+        };
+        /**
+         * @description * `modele` - modele
+         *     * `extractif` - extractif
+         *     * `aucun` - aucun
+         * @enum {string}
+         */
+        ResumeGenereSourceEnum: "modele" | "extractif" | "aucun";
         /**
          * @description * `SUPER_ADMIN` - Super-administrateur
          *     * `ADMIN` - Administrateur
@@ -4156,6 +4312,8 @@ export interface components {
             score: number;
             titre_html: string;
             extrait: components["schemas"]["Extrait"] | null;
+            /** @description Hybrid: found by meaning only, below the bar for word matches; listed after them. */
+            apparente: boolean;
             pourquoi: components["schemas"]["Pourquoi"];
         };
         SearchResponse: {
@@ -4302,11 +4460,18 @@ export interface components {
         TotpCodeRequest: {
             code: string;
         };
+        TotpEnabled: {
+            me: components["schemas"]["Me"];
+            /** @description One-time recovery codes, shown once. */
+            codes_secours: string[];
+        };
         TotpSetup: {
             /** @description Base32 key to type into the authenticator app. */
             secret: string;
             /** @description otpauth:// link (QR code content). */
             uri: string;
+            /** @description The same link as an SVG QR code (data: URI). */
+            qr: string;
         };
         /**
          * @description * `EXTRACTION` - Extraction du texte
@@ -4473,7 +4638,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Me"];
+                    "application/json": components["schemas"]["TotpEnabled"];
                 };
             };
         };
@@ -4599,6 +4764,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+        };
+    };
+    auth_mot_de_passe_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordChangeRequest"];
+                "multipart/form-data": components["schemas"]["PasswordChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5050,6 +5239,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentEdit"];
+                };
+            };
+        };
+    };
+    documents_resume_genere_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) document. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResumeDemandeRequest"];
+                "multipart/form-data": components["schemas"]["ResumeDemandeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResumeDemandeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeGenere"];
                 };
             };
         };
@@ -5603,20 +5820,12 @@ export interface operations {
     gestion_comptes_list: {
         parameters: {
             query?: {
-                is_active?: boolean;
                 /** @description Quel champ utiliser pour classer les résultats. */
                 ordering?: string;
                 /** @description Un numéro de page de l'ensemble des résultats. */
                 page?: number;
                 /** @description Nombre de résultats à retourner par page. */
                 page_size?: number;
-                /**
-                 * @description * `SUPER_ADMIN` - Super-administrateur
-                 *     * `ADMIN` - Administrateur
-                 *     * `CHERCHEUR` - Chercheur
-                 *     * `MEMBRE` - Membre (visiteur authentifié)
-                 */
-                role?: "ADMIN" | "CHERCHEUR" | "MEMBRE" | "SUPER_ADMIN";
                 /** @description Un terme de recherche. */
                 search?: string;
             };
@@ -5666,8 +5875,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -5688,8 +5896,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -5716,8 +5923,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -5737,8 +5943,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -5765,8 +5970,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Un(une) valeur entière unique identifiant ce(cette) utilisateur. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -6100,6 +6304,7 @@ export interface operations {
                 depuis?: string;
                 entity?: string;
                 jusqu?: string;
+                masquer_lectures?: boolean;
                 /** @description Quel champ utiliser pour classer les résultats. */
                 ordering?: string;
                 /** @description Un numéro de page de l'ensemble des résultats. */
@@ -6631,6 +6836,28 @@ export interface operations {
             };
         };
     };
+    gestion_publications_corriger_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationWrite"];
+                };
+            };
+        };
+    };
     gestion_publications_rejeter_create: {
         parameters: {
             query?: never;
@@ -6656,6 +6883,27 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicationWrite"];
                 };
+            };
+        };
+    };
+    gestion_publications_resume_genere_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un(une) valeur entière unique identifiant ce(cette) publication. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7007,6 +7255,7 @@ export interface operations {
                 axe?: string;
                 classement?: string;
                 featured?: boolean;
+                id?: number;
                 /** @description Quel champ utiliser pour classer les résultats. */
                 ordering?: string;
                 /** @description Un numéro de page de l'ensemble des résultats. */

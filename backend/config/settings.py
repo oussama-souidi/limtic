@@ -183,6 +183,9 @@ EMBEDDING_MODEL = env("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 SEARCH_DEFAULT_MODE = env("SEARCH_DEFAULT_MODE", "hybrid")  # lexical | semantic | hybrid
 SEARCH_SEMANTIC_MIN_SIM = float(env("SEARCH_SEMANTIC_MIN_SIM", 0.82))  # calibrated in eval/
 SEARCH_RRF_K = 60
+# Hybrid mode: when the words matched something, a meaning-only hit must be clearly close to
+# join the list; below this it is noise (e5-small puts unrelated texts around 0.82-0.83).
+SEARCH_HYBRID_EXTRA_MIN_SIM = float(env("SEARCH_HYBRID_EXTRA_MIN_SIM", 0.84))
 AUTO_SUMMARY_ENABLED = True
 # Questions-réponses (§26.7): a local model served by Ollama (compose profile "llm").
 # Empty LLM_URL, or the model down: the endpoint returns the passages without generating.

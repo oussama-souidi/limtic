@@ -123,7 +123,7 @@ class MembreAdminViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
     serializer_class = MembreAdminSerializer
     filterset_class = MembreAdminFilter
     search_fields = ["nom", "prenom", "email", "specialite"]
-    ordering_fields = ["nom", "categorie", "date_entree", "modifie_le"]
+    ordering_fields = ["nom", "categorie", "grade", "date_entree", "modifie_le"]
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     def get_queryset(self):
@@ -233,7 +233,10 @@ class EncadrementViewSet(AuditedViewSetMixin, viewsets.ModelViewSet):
         if getattr(self, "swagger_fake_view", False):
             return qs.none()
         user = self.request.user
-        return qs if user.is_admin else qs.filter(encadrants=user.membre_id).distinct()
+        if user.is_admin:
+            return qs
+        # No member record: no supervisions (encadrants=None would match unsupervised rows).
+        return qs.filter(encadrants=user.membre_id).distinct() if user.membre_id else qs.none()
 
     def perform_update(self, serializer):
         was = serializer.instance.statut

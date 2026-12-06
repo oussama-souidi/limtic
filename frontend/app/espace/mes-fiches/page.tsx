@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UrlTabs } from "@/components/site/url-tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { FicheTab } from "@/components/espace/rapport/fiche-tab";
 import { KINDS } from "@/components/espace/rapport/kinds";
@@ -25,17 +26,20 @@ export default function MesFichesPage() {
       {data && open.length === 0 && <p className="text-sm text-muted-foreground">{r.mine.none}</p>}
       {open.map((c) => (
         <section key={c.annee} className="mb-8">
-          <h2 className="mb-2 font-medium">{r.mine.campaign(c.annee)}</h2>
-          <Tabs defaultValue={kinds[0].key}>
+          <h2 className="font-medium">{r.mine.campaign(c.annee)}</h2>
+          <p className="mb-3 text-sm text-brand-ink">
+            {r.mine.open(c.date_echeance ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(c.date_echeance)) : null)}
+          </p>
+          <UrlTabs defaultValue={kinds[0].key} values={kinds.map((k) => k.key)}>
             <TabsList className="flex-wrap">
               {kinds.map((k) => <TabsTrigger key={k.key} value={k.key}>{r.kinds[k.key]}</TabsTrigger>)}
             </TabsList>
             {kinds.map((k) => (
               <TabsContent key={k.key} value={k.key} className="pt-4">
-                <FicheTab endpoint={k.endpoint} annee={c.annee} fields={k.fields} columns={k.columns} membres={membres} />
+                <FicheTab endpoint={k.endpoint} annee={c.annee} fields={k.fields} columns={k.columns} membres={membres} empty={r.kindsEmpty[k.key]} />
               </TabsContent>
             ))}
-          </Tabs>
+          </UrlTabs>
         </section>
       ))}
     </div>
