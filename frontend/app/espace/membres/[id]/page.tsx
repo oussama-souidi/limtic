@@ -8,6 +8,7 @@ import { CheckboxField, CheckboxList, SelectField, TextAreaField, TextField, for
 import { EspaceTitle } from "@/components/espace/page-title";
 import { useArray } from "@/components/espace/use-list";
 import { get, send, type FieldErrors } from "@/lib/api/send";
+import { check, membreDatesSchema } from "@/lib/validate";
 import type { Schemas } from "@/lib/api/types";
 import { categories, categoryLabel, grades, memberStatuts } from "@/lib/labels";
 import { t } from "@/messages/fr";
@@ -31,10 +32,12 @@ export default function MembreFormPage() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setPending(true);
     const fd = new FormData(e.currentTarget);
     const photo = fd.get("photo") as File | null;
     const values = formValues(fd, { ints: ["etablissement"], bools: ["est_directeur"], lists: ["axes"], nullable: ["date_entree", "date_sortie"] });
+    const invalid = check(membreDatesSchema, values);
+    if (invalid) return setErrors(invalid);
+    setPending(true);
     if (!values.cin) delete values.cin;
     const url = isNew ? "/api/gestion/membres/" : `/api/gestion/membres/${id}/`;
     let r = await send<Membre>(url, isNew ? "POST" : "PATCH", values);

@@ -93,9 +93,11 @@ export default function VerifyPage() {
   const [newMot, setNewMot] = useState("");
   const [newAuteur, setNewAuteur] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await browserApi.GET("/api/documents/{id}/edition/", { params: { path: { id } } });
+    const { data, error } = await browserApi.GET("/api/documents/{id}/edition/", { params: { path: { id } } });
+    if (error) setLoadError((error as { detail?: string }).detail ?? t.common.states.error);
     if (data) {
       setDoc(data);
       setForm(toForm(data));
@@ -125,6 +127,7 @@ export default function VerifyPage() {
     };
   }, [id]);
 
+  if (loadError) return <p role="alert" className="text-destructive">{loadError}</p>;
   if (!doc || !form) return <p className="text-muted-foreground">{t.common.states.loading}</p>;
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm({ ...form, [key]: value });
   const conf = (doc.confiance ?? {}) as Record<string, unknown>;

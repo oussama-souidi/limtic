@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/site/page-header";
 import type { DocumentList } from "@/components/documents/types";
 import { UploadZone } from "@/components/documents/upload-zone";
 import { browserApi } from "@/lib/api/browser";
+import { useMe } from "@/lib/auth";
 import { t } from "@/messages/fr";
 
 const a = t.documents.admin;
@@ -24,6 +25,8 @@ function statusVariant(statut?: string) {
 
 export default function DocumentsAdminPage() {
   const [filters, setFilters] = useState<Filters>({ statut: "", type: "", annee: "", mine: false });
+  const me = useMe();
+  const isAdmin = me.role === "ADMIN" || me.role === "SUPER_ADMIN";
   const [docs, setDocs] = useState<DocumentList[] | null>(null);
 
   const load = useCallback(async () => {
@@ -114,9 +117,16 @@ export default function DocumentsAdminPage() {
                 <TableCell>{t.documents.visibility[d.visibilite ?? ""]}</TableCell>
                 <TableCell>{new Date(d.cree_le).toLocaleDateString("fr-FR")}</TableCell>
                 <TableCell className="text-right">
-                  <Link href={`/espace/documents/${d.id}/verifier`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                    {a.verify}
-                  </Link>
+                  {/* Published documents are locked for non-admins (can_edit): link to the public page. */}
+                  {d.statut === "PUBLIE" && !isAdmin ? (
+                    <Link href={`/documents/${d.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      {a.view}
+                    </Link>
+                  ) : (
+                    <Link href={`/espace/documents/${d.id}/verifier`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      {a.verify}
+                    </Link>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

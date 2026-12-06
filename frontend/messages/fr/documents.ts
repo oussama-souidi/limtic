@@ -132,6 +132,7 @@ export const documents = {
     },
     untitled: "(sans titre)",
     verify: "Vérifier",
+    view: "Voir",
     empty: "Aucun document.",
   },
   verify: {

@@ -3,7 +3,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { z } from "zod";
 import { send, type FieldErrors } from "@/lib/api/send";
+import { check } from "@/lib/validate";
 import { t } from "@/messages/fr";
 
 /** Side panel holding a create/edit form. The parent controls `open` and handles submit. */
@@ -60,7 +62,9 @@ export function useCrud<T extends { id: number }>(base: string, reload: () => vo
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
   const open = (row: T | "new") => { setErrors({}); setEditing(row); };
-  async function save(values: Record<string, unknown>) {
+  async function save(values: Record<string, unknown>, schema?: z.ZodType) {
+    const invalid = schema && check(schema, values);
+    if (invalid) { setErrors(invalid); return null; }
     setPending(true);
     const isNew = editing === "new";
     const r = await send<T>(isNew ? base : `${base}${(editing as T).id}/`, isNew ? "POST" : "PATCH", values);

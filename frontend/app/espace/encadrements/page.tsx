@@ -9,6 +9,7 @@ import { FormSheet, useCrud } from "@/components/espace/form-sheet";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { useList } from "@/components/espace/use-list";
 import { getAll } from "@/lib/api/send";
+import { encadrementSchema } from "@/lib/validate";
 import type { MembreLite, Schemas } from "@/lib/api/types";
 import { encadrementStatuts, encadrementTypes } from "@/lib/labels";
 import { t } from "@/messages/fr";
@@ -53,7 +54,7 @@ export default function EncadrementsPage() {
         title={row ? `${row.etudiant_detail.prenom} ${row.etudiant_detail.nom}` : s.newTitle}
         errors={crud.errors}
         pending={crud.pending}
-        onSubmit={(fd) => crud.save(formValues(fd, { ints: ["etudiant", "annee_premiere_inscription"], lists: ["encadrants"], nullable: ["date_soutenance"] }))}
+        onSubmit={(fd) => crud.save(formValues(fd, { ints: ["etudiant", "annee_premiere_inscription"], lists: ["encadrants"], nullable: ["date_soutenance"] }), encadrementSchema)}
         footer={row && <ConfirmButton label={t.espace.actions.delete} title={t.espace.actions.deleteTitle} onConfirm={() => crud.remove(row)} />}
       >
         <SelectField name="type" label={s.type} options={encadrementTypes} defaultValue={row?.type ?? type} onChange={setType} errors={crud.errors} />

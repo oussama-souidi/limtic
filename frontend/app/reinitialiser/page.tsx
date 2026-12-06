@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/espace/fields";
 import { send, type FieldErrors } from "@/lib/api/send";
+import { check, passwordSchema } from "@/lib/validate";
 import { t } from "@/messages/fr";
 
 function ResetForm() {
@@ -25,7 +26,8 @@ function ResetForm() {
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        if (fd.get("password") !== fd.get("password2")) return setErrors({ password2: p.mismatch });
+        const invalid = check(passwordSchema, Object.fromEntries(fd));
+        if (invalid) return setErrors(invalid);
         const r = await send("/api/auth/password-reset/confirm/", "POST", {
           uid: sp.get("uid"), token: sp.get("token"), password: fd.get("password"),
         });

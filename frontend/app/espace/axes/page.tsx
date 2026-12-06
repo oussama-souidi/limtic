@@ -9,6 +9,7 @@ import { FormSheet, useCrud } from "@/components/espace/form-sheet";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { useArray } from "@/components/espace/use-list";
 import { getAll } from "@/lib/api/send";
+import { axeSchema } from "@/lib/validate";
 import type { MembreLite, Schemas } from "@/lib/api/types";
 import { t } from "@/messages/fr";
 
@@ -42,7 +43,7 @@ export default function AxesAdminPage() {
         title={row?.intitule ?? a.newTitle}
         errors={crud.errors}
         pending={crud.pending}
-        onSubmit={(fd) => crud.save(formValues(fd, { ints: ["ordre"], bools: ["actif"], lists: ["responsables", "membres"] }))}
+        onSubmit={(fd) => crud.save(formValues(fd, { ints: ["ordre"], bools: ["actif"], lists: ["responsables", "membres"] }), axeSchema)}
         footer={row && <ConfirmButton label={t.espace.actions.delete} title={t.espace.actions.deleteTitle} onConfirm={() => crud.remove(row)} />}
       >
         <TextField name="intitule" label={a.intitule} required defaultValue={row?.intitule} errors={crud.errors} />

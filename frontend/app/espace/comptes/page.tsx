@@ -10,6 +10,7 @@ import { FormSheet, useCrud } from "@/components/espace/form-sheet";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { useList } from "@/components/espace/use-list";
 import { getAll, send } from "@/lib/api/send";
+import { compteSchema } from "@/lib/validate";
 import type { MembreLite, Schemas } from "@/lib/api/types";
 import { roles } from "@/lib/labels";
 import { t } from "@/messages/fr";
@@ -57,7 +58,7 @@ export default function ComptesPage() {
         errors={crud.errors}
         pending={crud.pending}
         onSubmit={async (fd) => {
-          const created = await crud.save(formValues(fd, { ints: ["membre"], bools: ["is_active"] }));
+          const created = await crud.save(formValues(fd, { ints: ["membre"], bools: ["is_active"] }), compteSchema);
           if (created && !row) toast.success(t.espace.toast.invited);
         }}
         footer={row && (

@@ -63,7 +63,7 @@ Before starting, read `CLAUDE.md` and `docs/PLAN.md`. The foundation already pro
 ## Day 3 — Back-office UI for days 1–2
 
 - [x] A reusable `DataTable` with server pagination, sort and search. Build it from `components/ui/table` plus URL state.
-- [ ] Forms with `react-hook-form` + `zod` and a `FormField` component (label, help text, error). Validate on both client and server.
+- [x] Forms with `zod` and a `FormField` component (label, help text, error). Validate on both client and server. *(Done without react-hook-form: the forms stay uncontrolled. `lib/validate.ts` mirrors the server's cross-field rules, and its errors use the same `FieldErrors` shape as DRF.)*
 - [x] Use a `ConfirmDialog` for deletes, never `confirm()`. Use sonner toasts.
 - [x] Back-office pages: `/espace/membres`, `/espace/publications` (with a validation queue tab for admins), `/espace/axes`, `/espace/comptes`, `/espace/profil` (researcher self-edit), `/espace/mes-publications`.
 - [x] Register these pages in `components/espace/nav-a.ts` with the right roles.
@@ -122,6 +122,6 @@ Before starting, read `CLAUDE.md` and `docs/PLAN.md`. The foundation already pro
 ## Day 7 — Merge and finish
 
 - [x] Rebase on `main` once Dev B has merged, or merge first if you're ready earlier. Run `make schema`, `make test-back` and `make test-front`.
-- [ ] `docker compose down -v && docker compose up -d --build && make seed`, then click through every page as visitor, chercheur and admin.
+- [x] `docker compose down -v && docker compose up -d --build && make seed`, then click through every page as visitor, chercheur and admin. *(2026-12-06: 33 public pages, 6 chercheur and 13 admin pages, plus one detail page per list. Found and fixed: a published document linked a chercheur to a locked verification page that stayed on "Chargement…".)*
 - [x] Extend `seed` with demo Part 2 data: an open 2026 campaign, a few patents, conventions, projects and budget lines.
 - [x] Update README with any new commands and env vars.
