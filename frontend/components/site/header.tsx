@@ -6,6 +6,7 @@ import { t } from "@/messages/fr";
 import { IsiLogo, LimticLogo } from "./logo";
 import { navLinks } from "./nav-links";
 import { NavLink, NavTab } from "./nav-link";
+import { AccountMenu } from "./account-menu";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
@@ -21,9 +22,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-1">
           <IsiLogo className="mr-3 hidden h-10 md:block" />
           <ThemeToggle />
-          <Link href="/espace" prefetch={false} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            {t.common.nav.myspace}
-          </Link>
+          <AccountMenu />
           <Sheet>
             <SheetTrigger
               render={
