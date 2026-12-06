@@ -37,7 +37,8 @@ AFFILIATION_WORDS = re.compile(
 
 def normalize(text: str) -> str:
     """NFKC, then de-hyphenate words split across lines."""
-    text = unicodedata.normalize("NFKC", text)
+    # PostgreSQL text columns reject NUL; some PDF fonts emit it.
+    text = unicodedata.normalize("NFKC", text).replace("\x00", "")
     text = re.sub(r"(\w)-\n\s*(\w)", r"\1\2", text)
     return re.sub(r"[ \t]+", " ", text)
 
@@ -139,7 +140,7 @@ def extract_text(path) -> Extracted:
     year = None
     if m := YEAR_RE.search(meta.get("creationDate", "") or ""):
         year = int(m.group(1))
-    return Extracted(pages, biblio.strip(), pdf.page_count, (meta.get("title") or "").strip(), year)
+    return Extracted(pages, biblio.strip(), pdf.page_count, normalize(meta.get("title") or "").strip(), year)
 
 
 @dataclass
@@ -160,9 +161,14 @@ def _first_page_lines(path) -> list[tuple[str, float]]:
     out = []
     for block in pdf[0].get_text("dict")["blocks"]:
         for line in block.get("lines", []):
+            # Rotated margin text (e.g. the arXiv stamp) is never title or authors.
+            if abs(line["dir"][1]) > 0.1:
+                continue
             spans = [s for s in line["spans"] if s["text"].strip()]
             if spans:
                 text = normalize(" ".join(s["text"] for s in spans)).strip()
+                if not re.search(r"[^\W\d_]{2}", text):  # line numbers, page marks
+                    continue
                 out.append((text, max(s["size"] for s in spans)))
     return out
 

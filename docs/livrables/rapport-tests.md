@@ -17,7 +17,7 @@ Les tests backend tournent sur une vraie base PostgreSQL (ParadeDB), pas sur SQL
 
 | Suite | Résultat |
 |---|---|
-| pytest backend | **73 tests, 73 réussis, 0 échec** (≈ 28 s) |
+| pytest backend | **80 tests, 80 réussis, 0 échec** (≈ 30 s) |
 | ESLint | 0 erreur |
 | TypeScript (`tsc --noEmit`) | 0 erreur |
 | `next build` (production) | réussi |
@@ -33,6 +33,7 @@ Les tests backend tournent sur une vraie base PostgreSQL (ParadeDB), pas sur SQL
 | `test_documents_pipeline.py` | 9 | Téléversement réservé aux rôles autorisés ; contrôle du type réel (octets magiques) et de la taille ; pipeline complet (texte, métadonnées, passages, vecteurs) ; ordre de lecture sur deux colonnes ; PDF protégé ou corrompu → message clair ; nouvelle tentative puis reprise à l'étape échouée ; levée automatique de l'embargo ; vérification (la réponse renvoie les mots-clés et axes à jour), publication, retrait, téléchargement. |
 | `test_documents_search.py` | 14 | Opérateurs (ET, OU, SAUF, "expression", troncature*, champ:valeur) ; utilisation effective de l'index BM25 (plan EXPLAIN) ; pondération des champs ; accents et fautes de frappe ; extrait avec page et surlignage ; échappement HTML ; facettes et pagination ; journal des requêtes sans identité ; suggestions et « Vouliez-vous dire » ; thématiques ; mots vides et repli OU. |
 | `test_documents_nlp.py` | 9 | Recherche hybride (fusion RRF) et « Pourquoi ce résultat ? » ; recherche sémantique qui respecte SAUF et le seuil de similarité ; passage le plus proche (avec page), jamais pour un document « résumé seul » ; documents similaires par vecteurs, filtrés par visibilité ; résumé extractif, mots-clés automatiques et axe suggéré (non validé) ; repli lexical quand le NLP est désactivé. |
+| `test_documents_arxiv.py` | 7 | Pipeline complet sur six vrais articles arXiv (CC BY 4.0) : titre, premier auteur, nombre de pages, langue, résumé, passages ; le tampon arXiv vertical n'est jamais pris pour le titre ; page de garde sans titre → confiance non verte ; mots-clés et DOI d'auteur. Ces fichiers ont révélé deux défauts, corrigés : le tampon arXiv pris pour titre, et des octets NUL refusés par PostgreSQL. |
 | `test_documents_leak.py` | 6 | **Test de fuite bloquant** (voir § 5), dans les 3 modes de recherche. |
 | `test_events.py` | 1 | CRUD des événements, galerie, nettoyage du HTML (XSS). |
 | `test_contact.py` | 4 | Message enregistré et envoyé par courriel ; champ piège anti-robots ; limite de fréquence ; lecture réservée aux admins. |

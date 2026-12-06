@@ -54,7 +54,7 @@ The rule from §31.4 is a gate: ship the **lexical baseline and measure it** bef
 - [x] **M** Language detection per document and per passage.
 - [x] **S** Passages of 200–300 words with 15–20% overlap that never cross a section boundary. Each passage keeps its start and end pages.
 - [x] Status flow `TELEVERSE → EN_TRAITEMENT → A_VERIFIER | ECHEC`, with a clear error message for protected, corrupt or unreadable PDFs. Notify the uploader by e-mail when processing finishes (check Mailpit).
-- [ ] Tests with 5–6 small public-domain PDFs in `backend/apps/documents/tests/fixtures/`. arXiv papers are OK; **no** lab manuscripts.
+- [x] Tests with 5–6 small public-domain PDFs in `backend/tests/fixtures/pdfs/` (six CC BY 4.0 arXiv papers, credits in its README). arXiv papers are OK; **no** lab manuscripts.
 
 ## Day 3 — Lexical index and search API (RS-08, RS-09, RS-12)
 
