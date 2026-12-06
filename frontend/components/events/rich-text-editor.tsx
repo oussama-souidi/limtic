@@ -16,7 +16,7 @@ export function RichTextEditor({ value, onChange, label }: { value: string; onCh
       attributes: {
         "aria-label": label,
         class:
-          "min-h-40 rounded-b-lg border border-t-0 border-input bg-background p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:pl-3",
+          "min-h-40 border border-t-0 border-input bg-background p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:pl-3",
       },
     },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
@@ -32,7 +32,7 @@ export function RichTextEditor({ value, onChange, label }: { value: string; onCh
   ];
   return (
     <div>
-      <div role="toolbar" aria-label={label} className="flex gap-1 rounded-t-lg border border-input bg-muted p-1">
+      <div role="toolbar" aria-label={label} className="flex gap-1 border border-input bg-muted p-1">
         {tools.map(({ label: l, icon: Icon, run, active }) => (
           <button
             key={l}

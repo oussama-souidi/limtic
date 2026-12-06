@@ -203,7 +203,7 @@ export default function VerifyPage() {
         {(doc.statut === "TELEVERSE" || doc.statut === "EN_TRAITEMENT") && <span className="text-muted-foreground">{v.processing}</span>}
       </div>
       {doc.doublons.length > 0 && (
-        <div className="rounded-lg border border-warning p-3 text-sm">
+        <div className="border-l-4 border-warning bg-warning/5 p-3 text-sm">
           <p className="font-medium">{v.duplicates}</p>
           <ul>
             {doc.doublons.map((d) => (

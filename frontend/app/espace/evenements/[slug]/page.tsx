@@ -244,7 +244,7 @@ export default function EventEditPage() {
               <input type="file" accept="image/*" onChange={(e) => uploadFile("image", e.target.files?.[0])} />
               {ev.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- media served by Caddy
-                <img src={mediaUrl(ev.image)} alt="" className="mt-2 h-24 w-36 rounded object-cover" />
+                <img src={mediaUrl(ev.image)} alt="" className="mt-2 h-24 w-36 object-cover" />
               )}
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium">
@@ -278,7 +278,7 @@ export default function EventEditPage() {
                   className="flex cursor-move flex-col gap-1 rounded-lg border p-2"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- media served by Caddy */}
-                  <img src={mediaUrl(p.image)} alt={p.legende || ""} className="aspect-[4/3] w-full rounded object-cover" />
+                  <img src={mediaUrl(p.image)} alt={p.legende || ""} className="aspect-[4/3] w-full object-cover" />
                   <Input aria-label={a.caption} placeholder={a.caption} defaultValue={p.legende ?? ""} onBlur={(e) => caption(p.id, e.target.value)} />
                   <div className="flex justify-between">
                     <Button type="button" variant="ghost" size="icon-sm" aria-label={a.moveUp} onClick={() => move(i, i - 1)}>

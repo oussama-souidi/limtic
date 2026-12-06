@@ -79,7 +79,7 @@ export function FormsTab({ annee, membres, readOnly, onSaved }: { annee: number;
               <Label htmlFor="bilan">{r.resume.bilan}</Label>
               <Textarea id="bilan" rows={4} maxLength={500} value={resume.bilan ?? ""} onChange={(e) => setResume({ ...resume, bilan: e.target.value })} aria-invalid={errors.bilan ? true : undefined} />
               <Counter value={resume.bilan ?? ""} />
-              <p className="rounded bg-muted p-2 text-xs text-muted-foreground">{r.resume.proposal} : {resume.bilan_propose}</p>
+              <p className="bg-wash p-2 text-xs text-muted-foreground">{r.resume.proposal} : {resume.bilan_propose}</p>
               <Button type="button" variant="link" className="self-start px-0" onClick={() => setResume({ ...resume, bilan: resume.bilan_propose })}>{r.resume.useProposal}</Button>
             </div>
             <div><Button type="submit">{t.espace.actions.save}</Button></div>
@@ -91,7 +91,7 @@ export function FormsTab({ annee, membres, readOnly, onSaved }: { annee: number;
         <form onSubmit={(e) => { e.preventDefault(); save(`/api/report/${annee}/budget/`, "PUT", budget, setBudget); }}>
           <h2 className="mb-3 text-lg font-semibold">{r.budget.title}</h2>
           <fieldset disabled={readOnly}>
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto border-t-2 border-foreground">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 text-left"><tr><th className="p-2">{r.budget.rubrique}</th><th className="p-2">{r.budget.dispo}</th><th className="p-2">{r.budget.engages}</th><th className="p-2 text-right">{r.budget.reliquat}</th></tr></thead>
                 <tbody>

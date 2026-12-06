@@ -46,7 +46,7 @@ export function VersionsTab({ annee, closed }: { annee: number; closed: boolean 
   return (
     <div className="flex flex-col gap-8">
       {superAdmin && (
-        <form onSubmit={generate} className="flex flex-col gap-3 rounded-lg border p-4">
+        <form onSubmit={generate} className="flex flex-col gap-3 bg-wash p-4">
           <h2 className="text-lg font-semibold">{v.generate}</h2>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="final" disabled={!closed} className="mt-0.5 size-4 accent-primary" /><span>{v.final}<span className="block text-xs text-muted-foreground">{v.finalHelp}</span></span></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="avec_cin" className="size-4 accent-primary" />{v.withCin}</label>
@@ -56,12 +56,12 @@ export function VersionsTab({ annee, closed }: { annee: number; closed: boolean 
       )}
       <section>
         {data?.length === 0 && <p className="text-muted-foreground">{v.none}</p>}
-        <ul className="flex flex-col gap-3">
+        <ul className="border-t border-rule">
           {data?.map((r) => (
-            <li key={r.id} className="rounded-lg border p-4">
+            <li key={r.id} className="border-b border-rule py-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="font-semibold">v{r.version}</span>
-                <span className={r.nature === "FINALE" ? "text-success" : "text-warning"}>{r.nature === "FINALE" ? v.final : "Provisoire"}</span>
+                <span className={r.nature === "FINALE" ? "text-success" : "text-warning"}>{r.nature === "FINALE" ? v.final : v.provisional}</span>
                 {r.avec_cin && <span className="text-xs text-destructive">{v.cin}</span>}
                 {r.remplace && <span className="text-xs text-muted-foreground">({v.replaced})</span>}
                 <span className="text-sm text-muted-foreground">{dt.format(new Date(r.genere_le))} · {r.genere_par_email}</span>

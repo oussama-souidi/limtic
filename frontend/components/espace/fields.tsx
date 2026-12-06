@@ -96,7 +96,7 @@ export function CheckboxList({ name, label, options, defaultValue = [], errors }
       <legend className="mb-1.5 text-sm font-medium">{label}</legend>
       <div className="max-h-48 overflow-y-auto rounded-lg border p-2">
         {options.map(([v, l]) => (
-          <label key={v} className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted">
+          <label key={v} className="flex items-center gap-2 px-1 py-1 text-sm hover:bg-wash">
             <input type="checkbox" name={name} value={v} defaultChecked={defaultValue.includes(v)} className="size-4 accent-primary" />
             {l}
           </label>

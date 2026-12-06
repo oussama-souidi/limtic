@@ -258,7 +258,7 @@ Flat. Depth comes from rules and fills, never from shadows: a black rule under a
 
 ## Shapes
 
-Square corners (`--radius: 0`), so every radius utility in the build resolves to 0. The one curve is the 3px top corners of a guide tab (`tab-top`), which make it read as an index tab on a drawer. Stamps, buttons, inputs, avatars and member portraits are square. Borders are 1px hairlines by default; frames that must be read as one object (the query bar, the stamps) use 2px. Border style carries meaning on status stamps: dashed, solid, double.
+Square corners (`--radius: 0`), so every token-based radius utility (`rounded-sm` to `rounded-4xl`) resolves to 0. Bare `rounded` does not: Tailwind maps it to a fixed 0.25rem, so it is not used anywhere. The one curve is the 3px top corners of a guide tab (`tab-top`), which make it read as an index tab on a drawer. Stamps, buttons, inputs, avatars and member portraits are square. Borders are 1px hairlines by default; frames that must be read as one object (the query bar, the stamps) use 2px. Border style carries meaning on status stamps: dashed, solid, double.
 
 ## Components
 
@@ -314,6 +314,7 @@ An authority record: a 64px square grayscale portrait (in colour on hover, initi
 ### Don't:
 - **Don't** set text in logo green on paper or wash.
 - **Don't** use shadows, rounded cards, or boxed card containers; rule the records instead.
+- **Don't** box a back-office panel in a border: group a form area on `wash`, list items on rules, and mark alerts with a 4px left rule in their state colour.
 - **Don't** use pill-shaped badges or rounded-full chips.
 - **Don't** bring back the old blue accent or any second accent hue.
 - **Don't** set prose or headings in Red Hat Mono.

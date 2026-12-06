@@ -37,7 +37,7 @@ export function AuthorsEditor({
           const m = a.membre ? byId.get(a.membre) : undefined;
           const label = m ? `${m.prenom} ${m.nom}` : a.nom_externe;
           return (
-            <li key={`${a.membre ?? a.nom_externe}-${i}`} className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm">
+            <li key={`${a.membre ?? a.nom_externe}-${i}`} className="flex items-center gap-2 border-b border-rule py-1.5 text-sm">
               <span className="w-5 text-muted-foreground">{i + 1}.</span>
               <span className="flex-1">
                 {label} {m && <span className="text-xs text-brand-ink">(LIMTIC)</span>}

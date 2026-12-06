@@ -20,7 +20,7 @@ export function OverviewTab({ annee, version }: { annee: number; version: number
     <div className="grid gap-8 lg:grid-cols-2">
       <section>
         <h2 className="mb-3 text-lg font-semibold">{r.summary}</h2>
-        <div className="rounded-lg border">
+        <div className="border-t-2 border-foreground">
           <Table>
             <TableHeader><TableRow><TableHead>{r.rubrique}</TableHead><TableHead className="text-right">{r.value}</TableHead></TableRow></TableHeader>
             <TableBody>
@@ -39,12 +39,12 @@ export function OverviewTab({ annee, version }: { annee: number; version: number
         <div>
           <h3 className="mb-2 flex items-center gap-2 font-sans font-medium text-destructive"><XCircle className="size-4" /> {r.blocking} ({checks?.bloquants.length ?? "…"})</h3>
           {checks?.bloquants.length === 0 && <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="size-4" /> {r.noBlocking}</p>}
-          <ul className="flex flex-col gap-1 text-sm">{checks?.bloquants.map((c, i) => <li key={i} className="rounded border border-destructive/30 bg-destructive/5 px-3 py-1.5"><span className="mr-2 font-mono text-xs">{c.code}</span>{c.message}</li>)}</ul>
+          <ul className="flex flex-col gap-1 text-sm">{checks?.bloquants.map((c, i) => <li key={i} className="border-l-4 border-destructive bg-destructive/5 px-3 py-1.5"><span className="mr-2 font-mono text-xs">{c.code}</span>{c.message}</li>)}</ul>
         </div>
         <div>
           <h3 className="mb-2 flex items-center gap-2 font-sans font-medium text-warning"><AlertTriangle className="size-4" /> {r.warnings} ({checks?.avertissements.length ?? "…"})</h3>
           {checks?.avertissements.length === 0 && <p className="text-sm text-muted-foreground">{r.noWarnings}</p>}
-          <ul className="flex flex-col gap-1 text-sm">{checks?.avertissements.map((c, i) => <li key={i} className="rounded border border-warning/30 bg-warning/5 px-3 py-1.5"><span className="mr-2 font-mono text-xs">{c.code}</span>{c.message}</li>)}</ul>
+          <ul className="flex flex-col gap-1 text-sm">{checks?.avertissements.map((c, i) => <li key={i} className="border-l-4 border-warning bg-warning/5 px-3 py-1.5"><span className="mr-2 font-mono text-xs">{c.code}</span>{c.message}</li>)}</ul>
         </div>
       </section>
     </div>

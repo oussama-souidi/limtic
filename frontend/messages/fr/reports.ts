@@ -117,6 +117,7 @@ export const reports = {
   versions: {
     generate: "Générer un rapport",
     final: "Version finale",
+    provisional: "Provisoire",
     finalHelp: "Uniquement campagne clôturée et sans contrôle bloquant.",
     withCin: "Inclure les numéros de CIN",
     withSubmitted: "Inclure les fiches soumises (provisoire)",

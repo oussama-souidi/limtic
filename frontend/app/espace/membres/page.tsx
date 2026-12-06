@@ -56,7 +56,7 @@ export default function MembresPage() {
         </Link>
       </EspaceTitle>
       {report && (
-        <details open className="mb-4 rounded-lg border p-3 text-sm">
+        <details open className="mb-4 bg-wash p-3 text-sm">
           <summary className="cursor-pointer font-medium">{m.importReport}</summary>
           <ul className="mt-2 max-h-48 overflow-y-auto">
             {report.map((r) => (

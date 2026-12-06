@@ -49,9 +49,9 @@ export default function MessagesPage() {
       ) : messages.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">{a.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="border-t border-rule">
           {messages.map((m) => (
-            <li key={m.id} className={`rounded-lg border p-4 ${m.lu ? "" : "border-primary"}`}>
+            <li key={m.id} className={`border-b border-rule py-4 ${m.lu ? "" : "border-l-4 border-l-brand pl-3"}`}>
               <details onToggle={(e) => (e.currentTarget.open && !m.lu ? setRead(m, true) : undefined)}>
                 <summary className="flex cursor-pointer flex-wrap items-center gap-2">
                   {!m.lu && <Badge>{a.unread}</Badge>}

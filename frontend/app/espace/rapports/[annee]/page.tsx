@@ -45,7 +45,7 @@ export default function CampagnePage() {
   return (
     <div>
       <EspaceTitle title={`${r.title} ${annee}`} back="/espace/rapports">
-        <span className="self-center rounded bg-muted px-2 py-1 text-sm">{r.statut[c.statut ?? "PREPARATION"]}</span>
+        <span className="field-label self-center border border-foreground px-2 py-1">{r.statut[c.statut ?? "PREPARATION"]}</span>
         {superAdmin && r.nextStep[c.statut ?? "PREPARATION"].map(([to, label]) => (
           <ConfirmButton key={to} label={label} variant="outline" title={label}
             description={to === "CLOTUREE" ? r.closeWarning : closed ? r.reopenWarning : undefined}
@@ -113,7 +113,7 @@ function Rules() {
         {
           header: c.value,
           cell: (x) => me.role === "SUPER_ADMIN" ? (
-            <input aria-label={`${x.table} ${x.cle}`} defaultValue={x.valeur} className="h-8 w-32 rounded border border-input bg-background px-2"
+            <input aria-label={`${x.table} ${x.cle}`} defaultValue={x.valeur} className="h-8 w-32 border border-input bg-background px-2"
               onBlur={async (e) => { if (e.target.value !== x.valeur) { const r = await send(`/api/report/correspondances/${x.id}/`, "PATCH", { valeur: e.target.value }); if (r.ok) { toast.success(t.espace.toast.saved); reload(); } } }} />
           ) : x.valeur,
         },

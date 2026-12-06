@@ -40,7 +40,7 @@ export function PreviewTab({ annee }: { annee: number }) {
                   <h4 className="font-sans font-medium">{tb.numero} {tb.titre}</h4>
                   <a className={buttonVariants({ variant: "ghost", size: "sm" })} href={`/api/report/${annee}/tables/${tb.code}/csv/`} aria-label={`CSV ${tb.numero}`}><Download /> CSV</a>
                 </div>
-                <div className="mt-2 overflow-x-auto rounded border">
+                <div className="mt-2 overflow-x-auto border-y border-rule">
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50"><tr>{tb.colonnes.map(([k, l]) => <th key={k} scope="col" className="p-2 text-left font-medium">{l}</th>)}</tr></thead>
                     <tbody>

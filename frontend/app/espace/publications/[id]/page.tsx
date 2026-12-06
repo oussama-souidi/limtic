@@ -116,10 +116,10 @@ export default function PublicationFormPage() {
         {v?.statut === "BROUILLON" && <Button variant="outline" onClick={() => transition("soumettre")}>{admin ? t.espace.actions.validate : t.espace.actions.submit}</Button>}
         {admin && v?.statut === "SOUMIS" && <Button variant="outline" onClick={() => transition("valider")}>{t.espace.actions.validate}</Button>}
       </EspaceTitle>
-      {v?.motif_rejet && <p role="status" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{p.rejectedBecause(v.motif_rejet)}</p>}
+      {v?.motif_rejet && <p role="status" className="border-l-4 border-destructive bg-destructive/5 p-3 text-sm text-destructive">{p.rejectedBecause(v.motif_rejet)}</p>}
       {!admin && v?.statut === "BROUILLON" && <p className="text-sm text-muted-foreground">{p.submitHelp}</p>}
       {admin && v && (v.statut === "SOUMIS" || v.statut === "VALIDE") && (
-        <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
+        <div className="flex flex-wrap items-end gap-2 bg-wash p-3">
           <label className="flex flex-1 flex-col gap-1 text-sm">
             {p.rejectReason}
             <Input value={motif} onChange={(e) => setMotif(e.target.value)} className="h-9" />

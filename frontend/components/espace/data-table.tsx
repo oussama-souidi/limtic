@@ -58,7 +58,7 @@ export function DataTable<T extends { id?: number | string }>({
           {toolbar}
         </div>
       )}
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto border-t-2 border-foreground">
         <Table>
           <TableHeader>
             <TableRow>

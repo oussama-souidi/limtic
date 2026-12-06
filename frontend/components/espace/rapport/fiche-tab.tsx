@@ -115,7 +115,7 @@ export function FicheTab({
           })}
         </fieldset>
         {admin && row && (row.statut === "SOUMIS" || row.statut === "VALIDE") && (
-          <div className="flex items-end gap-2 rounded-lg border p-3">
+          <div className="flex items-end gap-2 bg-wash p-3">
             <label className="flex flex-1 flex-col gap-1 text-sm">
               {t.espace.publications.rejectReason}
               <input value={motif} onChange={(e) => setMotif(e.target.value)} className="h-9 rounded-lg border border-input bg-background px-2.5" />
