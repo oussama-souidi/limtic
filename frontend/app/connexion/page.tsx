@@ -47,7 +47,7 @@ function LoginForm() {
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? t.common.states.loading : l.submit}
       </Button>
-      <Link href="/mot-de-passe-oublie" className="text-center text-sm text-primary hover:underline">
+      <Link href="/mot-de-passe-oublie" className="text-center text-sm text-brand-ink hover:underline">
         {l.forgot}
       </Link>
     </form>

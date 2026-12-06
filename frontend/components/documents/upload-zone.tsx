@@ -89,13 +89,13 @@ export function UploadZone({ onDone }: { onDone: () => void }) {
           upload(e.dataTransfer.files);
         }}
         disabled={progress !== null}
-        className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-8 text-sm text-muted-foreground transition-colors hover:bg-muted ${over ? "border-primary bg-muted" : "border-border"}`}
+        className={`flex flex-col items-center gap-2 border-2 border-dashed p-8 text-sm text-muted-foreground transition-colors hover:bg-muted ${over ? "border-primary bg-muted" : "border-border"}`}
       >
         <Upload className="size-6" />
         <span className="font-medium text-foreground">{a.dropzone}</span>
         <span>{a.dropzoneHint}</span>
         {progress !== null && (
-          <span className="mt-2 h-2 w-full max-w-sm overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+          <span className="mt-2 h-2 w-full max-w-sm overflow-hidden bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
             <span className="block h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
           </span>
         )}

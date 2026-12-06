@@ -41,7 +41,7 @@ export default async function ResearcherPage({ params }: PageProps<"/chercheurs/
       <aside className="flex flex-col gap-5">
         <Avatar className="size-32">
           {m.photo && <AvatarImage src={mediaUrl(m.photo)} alt={`${m.prenom} ${m.nom}`} />}
-          <AvatarFallback className="bg-accent text-3xl text-accent-foreground">
+          <AvatarFallback className="font-display bg-wash text-3xl font-medium text-brand-ink">
             {initials(m.prenom, m.nom)}
           </AvatarFallback>
         </Avatar>
@@ -76,7 +76,7 @@ export default async function ResearcherPage({ params }: PageProps<"/chercheurs/
         {links.length > 0 && (
           <section aria-label={r.links} className="flex flex-col gap-1.5 text-sm">
             {links.map(([label, url]) => (
-              <a key={label} href={url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-primary hover:underline">
+              <a key={label} href={url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-brand-ink hover:underline">
                 <ExternalLink className="size-4" /> {label}
               </a>
             ))}
@@ -123,7 +123,7 @@ function Supervision({ m }: { m: MembreDetail }) {
   return (
     <div className="flex flex-col gap-6 py-4">
       {own.map((e) => (
-        <div key={e.id} className="rounded-lg border p-4">
+        <div key={e.id} className="border-b border-rule py-4">
           <p className="font-medium">{e.sujet}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {r.supervisedBy}{" "}

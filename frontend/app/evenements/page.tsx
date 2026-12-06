@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/site/page-header";
+import { SectionHead } from "@/components/site/section-head";
 import type { Evenement } from "@/components/documents/types";
 import { formatDate } from "@/components/events/format";
 import { api } from "@/lib/api/server";
@@ -15,32 +14,33 @@ export const dynamic = "force-dynamic";
 
 function EventCard({ ev }: { ev: Evenement }) {
   return (
-    <article className="flex gap-4 rounded-xl border p-4">
-      {ev.image && (
-        // eslint-disable-next-line @next/next/no-img-element -- media served by Caddy
-        <img src={mediaUrl(ev.image)} alt="" className="hidden size-24 shrink-0 rounded-lg object-cover sm:block" />
-      )}
+    <article className="grid gap-x-6 gap-y-2 border-b border-rule py-5 md:grid-cols-[9.5rem_1fr_auto]">
+      <p className="cote">
+        {formatDate(ev.date_debut)}
+        <span className="block font-sans text-xs font-normal text-muted-foreground">{ev.type_label}</span>
+      </p>
       <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">{ev.type_label}</Badge>
-          <Badge variant="outline">{t.events.status[ev.statut]}</Badge>
-        </div>
-        <h3 className="font-medium">
-          <Link href={`/evenements/${ev.slug}`} className="text-primary hover:underline">
+        <h3 className="font-sans text-lg leading-snug font-bold tracking-normal">
+          <Link href={`/evenements/${ev.slug}`} className="hover:underline">
             {ev.titre}
           </Link>
         </h3>
-        <p className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <CalendarDays className="size-4" /> {formatDate(ev.date_debut)}
-          </span>
+        <p className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
           {ev.lieu && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-4" /> {ev.lieu}
+            <span>
+              <span className="field-label mr-1.5 text-foreground">{t.events.place}</span>
+              {ev.lieu}
             </span>
           )}
+          <span className="font-display border-2 border-input px-1.5 py-px text-[0.6875rem] leading-4 font-medium tracking-[0.08em] text-muted-foreground uppercase">
+            {t.events.status[ev.statut]}
+          </span>
         </p>
       </div>
+      {ev.image && (
+        // eslint-disable-next-line @next/next/no-img-element -- media served by Caddy
+        <img src={mediaUrl(ev.image)} alt="" className="hidden size-24 object-cover grayscale md:block" />
+      )}
     </article>
   );
 }
@@ -52,9 +52,9 @@ export default async function EventsPage() {
   ]);
   const e = t.events;
   const section = (title: string, list: Evenement[] | undefined, empty: string) => (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      {list?.length ? list.map((ev) => <EventCard key={ev.id} ev={ev} />) : <p className="text-muted-foreground">{empty}</p>}
+    <section>
+      <SectionHead title={title} />
+      {list?.length ? list.map((ev) => <EventCard key={ev.id} ev={ev} />) : <p className="border-b border-rule py-4 text-muted-foreground">{empty}</p>}
     </section>
   );
   return (

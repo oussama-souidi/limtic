@@ -40,7 +40,7 @@ export function RichTextEditor({ value, onChange, label }: { value: string; onCh
             onClick={run}
             aria-label={l}
             aria-pressed={active}
-            className={`rounded p-1.5 hover:bg-background ${active ? "bg-background text-primary" : "text-muted-foreground"}`}
+            className={`rounded p-1.5 hover:bg-background ${active ? "bg-background text-brand-ink" : "text-muted-foreground"}`}
           >
             <Icon className="size-4" />
           </button>

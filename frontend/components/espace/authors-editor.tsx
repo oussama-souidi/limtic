@@ -40,7 +40,7 @@ export function AuthorsEditor({
             <li key={`${a.membre ?? a.nom_externe}-${i}`} className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm">
               <span className="w-5 text-muted-foreground">{i + 1}.</span>
               <span className="flex-1">
-                {label} {m && <span className="text-xs text-primary">(LIMTIC)</span>}
+                {label} {m && <span className="text-xs text-brand-ink">(LIMTIC)</span>}
               </span>
               <Button type="button" variant="ghost" size="icon-sm" aria-label={`${p.moveUp} ${label}`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
               <Button type="button" variant="ghost" size="icon-sm" aria-label={`${p.moveDown} ${label}`} disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>

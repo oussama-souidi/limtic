@@ -15,7 +15,7 @@ function ResetForm() {
   if (done) {
     return (
       <p role="status" className="mt-6">
-        {p.done} <Link href="/connexion" className="text-primary hover:underline">{t.public.login.title}</Link>
+        {p.done} <Link href="/connexion" className="text-brand-ink hover:underline">{t.public.login.title}</Link>
       </p>
     );
   }

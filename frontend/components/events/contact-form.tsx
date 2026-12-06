@@ -28,7 +28,7 @@ export function ContactForm() {
     }
   }
 
-  if (sent) return <p role="status" className="rounded-lg border p-4">{f.sent}</p>;
+  if (sent) return <p role="status" className="border-2 border-brand bg-wash p-4">{f.sent}</p>;
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">

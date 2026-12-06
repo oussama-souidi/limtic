@@ -7,7 +7,22 @@ export const documents = {
     syntaxHelp:
       "Opérateurs : ET implicite, OR, - ou SAUF pour exclure, \"expression exacte\", troncature*, et les champs auteur:, annee:, type:, axe:, langue:.",
     mode: "Mode",
-    modes: { lexical: "Lexicale", semantic: "Sémantique (bientôt)", hybrid: "Hybride (bientôt)" },
+    modes: { lexical: "Lexicale", semantic: "Sémantique", hybrid: "Hybride" },
+    modeUsed: {
+      lexical: "Recherche lexicale (mots exacts).",
+      semantic: "Recherche sémantique : documents proches par le sens, même sans les mêmes mots ou dans une autre langue.",
+      hybrid: "Recherche hybride : mots exacts et sens combinés.",
+    } as Record<string, string>,
+    why: {
+      title: "Pourquoi ce résultat ?",
+      terms: "Termes trouvés",
+      noTerms: "Aucun terme exact : retrouvé par le sens.",
+      lexicalRank: (r: number) => `${r}ᵉ en recherche par mots`,
+      semanticRank: (r: number, sim: number) => `${r}ᵉ par le sens (similarité ${Math.round(sim * 100)} %)`,
+      shares: (lex: number, sem: number) =>
+        `Part du score : ${Math.round(lex * 100)} % mots, ${Math.round(sem * 100)} % sens`,
+    },
+    fromPassage: "Passage le plus proche",
     sort: "Tri",
     sorts: { relevance: "Pertinence", year: "Année (récent)", title: "Titre" },
     perPage: "Par page",

@@ -1,26 +1,30 @@
 import Link from "next/link";
 import { t } from "@/messages/fr";
+import { LogoMark } from "./logo";
 import { navLinks } from "./nav-links";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t bg-muted/40">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
-        <div className="md:col-span-2">
-          <p className="font-heading text-lg font-semibold">{t.common.labName}</p>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">{t.common.labFullName}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t.common.institution}</p>
+    <footer className="mx-auto mt-20 w-full max-w-6xl px-6">
+      <div className="grid gap-8 border-t border-foreground py-10 md:grid-cols-[1fr_2fr]">
+        <div className="flex items-start gap-3">
+          <LogoMark className="size-6" />
+          <div>
+            <p className="font-display text-lg leading-none font-medium lowercase">{t.common.labName}</p>
+            <p className="mt-2 max-w-sm text-sm text-muted-foreground">{t.common.labFullName}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t.common.institution}</p>
+          </div>
         </div>
-        <nav aria-label="Pied de page" className="flex flex-col gap-2 text-sm">
+        <nav aria-label="Pied de page" className="grid grid-cols-2 content-start gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
           {navLinks.map((l) => (
-            <Link key={l.href} href={l.href} className="text-muted-foreground hover:text-foreground">
+            <Link key={l.href} href={l.href} className="text-muted-foreground hover:text-foreground hover:underline">
               {l.label}
             </Link>
           ))}
         </nav>
       </div>
-      <p className="border-t py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {t.common.labName}. {t.common.footer.rights}
+      <p className="field-label border-t border-rule py-4 text-muted-foreground">
+        © {new Date().getFullYear()} {t.common.labName} · {t.common.footer.rights}
       </p>
     </footer>
   );

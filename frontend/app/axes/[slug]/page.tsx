@@ -40,7 +40,7 @@ export default async function AxePage({ params }: PageProps<"/axes/[slug]">) {
       <section aria-labelledby="pubs">
         <div className="flex items-baseline justify-between">
           <h2 id="pubs" className="text-xl font-semibold">{a.publications}</h2>
-          <Link href={`/publications?axe=${axe.slug}`} className="text-sm text-primary hover:underline">{a.seeAllPubs}</Link>
+          <Link href={`/publications?axe=${axe.slug}`} className="text-sm text-brand-ink hover:underline">{a.seeAllPubs}</Link>
         </div>
         <div className="divide-y">{pubs.data?.results.map((p) => <PublicationItem key={p.id} pub={p} />)}</div>
       </section>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/site/page-header";
+import { SectionHead } from "@/components/site/section-head";
 import { sessionHeaders } from "@/components/documents/session";
 import { api } from "@/lib/api/server";
 import { t } from "@/messages/fr";
@@ -14,43 +14,44 @@ export default async function ThemesPage() {
   const th = t.documents.themes;
   if (!data) return <p className="py-12 text-center text-muted-foreground">{t.common.states.error}</p>;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <PageHeader title={th.title} description={th.description} />
-      <div className="grid gap-4 md:grid-cols-2">
-        {data.axes.map((axe) => (
-          <Card key={axe.slug}>
-            <CardHeader>
-              <CardTitle>
+      <ol>
+        {data.axes.map((axe, i) => (
+          <li key={axe.slug} className="grid gap-x-6 gap-y-2 border-b border-rule py-6 md:grid-cols-[9.5rem_1fr]">
+            <p className="cote">
+              AX·{String(i + 1).padStart(2, "0")}
+              <span className="block font-sans text-xs font-normal text-muted-foreground">{th.documents(axe.nombre)}</span>
+            </p>
+            <div className="min-w-0">
+              <h2 className="font-sans text-xl font-bold tracking-normal">
                 <Link href={`/recherche?axe=${axe.slug}`} className="hover:underline">
                   {axe.intitule}
                 </Link>
-              </CardTitle>
-              <CardDescription>{th.documents(axe.nombre)}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
-              {axe.description && <p className="text-muted-foreground">{axe.description}</p>}
+              </h2>
+              {axe.description && <p className="mt-2 max-w-[65ch] text-muted-foreground">{axe.description}</p>}
               {axe.recents.length > 0 && (
-                <div>
-                  <h3 className="mb-1 font-medium">{th.recent}</h3>
-                  <ul className="flex flex-col gap-1">
+                <div className="mt-4">
+                  <h3 className="field-label text-muted-foreground">{th.recent}</h3>
+                  <ul className="mt-1">
                     {axe.recents.map((d) => (
-                      <li key={d.id}>
-                        <Link href={`/documents/${d.id}`} className="text-primary hover:underline">
+                      <li key={d.id} className="flex items-baseline gap-3 border-b border-rule py-1.5 text-sm last:border-0">
+                        <span className="cote w-10 shrink-0">{d.annee}</span>
+                        <Link href={`/documents/${d.id}`} className="hover:underline">
                           {d.titre}
-                        </Link>{" "}
-                        <span className="text-muted-foreground">{d.annee}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
       {data.mots_cles.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{th.keywords}</h2>
+        <section className="flex flex-col gap-4">
+          <SectionHead title={th.keywords} />
           <div className="flex flex-wrap gap-2">
             {data.mots_cles.map((m) => (
               <Badge key={m.libelle} variant="secondary" render={<Link href={`/recherche?q=${encodeURIComponent(`"${m.libelle}"`)}`} />}>

@@ -56,18 +56,19 @@ export default function PublicationsAdminPage() {
           {
             header: p.titre,
             cell: (r) => (
-              <div className="max-w-md">
+              <div className="max-w-[15rem] whitespace-normal sm:max-w-md">
                 <p className="font-medium">{r.titre}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {r.auteurs_detail.map((a) => (a.membre ? `${a.membre.prenom} ${a.membre.nom}` : a.nom_externe)).join(", ")}
                 </p>
                 {r.motif_rejet && <p className="text-xs text-destructive">{p.rejectedBecause(r.motif_rejet)}</p>}
+                <p className="mt-1 md:hidden"><StatusBadge statut={r.statut} /> <span className="ml-2 text-xs text-muted-foreground">{r.annee}</span></p>
               </div>
             ),
           },
           { header: p.type, cell: (r) => r.type_label, className: "hidden md:table-cell" },
-          { header: p.annee, cell: (r) => r.annee },
-          { header: t.espace.members.statut, cell: (r) => <StatusBadge statut={r.statut} /> },
+          { header: p.annee, cell: (r) => r.annee, className: "hidden md:table-cell" },
+          { header: t.espace.members.statut, cell: (r) => <StatusBadge statut={r.statut} />, className: "hidden md:table-cell" },
         ]}
       />
     </div>

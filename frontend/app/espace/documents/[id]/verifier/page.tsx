@@ -62,7 +62,7 @@ function Confidence({ level }: { level?: unknown }) {
   const color = key === "vert" ? "bg-success" : key === "orange" ? "bg-warning" : "bg-destructive";
   return (
     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-      <span className={`size-2.5 rounded-full ${color}`} aria-hidden />
+      <span className={`size-2.5 ${color}`} aria-hidden />
       {v.confidence[key] ?? key}
     </span>
   );
@@ -186,7 +186,7 @@ export default function VerifyPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={v.title} description={doc.titre || t.documents.admin.untitled}>
-        <Link href="/espace/documents" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+        <Link href="/espace/documents" className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
           <ArrowLeft className="size-4" /> {v.back}
         </Link>
       </PageHeader>
@@ -205,7 +205,7 @@ export default function VerifyPage() {
           <ul>
             {doc.doublons.map((d) => (
               <li key={d.id}>
-                <Link href={`/espace/documents/${d.id}/verifier`} className="text-primary hover:underline">
+                <Link href={`/espace/documents/${d.id}/verifier`} className="text-brand-ink hover:underline">
                   {d.titre}
                 </Link>{" "}
                 ({v.duplicateReason[d.motif] ?? d.motif})

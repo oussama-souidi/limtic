@@ -3,27 +3,21 @@ import { Menu } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { t } from "@/messages/fr";
+import { Wordmark } from "./logo";
 import { navLinks } from "./nav-links";
-import { NavLink } from "./nav-link";
+import { NavLink, NavTab } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" className="flex items-baseline gap-2" aria-label={t.common.nav.home}>
-          <span className="font-heading text-xl font-semibold text-primary">
-            {t.common.labName}
-          </span>
-          <span className="hidden text-xs text-muted-foreground lg:inline">ISI · UTM</span>
+    <header className="bg-background">
+      <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 pt-6 pb-4">
+        <Link href="/" aria-label={t.common.nav.home}>
+          <Wordmark name={t.common.labName} />
         </Link>
-        <nav aria-label="Navigation principale" className="hidden flex-1 gap-1 md:flex">
-          {navLinks.map((l) => (
-            <NavLink key={l.href} href={l.href}>
-              {l.label}
-            </NavLink>
-          ))}
-        </nav>
+        <p className="font-display hidden max-w-sm text-xs leading-snug text-muted-foreground lg:block">
+          {t.common.labFullName} · {t.common.institution}
+        </p>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           <Link href="/espace" prefetch={false} className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -33,7 +27,7 @@ export function Header() {
             <SheetTrigger
               render={
                 <button
-                  className={buttonVariants({ variant: "ghost", size: "icon", className: "md:hidden" })}
+                  className={buttonVariants({ variant: "ghost", size: "icon", className: "lg:hidden" })}
                   aria-label={t.common.nav.menu}
                 />
               }
@@ -41,8 +35,9 @@ export function Header() {
               <Menu />
             </SheetTrigger>
             <SheetContent side="right" className="p-6">
-              <SheetTitle>{t.common.labName}</SheetTitle>
-              <nav className="mt-4 flex flex-col gap-1">
+              <SheetTitle className="sr-only">{t.common.nav.menu}</SheetTitle>
+              <Wordmark name={t.common.labName} />
+              <nav aria-label="Navigation principale" className="mt-6 flex flex-col border-t border-rule">
                 {navLinks.map((l) => (
                   <NavLink key={l.href} href={l.href}>
                     {l.label}
@@ -52,6 +47,16 @@ export function Header() {
             </SheetContent>
           </Sheet>
         </div>
+      </div>
+      <div className="mx-auto max-w-6xl px-6">
+        <nav aria-label="Navigation principale" className="hidden items-end gap-1 lg:flex">
+          {navLinks.map((l) => (
+            <NavTab key={l.href} href={l.href}>
+              {l.label}
+            </NavTab>
+          ))}
+        </nav>
+        <div className="h-[3px] bg-brand" />
       </div>
     </header>
   );

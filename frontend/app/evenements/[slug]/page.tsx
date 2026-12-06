@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/evenements/[slug]
   return { title: ev?.titre ?? t.events.title };
 }
 
-const prose = "flex flex-col gap-3 leading-relaxed [&_a]:text-primary [&_a]:underline [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:pl-3";
+const prose = "flex flex-col gap-3 leading-relaxed [&_a]:text-brand-ink [&_a]:underline [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-l-2 [&_blockquote]:pl-3";
 
 export default async function EventPage({ params }: PageProps<"/evenements/[slug]">) {
   const ev = await getEvent((await params).slug);
@@ -26,7 +26,7 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
   const e = t.events;
   return (
     <article className="flex flex-col gap-8">
-      <Link href="/evenements" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+      <Link href="/evenements" className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
         <ArrowLeft className="size-4" /> {e.back}
       </Link>
       <header className="flex flex-col gap-3 border-b pb-6">
@@ -49,7 +49,7 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
       </header>
       {ev.image && (
         // eslint-disable-next-line @next/next/no-img-element -- media served by Caddy
-        <img src={mediaUrl(ev.image)} alt="" className="max-h-96 w-full rounded-xl object-cover" />
+        <img src={mediaUrl(ev.image)} alt="" className="max-h-96 w-full object-cover" />
       )}
       {/* Rich text is sanitized by Django (allow-list) when saved. */}
       {ev.description && <div className={prose} dangerouslySetInnerHTML={{ __html: ev.description }} />}
@@ -59,7 +59,7 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
           <h2 className="text-xl font-semibold">{e.speakers}</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {ev.intervenants.map((i) => (
-              <li key={i.id} className="rounded-lg border p-3">
+              <li key={i.id} className="border-b border-rule py-3">
                 <p className="font-medium">{i.nom}</p>
                 {i.affiliation && <p className="text-sm text-muted-foreground">{i.affiliation}</p>}
                 {i.titre_intervention && <p className="mt-1 text-sm italic">{i.titre_intervention}</p>}
@@ -74,7 +74,7 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
           <h2 className="text-xl font-semibold">{e.programme}</h2>
           {ev.programme && <div className={prose} dangerouslySetInnerHTML={{ __html: ev.programme }} />}
           {ev.programme_pdf && (
-            <a href={mediaUrl(ev.programme_pdf)} className="inline-flex items-center gap-1 text-primary hover:underline">
+            <a href={mediaUrl(ev.programme_pdf)} className="inline-flex items-center gap-1 text-brand-ink hover:underline">
               <FileDown className="size-4" /> {e.programmePdf}
             </a>
           )}
@@ -89,7 +89,7 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
               <figure key={p.id} className="flex flex-col gap-1">
                 <a href={mediaUrl(p.image)} target="_blank" rel="noreferrer">
                   {/* eslint-disable-next-line @next/next/no-img-element -- media served by Caddy */}
-                  <img src={mediaUrl(p.image)} alt={p.legende || ev.titre} loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" />
+                  <img src={mediaUrl(p.image)} alt={p.legende || ev.titre} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 </a>
                 {p.legende && <figcaption className="text-sm text-muted-foreground">{p.legende}</figcaption>}
               </figure>

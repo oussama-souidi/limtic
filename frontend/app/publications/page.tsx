@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FilterSelect } from "@/components/site/filter-select";
 import { PageHeader } from "@/components/site/page-header";
@@ -37,10 +37,23 @@ export default async function PublicationsPage({ searchParams }: PageProps<"/pub
     api.GET("/api/axes/"),
   ]);
   const list = pubs.data;
+  // Same filters as the list (§3.5): the export endpoints accept the list's query parameters.
+  const filters = new URLSearchParams(
+    Object.entries({ search: sp.q, type: sp.type, annee: sp.annee, axe: sp.axe, ordering: sp.ordering })
+      .filter((e): e is [string, string] => Boolean(e[1])),
+  ).toString();
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={p.title} description={list ? p.count(list.count) : undefined} />
+      <div className="-mt-3 flex flex-wrap gap-2">
+        <a href={`/api/publications/export/bibtex/?${filters}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+          {p.exportBibtex}
+        </a>
+        <a href={`/api/publications/export/csv/?${filters}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+          {p.exportCsv}
+        </a>
+      </div>
       <form className="flex flex-wrap items-center gap-2" role="search">
         <label className="relative min-w-56 flex-1">
           <span className="sr-only">{t.common.actions.search}</span>
@@ -66,7 +79,7 @@ export default async function PublicationsPage({ searchParams }: PageProps<"/pub
         <Button type="submit" size="lg">{t.common.actions.filter}</Button>
       </form>
       {list?.results.length ? (
-        <div className="divide-y">{list.results.map((x) => <PublicationItem key={x.id} pub={x} />)}</div>
+        <div className="border-t border-foreground">{list.results.map((x) => <PublicationItem key={x.id} pub={x} />)}</div>
       ) : (
         <p className="py-12 text-center text-muted-foreground">{t.common.states.empty}</p>
       )}

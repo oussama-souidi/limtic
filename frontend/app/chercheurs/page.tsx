@@ -58,7 +58,7 @@ export default async function ResearchersPage({ searchParams }: PageProps<"/cher
         <Button type="submit" size="lg">{t.common.actions.filter}</Button>
       </form>
       {list?.results.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {list.results.map((m) => <MemberCard key={m.id} m={m} />)}
         </div>
       ) : (

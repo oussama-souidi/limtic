@@ -17,7 +17,7 @@ export default function EspaceLayout({ children }: LayoutProps<"/espace">) {
   return (
     <MeProvider value={me}>
       <div className="grid gap-8 md:grid-cols-[14rem_1fr]">
-        <aside>
+        <aside className="min-w-0">
           <EspaceSidebar />
         </aside>
         <div className="min-w-0">{children}</div>

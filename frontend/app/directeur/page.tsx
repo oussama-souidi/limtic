@@ -23,15 +23,15 @@ export default async function DirecteurPage() {
       <aside className="flex flex-col gap-3">
         <Avatar className="size-40">
           {d.photo && <AvatarImage src={mediaUrl(d.photo)} alt={`${d.prenom} ${d.nom}`} />}
-          <AvatarFallback className="bg-accent text-4xl text-accent-foreground">{initials(d.prenom, d.nom)}</AvatarFallback>
+          <AvatarFallback className="font-display bg-wash text-4xl font-medium text-brand-ink">{initials(d.prenom, d.nom)}</AvatarFallback>
         </Avatar>
         <div>
           <p className="font-heading text-xl font-semibold">{d.prenom} {d.nom.toUpperCase()}</p>
           <p className="text-sm text-muted-foreground">{d.grade_label}</p>
           <p className="text-sm text-muted-foreground">{t.public.researchers.director}</p>
         </div>
-        {d.email && <a href={`mailto:${d.email}`} className="text-sm text-primary hover:underline">{d.email}</a>}
-        <Link href={`/chercheurs/${d.slug}`} className="text-sm text-primary hover:underline">{t.public.researchers.tabs.about}</Link>
+        {d.email && <a href={`mailto:${d.email}`} className="text-sm text-brand-ink hover:underline">{d.email}</a>}
+        <Link href={`/chercheurs/${d.slug}`} className="text-sm text-brand-ink hover:underline">{t.public.researchers.tabs.about}</Link>
       </aside>
       <div className="flex flex-col gap-8">
         <section>

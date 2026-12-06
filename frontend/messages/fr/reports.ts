@@ -1,5 +1,12 @@
 // Part 2 (rapport d'activité) strings.
 export const reports = {
+  mine: {
+    title: "Mes fiches d'activité",
+    description:
+      "Saisissez vos brevets, obtentions, habilitations et projets pour la campagne ouverte, puis soumettez-les : un administrateur les valide. Vos publications et encadrements se saisissent dans leurs pages.",
+    none: "Aucune campagne n'est ouverte à la saisie pour le moment.",
+    campaign: (annee: number) => `Campagne ${annee}`,
+  },
   title: "Rapport d'activité annuel",
   campaigns: "Campagnes",
   newCampaign: "Ouvrir une campagne",

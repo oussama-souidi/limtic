@@ -39,12 +39,19 @@ export default function RapportsPage() {
         </form>
       )}
       {data && data.length === 0 && <p className="text-muted-foreground">{r.noCampaign}</p>}
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="border-t border-foreground">
         {data?.map((c) => (
-          <li key={c.id}>
-            <Link href={`/espace/rapports/${c.annee}`} className="flex flex-col gap-1 rounded-lg border bg-card p-4 outline-none hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50">
-              <span className="font-heading text-2xl font-semibold">{c.annee}</span>
-              <span className="text-sm text-muted-foreground">{r.statut[c.statut ?? "PREPARATION"]}</span>
+          <li key={c.id} className="border-b border-rule">
+            <Link href={`/espace/rapports/${c.annee}`} className="group flex items-center gap-6 py-4 outline-none focus-visible:bg-wash">
+              <span className="cote w-24">RA·{c.annee}</span>
+              <span className="font-display flex-1 text-2xl font-medium group-hover:underline">{c.annee}</span>
+              <span
+                className={`font-display border-2 px-1.5 py-px text-[0.6875rem] leading-4 font-medium tracking-[0.08em] uppercase ${
+                  c.statut === "SAISIE_OUVERTE" ? "border-brand-ink text-brand-ink" : c.statut === "CLOTUREE" ? "border-foreground bg-foreground text-background" : "border-dashed border-input text-muted-foreground"
+                }`}
+              >
+                {r.statut[c.statut ?? "PREPARATION"]}
+              </span>
             </Link>
           </li>
         ))}

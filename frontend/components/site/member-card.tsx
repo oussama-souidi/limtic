@@ -3,24 +3,26 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Membre } from "@/lib/api/types";
 import { initials, mediaUrl } from "@/lib/media";
 
+/** A member as an authority record: square portrait, name, grade in small caps, speciality. */
 export function MemberCard({ m }: { m: Membre }) {
   return (
     <Link
       href={`/chercheurs/${m.slug}`}
-      className="flex items-start gap-4 rounded-lg border bg-card p-4 transition-colors hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+      className="group flex items-start gap-4 border-t border-foreground py-4 outline-none focus-visible:bg-wash"
     >
-      <Avatar className="size-14">
-        {m.photo && <AvatarImage src={mediaUrl(m.photo)} alt="" />}
-        <AvatarFallback className="bg-accent text-accent-foreground">
+      <Avatar className="size-16 rounded-none after:rounded-none">
+        {m.photo && <AvatarImage src={mediaUrl(m.photo)} alt="" className="rounded-none grayscale group-hover:grayscale-0" />}
+        <AvatarFallback className="font-display rounded-none bg-wash text-lg font-medium text-brand-ink">
           {initials(m.prenom, m.nom)}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0">
-        <p className="font-medium">
+        <p className="font-bold group-hover:underline">
           {m.prenom} {m.nom.toUpperCase()}
         </p>
-        <p className="text-sm text-muted-foreground">{m.grade_label || m.categorie_label}</p>
-        {m.specialite && <p className="mt-1 truncate text-sm">{m.specialite}</p>}
+        <p className="field-label mt-1 text-brand-ink">{m.grade_label || m.categorie_label}</p>
+        {m.specialite && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{m.specialite}</p>}
+        <p className="cote mt-1">LIM·{m.categorie.slice(0, 2)}·{String(m.id).padStart(3, "0")}</p>
       </div>
     </Link>
   );

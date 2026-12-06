@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/page-header";
+import { SectionHead } from "@/components/site/section-head";
 import { StatusBadge } from "@/components/espace/status-badge";
 import { useMe } from "@/lib/auth";
 import { get } from "@/lib/api/send";
@@ -14,14 +15,31 @@ type Dashboard = Schemas["Dashboard"];
 const typeLabel = Object.fromEntries(publicationTypes);
 const dt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
+/** Ruled section, same language as the public catalogue: no boxes. */
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card p-4">
-      <h2 className="mb-3 font-sans text-base font-semibold">{title}</h2>
+    <section>
+      <SectionHead title={title} />
       {children}
     </section>
   );
 }
+
+/** A count as a ruled row with its mono code, like the home page holdings. */
+function CountRow({ code, label, value }: { code: string; label: string; value: number }) {
+  return (
+    <div className="flex items-baseline gap-3 border-b border-rule py-2">
+      <dt className="flex flex-1 items-baseline gap-3">
+        <span className="cote w-7">{code}</span>
+        <span className="text-sm">{label}</span>
+      </dt>
+      <dd className="font-display text-lg font-medium tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+const empty = "border-b border-rule py-3 text-sm text-muted-foreground";
+const row = "border-b border-rule py-3 text-sm";
 
 export default function EspacePage() {
   const me = useMe();
@@ -36,37 +54,45 @@ export default function EspacePage() {
         {me.membre_slug && <Link href={`/chercheurs/${me.membre_slug}`} className={buttonVariants({ variant: "outline" })}>{e.myProfile}</Link>}
       </PageHeader>
       {d && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
           <Panel title={b.pubsByType}>
-            <dl className="grid grid-cols-2 gap-2 text-sm">
+            <dl>
               {Object.entries(d.publications_par_type).map(([k, v]) => (
-                <div key={k} className="flex justify-between rounded bg-muted/50 px-3 py-2"><dt>{typeLabel[k] ?? k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>
+                <CountRow key={k} code={k.slice(0, 3)} label={typeLabel[k] ?? k} value={v} />
               ))}
             </dl>
           </Panel>
           <Panel title={b.members}>
-            <dl className="grid grid-cols-2 gap-2 text-sm">
+            <dl>
               {Object.entries(d.membres_par_categorie).map(([k, v]) => (
-                <div key={k} className="flex justify-between rounded bg-muted/50 px-3 py-2"><dt>{categoryLabel[k] ?? k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>
+                <CountRow key={k} code={k.slice(0, 2)} label={categoryLabel[k] ?? k} value={v} />
               ))}
-              <div className="flex justify-between rounded bg-muted/50 px-3 py-2"><dt>{b.thesesInProgress}</dt><dd className="font-semibold tabular-nums">{d.theses_en_cours}</dd></div>
+              <CountRow code="TH" label={b.thesesInProgress} value={d.theses_en_cours} />
             </dl>
           </Panel>
           {admin && (
             <Panel title={`${b.toValidate} (${d.a_valider.length})`}>
-              {d.a_valider.length === 0 ? <p className="text-sm text-muted-foreground">{b.nothingToValidate}</p> : (
-                <ul className="flex flex-col divide-y text-sm">
-                  {d.a_valider.map((p) => <li key={p.id} className="py-2"><Link href={`/espace/publications/${p.id}`} className="hover:underline">{p.titre}</Link><span className="block text-xs text-muted-foreground">{p.detail}</span></li>)}
+              {d.a_valider.length === 0 ? <p className={empty}>{b.nothingToValidate}</p> : (
+                <ul>
+                  {d.a_valider.map((p) => (
+                    <li key={p.id} className={`${row} flex items-start justify-between gap-3`}>
+                      <span className="min-w-0">
+                        <Link href={`/espace/publications/${p.id}`} className="font-bold hover:underline">{p.titre}</Link>
+                        <span className="block text-xs text-muted-foreground">{p.detail}</span>
+                      </span>
+                      <StatusBadge statut={p.statut} />
+                    </li>
+                  ))}
                 </ul>
               )}
             </Panel>
           )}
           <Panel title={b.myDrafts}>
-            {d.mes_brouillons.length === 0 ? <p className="text-sm text-muted-foreground">{b.noDrafts}</p> : (
-              <ul className="flex flex-col divide-y text-sm">
+            {d.mes_brouillons.length === 0 ? <p className={empty}>{b.noDrafts}</p> : (
+              <ul>
                 {d.mes_brouillons.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-2 py-2">
-                    <Link href={`/espace/publications/${p.id}`} className="hover:underline">{p.titre}</Link>
+                  <li key={p.id} className={`${row} flex items-start justify-between gap-3`}>
+                    <Link href={`/espace/publications/${p.id}`} className="font-bold hover:underline">{p.titre}</Link>
                     <StatusBadge statut={p.statut} />
                   </li>
                 ))}
@@ -74,16 +100,30 @@ export default function EspacePage() {
             )}
           </Panel>
           <Panel title={b.upcoming}>
-            {d.evenements_a_venir.length === 0 ? <p className="text-sm text-muted-foreground">{b.noEvents}</p> : (
-              <ul className="flex flex-col divide-y text-sm">
-                {d.evenements_a_venir.map((ev) => <li key={ev.id} className="py-2">{ev.titre}<span className="block text-xs text-muted-foreground">{dt.format(new Date(ev.date))} · {ev.detail}</span></li>)}
+            {d.evenements_a_venir.length === 0 ? <p className={empty}>{b.noEvents}</p> : (
+              <ul>
+                {d.evenements_a_venir.map((ev) => (
+                  <li key={ev.id} className={`${row} grid grid-cols-[6rem_1fr] gap-x-3`}>
+                    <span className="cote">{dt.format(new Date(ev.date))}</span>
+                    <span><span className="font-bold">{ev.titre}</span><span className="block text-xs text-muted-foreground">{ev.detail}</span></span>
+                  </li>
+                ))}
               </ul>
             )}
           </Panel>
           {admin && d.dernieres_modifications.length > 0 && (
             <Panel title={b.recent}>
-              <ul className="flex flex-col divide-y text-sm">
-                {d.dernieres_modifications.map((a) => <li key={a.id} className="py-2"><span className="font-medium">{a.statut}</span> — {a.titre}<span className="block text-xs text-muted-foreground">{dt.format(new Date(a.date))} · {a.detail}</span></li>)}
+              <ul>
+                {d.dernieres_modifications.map((a) => (
+                  <li key={a.id} className={`${row} grid grid-cols-[6rem_1fr] gap-x-3`}>
+                    <span className="cote">{dt.format(new Date(a.date))}</span>
+                    <span className="min-w-0">
+                      <span className="field-label mr-2">{a.statut}</span>
+                      <span className="break-words">{a.titre}</span>
+                      <span className="block text-xs text-muted-foreground">{a.detail}</span>
+                    </span>
+                  </li>
+                ))}
               </ul>
             </Panel>
           )}

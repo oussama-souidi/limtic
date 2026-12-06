@@ -127,7 +127,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
             <ul className="flex flex-col gap-2">
               {similar.map((s) => (
                 <li key={s.id}>
-                  <Link href={`/documents/${s.id}`} className="text-primary hover:underline">
+                  <Link href={`/documents/${s.id}`} className="text-brand-ink hover:underline">
                     {s.titre}
                   </Link>{" "}
                   <span className="text-sm text-muted-foreground">{s.annee}</span>
@@ -159,7 +159,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
             <ul className="flex flex-col gap-1">
               {doc.axes.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/recherche?axe=${a.slug}`} className="text-primary hover:underline">
+                  <Link href={`/recherche?axe=${a.slug}`} className="text-brand-ink hover:underline">
                     {a.intitule}
                   </Link>
                 </li>
@@ -172,7 +172,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
             <>
               <dt className="text-muted-foreground">{d.doi}</dt>
               <dd>
-                <a href={`https://doi.org/${doc.doi}`} target="_blank" rel="noreferrer" className="break-all text-primary hover:underline">
+                <a href={`https://doi.org/${doc.doi}`} target="_blank" rel="noreferrer" className="break-all text-brand-ink hover:underline">
                   {doc.doi}
                 </a>
               </dd>
@@ -188,7 +188,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
           )}
         </dl>
         {doc.publication && (
-          <Link href={`/publications?q=${encodeURIComponent(doc.publication.titre)}`} className="text-primary hover:underline">
+          <Link href={`/publications?q=${encodeURIComponent(doc.publication.titre)}`} className="text-brand-ink hover:underline">
             {d.publication}
           </Link>
         )}

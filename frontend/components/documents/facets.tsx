@@ -19,13 +19,13 @@ export function Facets({ facettes, params }: { facettes: SearchResponse["facette
     (k) => k !== "classement" && facettes[k].length > 0,
   );
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-6">
       {groups.map((key) => {
         const param = FACET_PARAM[key];
         return (
-          <details key={key} open className="rounded-lg border px-3 py-2">
-            <summary className="cursor-pointer text-sm font-medium">{f[key]}</summary>
-            <ul className="mt-2 flex flex-col gap-1">
+          <section key={key}>
+            <h3 className="field-label border-b border-foreground pb-1.5">{f[key]}</h3>
+            <ul>
               {facettes[key].map((v) => {
                 const active = params[param] === v.valeur;
                 const label = key === "langue" ? (t.documents.languages[v.valeur] ?? v.libelle) : v.libelle;
@@ -34,16 +34,16 @@ export function Facets({ facettes, params }: { facettes: SearchResponse["facette
                     <Link
                       href={toggleHref(params, param, v.valeur)}
                       aria-current={active ? "true" : undefined}
-                      className={`flex justify-between gap-2 rounded px-1 text-sm hover:bg-muted ${active ? "font-semibold text-primary" : ""}`}
+                      className={`flex justify-between gap-2 border-b border-rule px-1 py-1.5 text-sm hover:bg-wash ${active ? "bg-brand font-bold text-on-brand hover:bg-brand" : ""}`}
                     >
                       <span className="truncate">{label}</span>
-                      <span className="text-muted-foreground">{v.nombre}</span>
+                      <span className={`font-mono text-xs ${active ? "" : "text-muted-foreground"}`}>{v.nombre}</span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
-          </details>
+          </section>
         );
       })}
     </div>

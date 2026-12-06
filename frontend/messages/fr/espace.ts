@@ -12,6 +12,7 @@ export const espace = {
   nav: {
     dashboard: "Tableau de bord",
     profile: "Ma fiche",
+    myRecords: "Mes fiches d'activité",
     members: "Membres",
     publications: "Publications",
     supervisions: "Encadrements",
@@ -195,6 +196,7 @@ export const espace = {
     logo: "Logo",
     couleur: "Couleur principale",
     couleurHelp: "Format #RRGGBB. Laisser vide pour la couleur par défaut.",
+    couleurPlaceholder: "#95BE0D",
     seoTitre: "Titre",
     seoDescription: "Description",
     seoMots: "Mots-clés",

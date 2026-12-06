@@ -8,16 +8,21 @@ export function ResultItem({ hit }: { hit: SearchHit }) {
   const d = hit.document;
   const s = t.documents.search;
   return (
-    <article className="py-4">
-      <h3 className="font-sans text-base font-medium leading-snug">
+    <article className="grid gap-x-6 gap-y-1 border-b border-rule py-5 md:grid-cols-[7.5rem_1fr]">
+      <p className="cote">
+        DOC·{d.annee ?? "—"}·{String(d.id).padStart(3, "0")}
+        <span className="block font-sans text-xs font-normal text-muted-foreground">{d.type_label}</span>
+      </p>
+      <div className="min-w-0">
+      <h3 className="font-sans text-lg leading-snug font-bold tracking-normal">
         <Link
           href={`/documents/${d.id}`}
-          className="text-primary hover:underline [&_mark]:bg-accent [&_mark]:text-accent-foreground"
+          className="hover:underline [&_mark]:bg-brand [&_mark]:text-on-brand"
           dangerouslySetInnerHTML={{ __html: hit.titre_html }}
         />
       </h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        {d.auteurs.map((a, i) => (
+        {d.auteurs.filter((a) => a.nom_affiche).map((a, i) => (
           <span key={i}>
             {i > 0 && ", "}
             {a.membre ? (
@@ -31,30 +36,47 @@ export function ResultItem({ hit }: { hit: SearchHit }) {
         ))}
       </p>
       {hit.extrait && (
-        <p className="mt-2 text-sm leading-relaxed [&_mark]:rounded-sm [&_mark]:bg-accent [&_mark]:px-0.5 [&_mark]:text-accent-foreground">
+        <p className="mt-2 text-sm leading-relaxed [&_mark]:bg-accent [&_mark]:px-0.5 [&_mark]:text-accent-foreground">
           {hit.extrait.page != null ? (
             <span className="mr-2 text-xs font-medium text-muted-foreground">{s.page(hit.extrait.page)}</span>
           ) : (
             <span className="mr-2 text-xs font-medium text-muted-foreground">{s.fromAbstract}</span>
           )}
+          {hit.extrait.source === "passage" && (
+            <span className="mr-2 text-xs font-medium text-muted-foreground">{s.fromPassage}</span>
+          )}
           <span dangerouslySetInnerHTML={{ __html: `… ${hit.extrait.texte} …` }} />
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {d.annee && <span>{d.annee}</span>}
-        <Badge variant="secondary">{d.type_label}</Badge>
         {d.langue && <Badge variant="outline">{t.documents.languages[d.langue] ?? d.langue}</Badge>}
         {d.axes.map((a) => (
           <Badge key={a.id} variant="outline" render={<Link href={`/recherche?axe=${a.slug}`} />}>
             {a.intitule}
           </Badge>
         ))}
-        <Link href={`/documents/${d.id}`} className="ml-auto text-primary hover:underline">
+        <Link href={`/documents/${d.id}`} className="ml-auto text-brand-ink hover:underline">
           {s.open}
         </Link>
-        <Link href={`/documents/${d.id}#similaires`} className="text-primary hover:underline">
+        <Link href={`/documents/${d.id}#similaires`} className="text-brand-ink hover:underline">
           {s.similar}
         </Link>
+      </div>
+      <details className="mt-2 text-xs text-muted-foreground">
+        <summary className="cursor-pointer text-brand-ink hover:underline">{s.why.title}</summary>
+        <ul className="mt-1 flex flex-col gap-0.5 pl-4">
+          <li>
+            {hit.pourquoi.termes.length > 0
+              ? `${s.why.terms} : ${hit.pourquoi.termes.join(", ")}`
+              : s.why.noTerms}
+          </li>
+          {hit.pourquoi.rang_lexical != null && <li>{s.why.lexicalRank(hit.pourquoi.rang_lexical)}</li>}
+          {hit.pourquoi.rang_semantique != null && hit.pourquoi.similarite != null && (
+            <li>{s.why.semanticRank(hit.pourquoi.rang_semantique, hit.pourquoi.similarite)}</li>
+          )}
+          <li>{s.why.shares(hit.pourquoi.part_lexicale, hit.pourquoi.part_semantique)}</li>
+        </ul>
+      </details>
       </div>
     </article>
   );

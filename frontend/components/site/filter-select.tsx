@@ -13,12 +13,12 @@ export function FilterSelect({
   allLabel: string;
 }) {
   return (
-    <label className="flex max-w-full flex-col gap-1 text-sm">
+    <label className="flex w-full max-w-full flex-col gap-1 text-sm sm:w-auto">
       <span className="sr-only">{label}</span>
       <select
         name={name}
         defaultValue={value ?? ""}
-        className="h-9 w-full max-w-full truncate rounded-lg border sm:w-auto sm:max-w-64 border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="h-9 w-full max-w-full truncate border sm:w-auto sm:max-w-64 border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <option value="">{allLabel}</option>
         {options.map(([v, l]) => (

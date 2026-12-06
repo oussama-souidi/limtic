@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ArrowRight, Search } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { FilterSelect } from "@/components/site/filter-select";
 import { PageHeader } from "@/components/site/page-header";
 import { Pager } from "@/components/site/pager";
@@ -37,7 +38,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
     params: {
       query: {
         q: sp.q ?? "",
-        mode: "lexical",
+        mode: sp.mode,
         type: sp.type,
         annee: sp.annee,
         axe: sp.axe,
@@ -57,24 +58,35 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
     <div className="flex flex-col gap-6">
       <PageHeader title={s.title} description={s.description} />
       <form className="flex flex-col gap-2" role="search" action="/recherche">
-        <div className="flex flex-wrap items-center gap-2">
-          <SearchBox key={sp.q} defaultValue={sp.q} />
-          <label className="flex flex-col text-sm">
+        {/* Catalogue query bar, same as the home page; the search mode lives inside it. */}
+        <div className="flex h-16 items-stretch border-2 border-foreground">
+          <label htmlFor="q" className="field-label flex items-center bg-brand px-2.5 text-xs text-on-brand sm:px-4">
+            <Search aria-hidden className="size-5 sm:hidden" />
+            <span className="max-sm:sr-only">{t.common.actions.search}</span>
+          </label>
+          <SearchBox key={sp.q} id="q" defaultValue={sp.q} />
+          <label className="flex w-24 shrink-0 border-l border-foreground sm:w-auto">
             <span className="sr-only">{s.mode}</span>
             <select
               name="mode"
-              defaultValue="lexical"
-              className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
+              defaultValue={sp.mode ?? "hybrid"}
+              className="font-display h-full w-full bg-background pl-2 text-xs sm:pl-4 sm:text-sm font-medium outline-none focus-visible:bg-wash sm:pl-4"
             >
+              <option value="hybrid">{s.modes.hybrid}</option>
               <option value="lexical">{s.modes.lexical}</option>
-              <option value="semantic" disabled>
-                {s.modes.semantic}
-              </option>
-              <option value="hybrid" disabled>
-                {s.modes.hybrid}
-              </option>
+              <option value="semantic">{s.modes.semantic}</option>
             </select>
           </label>
+          <button
+            type="submit"
+            aria-label={t.common.actions.search}
+            className="grid w-12 place-items-center border-l-2 border-foreground bg-foreground text-background hover:bg-brand hover:text-on-brand focus-visible:bg-brand focus-visible:text-on-brand focus-visible:outline-none sm:w-16"
+          >
+            <ArrowRight aria-hidden className="size-6" />
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <FilterSelect
             name="sort"
             label={s.sort}
@@ -89,10 +101,8 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
             options={[["10", "10"], ["50", "50"]] as const}
             allLabel="20"
           />
+          </div>
           {FILTERS.map((k) => sp[k] && <input key={k} type="hidden" name={k} value={sp[k]} />)}
-          <Button type="submit" size="lg">
-            {t.common.actions.search}
-          </Button>
         </div>
         <p className="text-xs text-muted-foreground">{s.syntaxHelp}</p>
       </form>
@@ -100,7 +110,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
       <div className="grid gap-8 md:grid-cols-[15rem_1fr]">
         <aside className="hidden flex-col gap-3 md:flex" aria-label={s.filters}>
           {hasFilters && (
-            <Link href={`/recherche?q=${encodeURIComponent(sp.q ?? "")}`} className="text-sm text-primary hover:underline">
+            <Link href={`/recherche?q=${encodeURIComponent(sp.q ?? "")}`} className="text-sm text-brand-ink hover:underline">
               {s.clearFilters}
             </Link>
           )}
@@ -118,16 +128,19 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
               {data.suggestion && (
                 <p className="mt-3 text-sm">
                   {s.didYouMean}{" "}
-                  <Link href={`/recherche?q=${encodeURIComponent(data.suggestion)}`} className="font-medium text-primary hover:underline">
+                  <Link href={`/recherche?q=${encodeURIComponent(data.suggestion)}`} className="font-medium text-brand-ink hover:underline">
                     {data.suggestion}
                   </Link>{" "}
                   ?
                 </p>
               )}
+              {sp.q && data.count > 0 && (
+                <p className="mt-3 text-xs text-muted-foreground">{s.modeUsed[data.mode]}</p>
+              )}
               {data.relaxed && data.count > 0 && <p className="mt-3 text-sm text-muted-foreground">{s.relaxed}</p>}
               {data.fuzzy && data.count > 0 && <p className="mt-3 text-sm text-muted-foreground">{s.fuzzy}</p>}
               {data.results.length > 0 ? (
-                <div className="divide-y">
+                <div className="border-t border-foreground">
                   {data.results.map((hit) => (
                     <ResultItem key={hit.document.id} hit={hit} />
                   ))}

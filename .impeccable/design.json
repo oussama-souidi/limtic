@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T12:13:32+00:00",
+  "title": "Design System: LIMTIC",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "Logo Green",
+        "canonical": "oklch(74.5% 0.182 124)",
+        "tonalRamp": [
+          "oklch(15% 0.122 124)",
+          "oklch(26% 0.182 124)",
+          "oklch(38% 0.182 124)",
+          "oklch(49% 0.182 124)",
+          "oklch(61% 0.182 124)",
+          "oklch(72% 0.182 124)",
+          "oklch(84% 0.132 124)",
+          "oklch(95% 0.046 124)"
+        ]
+      },
+      "brand-ink": {
+        "role": "primary",
+        "displayName": "Ink Green",
+        "canonical": "oklch(45.7% 0.111 124)",
+        "tonalRamp": [
+          "oklch(15% 0.057 124)",
+          "oklch(26% 0.087 124)",
+          "oklch(38% 0.105 124)",
+          "oklch(49% 0.111 124)",
+          "oklch(61% 0.107 124)",
+          "oklch(72% 0.090 124)",
+          "oklch(84% 0.061 124)",
+          "oklch(95% 0.021 124)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Catalogue Ink",
+        "canonical": "oklch(6.7% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Card Paper",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Drawer Wash",
+        "canonical": "oklch(96.7% 0.009 120)",
+        "tonalRamp": [
+          "oklch(15% 0.009 120)",
+          "oklch(26% 0.009 120)",
+          "oklch(38% 0.009 120)",
+          "oklch(49% 0.009 120)",
+          "oklch(61% 0.009 120)",
+          "oklch(72% 0.009 120)",
+          "oklch(84% 0.009 120)",
+          "oklch(95% 0.009 120)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(89.1% 0.015 123)",
+        "tonalRamp": [
+          "oklch(15% 0.015 123)",
+          "oklch(26% 0.015 123)",
+          "oklch(38% 0.015 123)",
+          "oklch(49% 0.015 123)",
+          "oklch(61% 0.015 123)",
+          "oklch(72% 0.015 123)",
+          "oklch(84% 0.015 123)",
+          "oklch(95% 0.008 123)"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Pale Leaf",
+        "canonical": "oklch(93.9% 0.039 118)",
+        "tonalRamp": [
+          "oklch(15% 0.039 118)",
+          "oklch(26% 0.039 118)",
+          "oklch(38% 0.039 118)",
+          "oklch(49% 0.039 118)",
+          "oklch(61% 0.039 118)",
+          "oklch(72% 0.039 118)",
+          "oklch(84% 0.039 118)",
+          "oklch(95% 0.032 118)"
+        ]
+      },
+      "accent-ink": {
+        "role": "neutral",
+        "displayName": "Deep Leaf",
+        "canonical": "oklch(33.6% 0.079 123)",
+        "tonalRamp": [
+          "oklch(15% 0.045 123)",
+          "oklch(26% 0.069 123)",
+          "oklch(38% 0.079 123)",
+          "oklch(49% 0.079 123)",
+          "oklch(61% 0.079 123)",
+          "oklch(72% 0.071 123)",
+          "oklch(84% 0.049 123)",
+          "oklch(95% 0.017 123)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(46.1% 0.017 125)",
+        "tonalRamp": [
+          "oklch(15% 0.009 125)",
+          "oklch(26% 0.013 125)",
+          "oklch(38% 0.016 125)",
+          "oklch(49% 0.017 125)",
+          "oklch(61% 0.016 125)",
+          "oklch(72% 0.013 125)",
+          "oklch(84% 0.009 125)",
+          "oklch(95% 0.003 125)"
+        ]
+      },
+      "input-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "oklch(65.2% 0.018 125)",
+        "tonalRamp": [
+          "oklch(15% 0.010 125)",
+          "oklch(26% 0.016 125)",
+          "oklch(38% 0.018 125)",
+          "oklch(49% 0.018 125)",
+          "oklch(61% 0.018 125)",
+          "oklch(72% 0.016 125)",
+          "oklch(84% 0.011 125)",
+          "oklch(95% 0.004 125)"
+        ]
+      },
+      "destructive": {
+        "role": "error",
+        "displayName": "Correction Red",
+        "canonical": "oklch(50.0% 0.182 30)",
+        "tonalRamp": [
+          "oklch(15% 0.093 30)",
+          "oklch(26% 0.142 30)",
+          "oklch(38% 0.171 30)",
+          "oklch(49% 0.182 30)",
+          "oklch(61% 0.174 30)",
+          "oklch(72% 0.146 30)",
+          "oklch(84% 0.100 30)",
+          "oklch(95% 0.035 30)"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Seal Green",
+        "canonical": "oklch(45.3% 0.113 131)",
+        "tonalRamp": [
+          "oklch(15% 0.058 131)",
+          "oklch(26% 0.089 131)",
+          "oklch(38% 0.107 131)",
+          "oklch(49% 0.113 131)",
+          "oklch(61% 0.109 131)",
+          "oklch(72% 0.092 131)",
+          "oklch(84% 0.063 131)",
+          "oklch(95% 0.022 131)"
+        ]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Amber Ink",
+        "canonical": "oklch(50.8% 0.108 73)",
+        "tonalRamp": [
+          "oklch(15% 0.055 73)",
+          "oklch(26% 0.084 73)",
+          "oklch(38% 0.102 73)",
+          "oklch(49% 0.108 73)",
+          "oklch(61% 0.103 73)",
+          "oklch(72% 0.087 73)",
+          "oklch(84% 0.059 73)",
+          "oklch(95% 0.021 73)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Lowercase 'limtic' beside the pixel mark, header only."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home page title."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles on a black rule."
+      },
+      "title": {
+        "displayName": "Record Title",
+        "purpose": "Publication and document titles, Atkinson bold."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, max 65ch, lining numerals."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Record metadata, descriptions, hints."
+      },
+      "label": {
+        "displayName": "Field Label",
+        "purpose": "Small-caps uppercase name of a record field."
+      },
+      "section-label": {
+        "displayName": "Section Label",
+        "purpose": "Section-head h2 on a black rule."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Guide tabs, buttons, sidebar entries."
+      },
+      "cote": {
+        "displayName": "Call Number",
+        "purpose": "Call numbers, codes and dates in record margins, in brand-ink."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "color-shift",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Tailwind default transition-colors on tabs and buttons; all motion is disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "darkMode": {
+      "selector": ".dark",
+      "note": "Dark values are the dark-* frontmatter tokens; brand stays #95be0d, primary becomes brand, ring becomes brand."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action, e.g. 'Nouveau' in the workspace. Ink fill; green in dark mode.",
+      "html": "<button class=\"ds-btn-primary\">+ Nouveau</button>",
+      "css": ".ds-btn-primary{font-family:\"Jost\",sans-serif;display:inline-flex;align-items:center;height:32px;padding:0 10px;font-size:14px;font-weight:500;background:var(--primary);color:var(--primary-foreground);border:1px solid transparent;border-radius:0;cursor:pointer;transition:background .15s;}.ds-btn-primary:hover{background:color-mix(in oklch,var(--primary) 80%,transparent);}.ds-btn-primary:focus-visible{outline:3px solid color-mix(in oklch,var(--ring) 50%,transparent);border-color:var(--ring);}.ds-btn-primary:active{transform:translateY(1px);}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action, e.g. 'Mon espace' in the header.",
+      "html": "<button class=\"ds-btn-outline\">Mon espace</button>",
+      "css": ".ds-btn-outline{font-family:\"Jost\",sans-serif;display:inline-flex;align-items:center;height:28px;padding:0 10px;font-size:12.8px;font-weight:500;background:var(--background);color:var(--foreground);border:1px solid var(--foreground);border-radius:0;cursor:pointer;transition:background .15s;}.ds-btn-outline:hover{background:var(--muted);}.ds-btn-outline:focus-visible{outline:3px solid color-mix(in oklch,var(--ring) 50%,transparent);border-color:var(--ring);}"
+    },
+    {
+      "name": "Guide Tabs",
+      "kind": "nav",
+      "refersTo": "guide-tab",
+      "description": "Site navigation and default Tabs: wash index tabs on a 3px green drawer rule, active tab filled green.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\" href=\"#\" aria-current=\"page\">Accueil</a><a class=\"ds-tab\" href=\"#\">Chercheurs</a><a class=\"ds-tab\" href=\"#\">Publications</a><a class=\"ds-tab\" href=\"#\">Recherche</a></nav>",
+      "css": ".ds-tabs{display:flex;align-items:flex-end;gap:4px;border-bottom:3px solid var(--brand);}.ds-tab{font-family:\"Jost\",sans-serif;margin-bottom:-1px;padding:10px 16px 8px;font-size:14px;font-weight:500;text-decoration:none;color:var(--foreground);background:var(--wash);border:1px solid var(--rule);border-bottom:0;border-radius:3px 3px 0 0;transition:background .15s;}.ds-tab:hover{background:var(--accent);}.ds-tab:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}.ds-tab-active,.ds-tab-active:hover{background:var(--brand);border-color:var(--brand);color:var(--on-brand);}"
+    },
+    {
+      "name": "Catalogue Query Bar",
+      "kind": "input",
+      "refersTo": "query-label",
+      "description": "Main search: green label cell, 2px ink frame, ink submit square that turns green.",
+      "html": "<form class=\"ds-query\" role=\"search\"><label class=\"ds-query-label\" for=\"ds-q\">Rechercher</label><input id=\"ds-q\" class=\"ds-query-input\" type=\"search\" placeholder=\"segmentation d'images\"><button class=\"ds-query-submit\" aria-label=\"Rechercher\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></form>",
+      "css": ".ds-query{display:flex;align-items:stretch;height:64px;border:2px solid var(--foreground);}.ds-query-label{font-family:\"Jost\",sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;display:flex;align-items:center;padding:0 16px;font-size:12px;background:var(--brand);color:var(--on-brand);}.ds-query-input{font-family:\"Atkinson Hyperlegible Next\",sans-serif;flex:1;min-width:0;padding:0 20px;font-size:18px;border:0;outline:none;background:transparent;color:var(--foreground);caret-color:var(--brand-ink);}.ds-query-input:focus-visible{background:var(--wash);}.ds-query-submit{display:grid;place-items:center;width:64px;border:0;border-left:2px solid var(--foreground);background:var(--foreground);color:var(--background);cursor:pointer;}.ds-query-submit:hover,.ds-query-submit:focus-visible{background:var(--brand);color:var(--on-brand);outline:none;}"
+    },
+    {
+      "name": "Publication Record",
+      "kind": "custom",
+      "refersTo": "rank-stamp-top",
+      "description": "A publication as a catalogue record: call number margin, Atkinson bold title, small-caps fields, rank stamp.",
+      "html": "<article class=\"ds-record\"><p class=\"ds-cote\">LIM·REV·2025·040<span>Article de journal</span></p><div><h3 class=\"ds-record-title\"><a href=\"#\">Towards Dynamic Resource Allocation in the Cloud</a></h3><p class=\"ds-fields\"><span><b class=\"ds-field-label\">Auteurs</b>Noël Buisson, Matthieu Lamy</span><span><b class=\"ds-field-label\">Année</b>2025</span><span><b class=\"ds-field-label\">Citations</b>32</span></p></div><span class=\"ds-rank ds-rank-top\">Q1</span></article>",
+      "css": ".ds-record{display:grid;grid-template-columns:9.5rem 1fr auto;column-gap:24px;padding:20px 0;border-bottom:1px solid var(--rule);color:var(--foreground);}.ds-cote{font-family:\"Red Hat Mono\",monospace;margin:0;font-size:12px;font-weight:500;line-height:1.6;color:var(--brand-ink);}.ds-cote span{display:block;font-family:\"Atkinson Hyperlegible Next\",sans-serif;font-size:12px;font-weight:400;color:var(--muted-foreground);}.ds-record-title{font-family:\"Atkinson Hyperlegible Next\",sans-serif;margin:0;font-size:18px;font-weight:700;line-height:1.375;}.ds-record-title a{color:inherit;text-decoration:none;}.ds-record-title a:hover{text-decoration:underline;text-underline-offset:.2em;}.ds-fields{font-family:\"Atkinson Hyperlegible Next\",sans-serif;display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0 0;font-size:14px;color:var(--muted-foreground);}.ds-field-label{font-family:\"Jost\",sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin-right:6px;color:var(--foreground);}.ds-rank{font-family:\"Jost\",sans-serif;display:inline-grid;place-items:center;width:56px;height:56px;font-size:20px;font-weight:600;line-height:1;border:2px solid;}.ds-rank-top{background:var(--foreground);border-color:var(--foreground);color:var(--brand);}"
+    },
+    {
+      "name": "Rank Stamps",
+      "kind": "chip",
+      "refersTo": "rank-stamp-strong",
+      "description": "Venue rank as a square stamp: Q1/A* inverted, Q2/A ink frame, lower ranks hairline.",
+      "html": "<div class=\"ds-ranks\"><span class=\"ds-rk ds-rk-top\">Q1</span><span class=\"ds-rk ds-rk-strong\">Q2</span><span class=\"ds-rk ds-rk-other\">CORE B</span></div>",
+      "css": ".ds-ranks{display:flex;gap:12px;}.ds-rk{font-family:\"Jost\",sans-serif;display:inline-grid;place-items:center;height:56px;min-width:56px;padding:0 8px;font-size:20px;font-weight:600;line-height:1;border:2px solid;}.ds-rk-top{background:var(--foreground);border-color:var(--foreground);color:var(--brand);}.ds-rk-strong{border-color:var(--foreground);color:var(--foreground);}.ds-rk-other{font-size:14px;border-color:var(--rule);color:var(--muted-foreground);}"
+    },
+    {
+      "name": "Status Stamps",
+      "kind": "chip",
+      "refersTo": "status-stamp",
+      "description": "Workflow state as a stamp; border style carries the state.",
+      "html": "<div class=\"ds-stamps\"><span class=\"ds-st ds-st-draft\">Brouillon</span><span class=\"ds-st ds-st-sub\">Soumis</span><span class=\"ds-st ds-st-ok\">Validé</span><span class=\"ds-st ds-st-lock\">Verrouillé</span></div>",
+      "css": ".ds-stamps{display:flex;gap:8px;align-items:center;}.ds-st{font-family:\"Jost\",sans-serif;display:inline-flex;align-items:center;padding:1px 6px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;border:2px solid;}.ds-st-draft{border-style:dashed;border-color:var(--input);color:var(--muted-foreground);}.ds-st-sub{border-color:var(--warning);color:var(--warning);}.ds-st-ok{border:3px double var(--success);color:var(--success);}.ds-st-lock{background:var(--foreground);border-color:var(--foreground);color:var(--background);}"
+    },
+    {
+      "name": "Facet List",
+      "kind": "nav",
+      "refersTo": "facet-row-active",
+      "description": "Search facets: ruled rows with mono counts; active row filled green.",
+      "html": "<section class=\"ds-facet\"><h3 class=\"ds-facet-head\">Année</h3><a class=\"ds-facet-row ds-facet-active\" href=\"#\" aria-current=\"true\"><span>2025</span><span class=\"ds-n\">14</span></a><a class=\"ds-facet-row\" href=\"#\"><span>2024</span><span class=\"ds-n\">9</span></a></section>",
+      "css": ".ds-facet{width:15rem;}.ds-facet-head{font-family:\"Jost\",sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin:0;padding-bottom:6px;border-bottom:1px solid var(--foreground);}.ds-facet-row{font-family:\"Atkinson Hyperlegible Next\",sans-serif;display:flex;justify-content:space-between;gap:8px;padding:6px 4px;font-size:14px;color:var(--foreground);text-decoration:none;border-bottom:1px solid var(--rule);}.ds-facet-row:hover{background:var(--wash);}.ds-facet-row:focus-visible{outline:2px solid var(--ring);}.ds-n{font-family:\"Red Hat Mono\",monospace;font-size:12px;color:var(--muted-foreground);}.ds-facet-active,.ds-facet-active:hover{background:var(--brand);color:var(--on-brand);font-weight:700;}.ds-facet-active .ds-n{color:inherit;}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field: square, field-stroke border, brand-ink focus ring.",
+      "html": "<input class=\"ds-input\" placeholder=\"Rechercher…\">",
+      "css": ".ds-input{font-family:\"Atkinson Hyperlegible Next\",sans-serif;height:32px;width:100%;padding:4px 10px;font-size:16px;color:var(--foreground);background:transparent;border:1px solid var(--input);border-radius:0;outline:none;caret-color:var(--brand-ink);}.ds-input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lab Catalogue",
+    "overview": "Every person, publication and document is a catalogued record. A page reads like a drawer of library cards: white sheet, black ink, ruled fields, a call number in the margin, and green guide tabs that index the drawer. Credibility comes from the record itself: explicit fields (AUTEURS · ANNÉE · RANG · DOI) and the venue rank stamped beside it. Nothing is decorated for its own sake.\n\nDensity is that of a reference catalogue, not a marketing page. Lists are the main form: records stacked on hairline rules, each with a narrow margin column for its call number and an optional stamp on the right. The member workspace (`/espace`) uses the same record language: the same tabs, rules, stamps and labels, applied to tables and forms.\n\nThe system refuses the generic SaaS look it replaced: rounded cards, soft shadows, pill badges and a blue accent. Corners are square, depth is drawn with rules, and state is shown with stamps.",
+    "keyCharacteristics": [
+      "Logo green (`brand`) as fill only: guide tabs, the drawer rule, stamps, the query label, selection.",
+      "Hairline rules (`rule`) between records; black rules (`ink`) under headings.",
+      "A call-number margin on every record, set in Red Hat Mono in `brand-ink`.",
+      "Small-caps Jost field labels name each value of a record.",
+      "Square corners everywhere, except the 3px tops of guide tabs.",
+      "No shadows and no boxed cards.",
+      "Light and dark modes are equal citizens; dark mode inverts ink and keeps the same green."
+    ],
+    "rules": [
+      {
+        "name": "The Fill-Not-Text Rule",
+        "body": "Logo green is a fill colour. It fails contrast as text on paper, so green text on paper or wash always uses `brand-ink`. The one place `brand` is text is on an ink fill: the light-mode Q1 / A* rank stamp.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tokens-Only Rule",
+        "body": "Components never hold hex values, `bg-white` or Tailwind palette colours. Every colour comes from a token in `frontend/app/globals.css` (`bg-brand`, `text-brand-ink`, `border-rule`, `bg-wash`…), so light and dark modes both work without per-component overrides.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Modes Rule",
+        "body": "Every surface ships in light and dark. Dark mode swaps paper and ink, lightens `brand-ink` and the status colours, and keeps `brand` unchanged. The primary button flips from ink to green.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-Means-Code Rule",
+        "body": "Red Hat Mono is reserved for call numbers, codes, counts and query syntax. It never sets prose or headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Field-Label Rule",
+        "body": "A small-caps label names the value that follows it, or it is the section heading itself. It never sits above a heading as a kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ruled-Not-Raised Rule",
+        "body": "No surface casts a shadow. If something must stand apart, give it a rule or a fill.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour from a token (`bg-brand`, `text-brand-ink`, `border-rule`, `bg-wash`, `text-muted-foreground`). Never write a hex value in a component.",
+      "**Do** use `brand` as a fill and `brand-ink` for green text on paper or wash.",
+      "**Do** check every new surface in both light and dark mode.",
+      "**Do** put every UI string in `frontend/messages/fr/<area>.ts` and read it through `t.<area>`.",
+      "**Do** give every record a call number in the margin and name its fields with small-caps labels.",
+      "**Do** separate records with hairline rules and put headings on a black rule.",
+      "**Do** show workflow state with the status stamp and venue rank with the rank stamp, so border style or fill carries the meaning, not colour alone.",
+      "**Do** keep corners square; only guide-tab tops take the 3px radius."
+    ],
+    "donts": [
+      "**Don't** set text in logo green on paper or wash.",
+      "**Don't** use shadows, rounded cards, or boxed card containers; rule the records instead.",
+      "**Don't** use pill-shaped badges or rounded-full chips.",
+      "**Don't** bring back the old blue accent or any second accent hue.",
+      "**Don't** set prose or headings in Red Hat Mono.",
+      "**Don't** put a small-caps label above a heading as a kicker.",
+      "**Don't** hardcode French strings in components."
+    ]
+  }
+}

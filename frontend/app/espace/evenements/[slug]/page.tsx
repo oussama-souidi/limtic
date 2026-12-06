@@ -156,7 +156,7 @@ export default function EventEditPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={isNew ? a.create : form.titre}>
-        <Link href="/espace/evenements" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+        <Link href="/espace/evenements" className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline">
           <ArrowLeft className="size-4" /> {a.back}
         </Link>
       </PageHeader>
@@ -251,7 +251,7 @@ export default function EventEditPage() {
               {a.fields.programmePdf}
               <input type="file" accept="application/pdf" onChange={(e) => uploadFile("programme_pdf", e.target.files?.[0])} />
               {ev.programme_pdf && (
-                <a href={mediaUrl(ev.programme_pdf)} className="text-primary hover:underline">
+                <a href={mediaUrl(ev.programme_pdf)} className="text-brand-ink hover:underline">
                   {t.events.programmePdf}
                 </a>
               )}

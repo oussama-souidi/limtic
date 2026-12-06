@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { ArrowRight, Search } from "lucide-react";
 import { PublicationItem } from "@/components/site/publication-item";
+import { SectionHead } from "@/components/site/section-head";
 import { api } from "@/lib/api/server";
 import { t } from "@/messages/fr";
 
@@ -18,89 +18,135 @@ export default async function HomePage() {
   ]);
   const h = t.public.home;
   const s = stats.data;
+  const holdings = s
+    ? ([
+        ["CH", s.chercheurs, h.holdingsItems.chercheurs, "/chercheurs?categorie=ENSEIGNANT_CHERCHEUR"],
+        ["DO", s.doctorants, h.holdingsItems.doctorants, "/chercheurs?categorie=DOCTORANT"],
+        ["MA", s.masteriens, h.holdingsItems.masteriens, "/chercheurs?categorie=MASTERIEN"],
+        ["PU", s.publications, h.holdingsItems.publications, "/publications"],
+        ["AX", s.axes, h.holdingsItems.axes, "/axes"],
+      ] as const)
+    : [];
 
   return (
-    <div className="flex flex-col gap-14">
-      <section className="grid gap-8 pt-4 md:grid-cols-[3fr_2fr] md:items-end">
-        <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-primary">
-            {t.common.labName} · ISI
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold leading-tight md:text-5xl">{h.title}</h1>
-          <p className="mt-4 max-w-prose text-lg text-muted-foreground">{h.intro}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/publications" className={buttonVariants({ size: "lg" })}>
-              {t.common.nav.publications} <ArrowRight />
-            </Link>
-            <Link href="/chercheurs" className={buttonVariants({ size: "lg", variant: "outline" })}>
-              {t.common.nav.researchers}
-            </Link>
-          </div>
-        </div>
-        {s && (
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border">
-            {(
-              [
-                [s.chercheurs, h.stats.chercheurs],
-                [s.doctorants, h.stats.doctorants],
-                [s.publications, h.stats.publications],
-                [s.axes, h.stats.axes],
-              ] as const
-            ).map(([value, label]) => (
-              <div key={label} className="bg-card p-5">
-                <dd className="font-heading text-3xl font-semibold text-primary">{value}</dd>
-                <dt className="mt-1 text-sm text-muted-foreground">{label}</dt>
-              </div>
+    <div className="flex flex-col gap-16">
+      <div className="grid gap-10 md:grid-cols-[12rem_1fr] md:gap-12">
+        <aside aria-labelledby="fonds-title" className="order-2 md:order-1">
+          <h2 id="fonds-title" className="field-label text-muted-foreground">
+            {h.holdings}
+          </h2>
+          <ol className="mt-3 border-t border-rule">
+            {holdings.map(([code, n, label, href]) => (
+              <li key={code} className="border-b border-rule">
+                <Link href={href} className="flex items-baseline gap-3 py-2 hover:bg-wash">
+                  <span className="cote w-6">{code}</span>
+                  <span className="font-display text-lg font-medium tabular-nums">{n}</span>
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                </Link>
+              </li>
             ))}
-          </dl>
-        )}
-      </section>
+          </ol>
+        </aside>
 
-      <section aria-labelledby="axes-title">
-        <h2 id="axes-title" className="text-2xl font-semibold">{h.axes}</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {axes.data?.map((axe) => (
-            <div key={axe.id} className="rounded-lg border bg-card p-5">
-              <h3 className="font-sans text-base font-semibold">{axe.intitule}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{axe.description}</p>
-              <p className="mt-3 text-xs text-muted-foreground">{h.members(axe.nb_membres)}</p>
-            </div>
-          ))}
+        <div className="order-1 min-w-0 md:order-2">
+          <h1 className="font-display max-w-3xl text-3xl leading-tight font-medium md:text-[2.5rem]">
+            {h.title}
+          </h1>
+          <p className="mt-3 max-w-[65ch] text-muted-foreground">{h.intro}</p>
+
+          <form action="/recherche" role="search" className="mt-8 flex h-16 items-stretch border-2 border-foreground">
+            <label
+              htmlFor="home-q"
+              className="field-label flex items-center bg-brand px-3 text-xs text-on-brand sm:px-4"
+            >
+              <Search aria-hidden className="size-5 sm:hidden" />
+              <span className="max-sm:sr-only">{h.query}</span>
+            </label>
+            <input
+              id="home-q"
+              name="q"
+              type="search"
+              placeholder={h.queryPlaceholder}
+              className="min-w-0 flex-1 bg-transparent px-3 text-base outline-none sm:px-5 sm:text-lg placeholder:text-muted-foreground focus-visible:bg-wash"
+            />
+            <button
+              type="submit"
+              aria-label={h.querySubmit}
+              className="grid w-14 place-items-center border-l-2 border-foreground bg-foreground text-background hover:bg-brand hover:text-on-brand focus-visible:bg-brand focus-visible:text-on-brand focus-visible:outline-none sm:w-16"
+            >
+              <ArrowRight aria-hidden className="size-6" />
+            </button>
+          </form>
+          <p className="mt-2.5 text-sm text-muted-foreground">
+            {h.queryHint}{" "}
+            <code className="font-mono text-[0.8125rem]">{h.queryExample}</code>
+          </p>
+
+          <section aria-labelledby="pubs-title" className="mt-12">
+            <SectionHead
+              id="pubs-title"
+              title={h.latestPublications}
+              aside={
+                <Link href="/publications" className="text-sm text-brand-ink hover:underline">
+                  {t.common.actions.seeAll}
+                </Link>
+              }
+            />
+            <div>{pubs.data?.results.map((p) => <PublicationItem key={p.id} pub={p} />)}</div>
+          </section>
         </div>
-      </section>
+      </div>
 
-      <div className="grid gap-10 md:grid-cols-[2fr_1fr]">
-        <section aria-labelledby="pubs-title">
-          <div className="flex items-baseline justify-between">
-            <h2 id="pubs-title" className="text-2xl font-semibold">{h.latestPublications}</h2>
-            <Link href="/publications" className="text-sm text-primary hover:underline">
-              {t.common.actions.seeAll}
-            </Link>
-          </div>
-          <div className="mt-2 divide-y">
-            {pubs.data?.results.map((p) => <PublicationItem key={p.id} pub={p} />)}
-          </div>
+      <div className="grid gap-12 md:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="axes-title">
+          <SectionHead
+            id="axes-title"
+            title={h.axes}
+            aside={
+              <Link href="/axes" className="text-sm text-brand-ink hover:underline">
+                {t.common.actions.seeAll}
+              </Link>
+            }
+          />
+          <ol className="grid sm:grid-cols-2 sm:gap-x-8">
+            {axes.data?.map((axe, i) => (
+              <li key={axe.id} className="grid grid-cols-[3.5rem_1fr] border-b border-rule py-4">
+                <p className="cote">AX·{String(i + 1).padStart(2, "0")}</p>
+                <div className="min-w-0">
+                <h3 className="font-sans text-base font-bold tracking-normal">
+                  <Link href={`/axes/${axe.slug}`} className="hover:underline">
+                    {axe.intitule}
+                  </Link>
+                </h3>
+                <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{axe.description}</p>
+                <p className="field-label mt-2 text-muted-foreground">{h.members(axe.nb_membres)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
         <section aria-labelledby="agenda-title">
-          <h2 id="agenda-title" className="text-2xl font-semibold">{h.upcomingEvents}</h2>
-          <ul className="mt-4 flex flex-col gap-3">
+          <SectionHead id="agenda-title" title={h.upcomingEvents} />
+          <ul>
             {events.data?.results.length ? (
               events.data.results.map((e) => (
-                <li key={e.id} className="rounded-lg border bg-card p-4">
-                  <p className="text-xs font-medium uppercase text-primary">{e.type_label}</p>
-                  <p className="mt-1 font-medium">{e.titre}</p>
-                  <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <CalendarDays className="size-4" /> {dateFmt.format(new Date(e.date_debut))}
+                <li key={e.id} className="grid grid-cols-[5.5rem_1fr] gap-x-3 border-b border-rule py-4">
+                  <p className="cote">{dateFmt.format(new Date(e.date_debut))}</p>
+                  <div className="min-w-0">
+                  <p className="font-bold">
+                    <Link href={`/evenements/${e.slug}`} className="hover:underline">
+                      {e.titre}
+                    </Link>
                   </p>
-                  {e.lieu && (
-                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <MapPin className="size-4" /> {e.lieu}
-                    </p>
-                  )}
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {e.type_label}
+                    {e.lieu && ` · ${e.lieu}`}
+                  </p>
+                  </div>
                 </li>
               ))
             ) : (
-              <li className="text-sm text-muted-foreground">{h.noEvents}</li>
+              <li className="py-4 text-sm text-muted-foreground">{h.noEvents}</li>
             )}
           </ul>
         </section>

@@ -20,7 +20,7 @@ export default function ContactPage() {
         <div className="flex flex-col gap-6">
           <address className="flex flex-col gap-4 not-italic">
             <p className="flex gap-3">
-              <MapPin className="mt-0.5 size-5 shrink-0 text-primary" />
+              <MapPin className="mt-0.5 size-5 shrink-0 text-brand-ink" />
               <span>
                 <span className="sr-only">{c.address} : </span>
                 {c.addressLines.map((l) => (
@@ -31,24 +31,24 @@ export default function ContactPage() {
               </span>
             </p>
             <p className="flex gap-3">
-              <Phone className="size-5 shrink-0 text-primary" />
+              <Phone className="size-5 shrink-0 text-brand-ink" />
               <span className="sr-only">{c.phone} : </span>
               <a href={`tel:${c.phoneNumber.replace(/\s/g, "")}`} className="hover:underline">
                 {c.phoneNumber}
               </a>
             </p>
             <p className="flex gap-3">
-              <Mail className="size-5 shrink-0 text-primary" />
+              <Mail className="size-5 shrink-0 text-brand-ink" />
               <span className="sr-only">{c.email} : </span>
               <a href={`mailto:${c.emailAddress}`} className="hover:underline">
                 {c.emailAddress}
               </a>
             </p>
             <p className="flex gap-3">
-              <Share2 className="size-5 shrink-0 text-primary" />
+              <Share2 className="size-5 shrink-0 text-brand-ink" />
               <span className="sr-only">{c.social} : </span>
               {c.socialLinks.map(([name, href]) => (
-                <a key={name} href={href} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                <a key={name} href={href} target="_blank" rel="noreferrer" className="text-brand-ink hover:underline">
                   {name}
                 </a>
               ))}
@@ -59,14 +59,14 @@ export default function ContactPage() {
             <iframe
               title={c.mapTitle}
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${BBOX}&layer=mapnik&marker=${LAT},${LON}`}
-              className="aspect-[4/3] w-full rounded-lg border"
+              className="aspect-[4/3] w-full border border-foreground"
               loading="lazy"
             />
             <a
               href={`https://www.openstreetmap.org/?mlat=${LAT}&mlon=${LON}#map=17/${LAT}/${LON}`}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-primary hover:underline"
+              className="text-sm text-brand-ink hover:underline"
             >
               {c.openMap}
             </a>

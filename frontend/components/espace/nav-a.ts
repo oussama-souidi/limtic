@@ -13,6 +13,7 @@ export const navA: EspaceNavItem[] = [
   { href: "/espace/membres", label: n.members, icon: Users, roles: ADMINS },
   { href: "/espace/axes", label: n.axes, icon: Layers, roles: ADMINS },
   { href: "/espace/rapports", label: n.reports, icon: FileText, roles: ADMINS },
+  { href: "/espace/mes-fiches", label: n.myRecords, icon: FileText, roles: ["CHERCHEUR"] },
   { href: "/espace/comptes", label: n.accounts, icon: UserCog, roles: ["SUPER_ADMIN"] },
   { href: "/espace/journal", label: n.audit, icon: ScrollText, roles: ["SUPER_ADMIN"] },
   { href: "/espace/parametres", label: n.settings, icon: Settings, roles: ["SUPER_ADMIN"] },

@@ -41,7 +41,7 @@ export default function ParametresPage() {
         <TextField name="nom_labo" label={p.nom} required defaultValue={s.nom_labo} errors={errors} />
         <TextField name="nom_complet" label={p.nomComplet} defaultValue={s.nom_complet} errors={errors} />
         <TextField name="logo" type="file" label={p.logo} errors={errors} />
-        <TextField name="couleur_primaire" label={p.couleur} help={p.couleurHelp} defaultValue={s.couleur_primaire} placeholder="#2B4C8C" errors={errors} />
+        <TextField name="couleur_primaire" label={p.couleur} help={p.couleurHelp} defaultValue={s.couleur_primaire} placeholder={p.couleurPlaceholder} errors={errors} />
       </section>
       <section className="grid gap-4 md:grid-cols-2">
         <h2 className="text-lg font-semibold md:col-span-2">{p.seo}</h2>

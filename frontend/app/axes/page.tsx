@@ -10,19 +10,28 @@ export default async function AxesPage() {
   const { data: axes } = await api.GET("/api/axes/");
   const a = t.public.axes;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-2">
       <PageHeader title={a.title} description={a.intro} />
-      <div className="grid gap-4 md:grid-cols-2">
-        {axes?.map((axe) => (
-          <Link key={axe.id} href={`/axes/${axe.slug}`} className="flex flex-col gap-2 rounded-lg border bg-card p-5 outline-none transition-colors hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50">
-            <h2 className="font-sans text-lg font-semibold">{axe.intitule}</h2>
-            <p className="text-sm text-muted-foreground">{axe.description}</p>
-            <p className="mt-auto text-xs text-muted-foreground">
-              {t.public.home.members(axe.nb_membres)} · {t.public.publications.count(axe.nb_publications)}
-            </p>
-          </Link>
+      <ol>
+        {axes?.map((axe, i) => (
+          <li key={axe.id} className="border-b border-rule">
+            <Link
+              href={`/axes/${axe.slug}`}
+              className="group grid gap-x-6 gap-y-1 py-6 outline-none focus-visible:bg-wash md:grid-cols-[9.5rem_1fr_auto]"
+            >
+              <span className="cote">AX·{String(i + 1).padStart(2, "0")}</span>
+              <div className="min-w-0">
+                <h2 className="font-sans text-xl font-bold tracking-normal group-hover:underline">{axe.intitule}</h2>
+                <p className="mt-2 max-w-[65ch] text-muted-foreground">{axe.description}</p>
+              </div>
+              <span className="field-label flex gap-4 text-muted-foreground md:flex-col md:gap-1 md:text-right">
+                <span>{t.public.home.members(axe.nb_membres)}</span>
+                <span>{t.public.publications.count(axe.nb_publications)}</span>
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   );
 }
