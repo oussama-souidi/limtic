@@ -66,6 +66,16 @@ Avec le fichier `.env.example` fourni, `SEED_PASSWORD` vaut `limtic-dev-password
 | `db` | PostgreSQL 18 (ParadeDB, avec `pg_search` et `pgvector`) |
 | `gotenberg` | conversion DOCX vers PDF pour le rapport annuel |
 | `mail` | Mailpit (serveur SMTP de test) |
+| `llm` | optionnel (profil `llm`) : Ollama, modèle de langue local des questions-réponses |
+
+Le service `llm` ne démarre qu'avec son profil. La première fois, téléchargez le modèle (~1 Go ; l'image Ollama pèse ~8,6 Go) :
+
+```bash
+docker compose --profile llm up -d
+docker compose exec llm ollama pull qwen2.5:1.5b-instruct
+```
+
+Activez ensuite la fonction dans **Paramètres du site** (super-administrateur). Sans ce service, les questions-réponses affichent seulement les passages trouvés. Variables : `LLM_URL` (vide = désactivé), `LLM_MODEL`, `LLM_TIMEOUT`, `QA_MIN_SIM`.
 
 ---
 

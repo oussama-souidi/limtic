@@ -17,7 +17,7 @@ Les tests backend tournent sur une vraie base PostgreSQL (ParadeDB), pas sur SQL
 
 | Suite | Résultat |
 |---|---|
-| pytest backend | **80 tests, 80 réussis, 0 échec** (≈ 30 s) |
+| pytest backend | **93 tests, 93 réussis, 0 échec** (≈ 30 s) |
 | ESLint | 0 erreur |
 | TypeScript (`tsc --noEmit`) | 0 erreur |
 | `next build` (production) | réussi |
@@ -28,12 +28,14 @@ Les tests backend tournent sur une vraie base PostgreSQL (ParadeDB), pas sur SQL
 | Fichier | Tests | Ce qui est vérifié |
 |---|---|---|
 | `test_foundation.py` | 9 | CIN chiffré et absent de l'API publique ; format CIN ; seules les publications validées (ou verrouillées) sont publiques ; écriture anonyme refusée ; connexion session + CSRF ; masquage des champs sensibles dans l'audit ; liens signés (falsifié → 404, expiré) ; **journal d'audit en ajout seul** (UPDATE/DELETE refusés par un déclencheur SQL) ; **lien de téléchargement lié au demandeur** (anonyme et autre utilisateur → 403). |
-| `test_gestion.py` | 10 | Création de membre avec CIN masqué et audité ; un chercheur ne peut pas administrer les membres ; modification de son propre profil sans pouvoir changer son grade ; import CSV avec erreurs ligne par ligne ; invitation et réinitialisation du mot de passe ; compte désactivé → accès coupé immédiatement ; workflow des publications ; auteur interne obligatoire ; export BibTeX et CSV ; page directeur et détail d'axe. |
+| `test_gestion.py` | 11 | Création de membre avec CIN masqué et audité ; un chercheur ne peut pas administrer les membres ; modification de son propre profil sans pouvoir changer son grade ; import CSV avec erreurs ligne par ligne ; invitation et réinitialisation du mot de passe ; compte désactivé → accès coupé immédiatement ; workflow des publications ; auteur interne obligatoire ; export BibTeX et CSV ; page directeur et détail d'axe ; la page paramètres affiche le serveur SMTP (configuration `MAILERS`). |
 | `test_reports.py` | 11 | Partie 2 : synthèse calculée à partir des fiches ; contrôles bloquants puis levés ; clôture → verrouillage + génération finale ; version provisoire avec filigrane et sans CIN ; lien expiré refusé ; budget et workflow des fiches (brouillon → soumis → validé), **lecture des campagnes par un chercheur sans droit de modification** ; rappels d'échéance ; **Annexe E** ; import avec lignes erronées ; fiche d'activité personnelle ; **réutilisation automatique (§15.5)** : soutenance → fiche de thèse pré-remplie, chef du LR = directeur par défaut, thématiques F2 = axes actifs. |
 | `test_documents_pipeline.py` | 9 | Téléversement réservé aux rôles autorisés ; contrôle du type réel (octets magiques) et de la taille ; pipeline complet (texte, métadonnées, passages, vecteurs) ; ordre de lecture sur deux colonnes ; PDF protégé ou corrompu → message clair ; nouvelle tentative puis reprise à l'étape échouée ; levée automatique de l'embargo ; vérification (la réponse renvoie les mots-clés et axes à jour), publication, retrait, téléchargement. |
 | `test_documents_search.py` | 14 | Opérateurs (ET, OU, SAUF, "expression", troncature*, champ:valeur) ; utilisation effective de l'index BM25 (plan EXPLAIN) ; pondération des champs ; accents et fautes de frappe ; extrait avec page et surlignage ; échappement HTML ; facettes et pagination ; journal des requêtes sans identité ; suggestions et « Vouliez-vous dire » ; thématiques ; mots vides et repli OU. |
 | `test_documents_nlp.py` | 9 | Recherche hybride (fusion RRF) et « Pourquoi ce résultat ? » ; recherche sémantique qui respecte SAUF et le seuil de similarité ; passage le plus proche (avec page), jamais pour un document « résumé seul » ; documents similaires par vecteurs, filtrés par visibilité ; résumé extractif, mots-clés automatiques et axe suggéré (non validé) ; repli lexical quand le NLP est désactivé. |
 | `test_documents_arxiv.py` | 7 | Pipeline complet sur six vrais articles arXiv (CC BY 4.0) : titre, premier auteur, nombre de pages, langue, résumé, passages ; le tampon arXiv vertical n'est jamais pris pour le titre ; page de garde sans titre → confiance non verte ; mots-clés et DOI d'auteur. Ces fichiers ont révélé deux défauts, corrigés : le tampon arXiv pris pour titre, et des octets NUL refusés par PostgreSQL. |
+| `test_documents_qa.py` | 10 | Questions-réponses (§26.7) : désactivées par défaut ; réponse citée avec l'avertissement ; **aucun texte Privé, Interne, « résumé seul », non publié ou en embargo n'atteint le modèle** (test bloquant, vérifié en retirant le filtre) ; refus sans passage assez proche ; refus si le modèle répond « je ne sais pas » ; retour aux passages si le modèle est absent ou ne cite aucune source valide ; question validée ; aucun appel réseau sans `LLM_URL`. Le modèle est simulé. |
+| `test_actualites.py` | 2 | Fil d'actualités de l'accueil : quatre sources mêlées et triées par date, brouillons, documents privés et événements futurs exclus ; compteur des projets en cours (validés, commencés, non terminés). |
 | `test_documents_leak.py` | 6 | **Test de fuite bloquant** (voir § 5), dans les 3 modes de recherche. |
 | `test_events.py` | 1 | CRUD des événements, galerie, nettoyage du HTML (XSS). |
 | `test_contact.py` | 4 | Message enregistré et envoyé par courriel ; champ piège anti-robots ; limite de fréquence ; lecture réservée aux admins. |
@@ -105,3 +107,4 @@ Le script du scénario n'est pas dans le dépôt (il lit les identifiants de dé
 - Tests de charge.
 - OCR des PDF numérisés : hors périmètre (un PDF sans texte échoue avec un message explicite).
 - Qualité des résumés et mots-clés automatiques : demande un jugement humain sur de vrais documents.
+- Qualité des réponses du modèle local (questions-réponses) : vérifiée à la main sur cinq questions (FR et EN), toutes citées, en 1,5 à 6,6 s sur CPU ; une réponse ajoutait un détail absent de la source. Les tests automatiques simulent le modèle.

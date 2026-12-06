@@ -144,7 +144,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # `?format=docx|pdf|zip` is a business parameter (§17.7), not DRF content negotiation.
     "URL_FORMAT_OVERRIDE": None,
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "contact": "5/min"},
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "contact": "5/min", "qa": "10/min"},
 }
 
 SPECTACULAR_SETTINGS = {
@@ -183,6 +183,14 @@ SEARCH_DEFAULT_MODE = env("SEARCH_DEFAULT_MODE", "hybrid")  # lexical | semantic
 SEARCH_SEMANTIC_MIN_SIM = float(env("SEARCH_SEMANTIC_MIN_SIM", 0.82))  # calibrated in eval/
 SEARCH_RRF_K = 60
 AUTO_SUMMARY_ENABLED = True
+# Questions-réponses (§26.7): a local model served by Ollama (compose profile "llm").
+# Empty LLM_URL, or the model down: the endpoint returns the passages without generating.
+LLM_URL = env("LLM_URL", "")
+LLM_MODEL = env("LLM_MODEL", "qwen2.5:1.5b-instruct")
+LLM_TIMEOUT = int(env("LLM_TIMEOUT", 60))  # below gunicorn's 120 s
+LLM_MAX_TOKENS = 400
+QA_SOURCES = 5
+QA_MIN_SIM = float(env("QA_MIN_SIM", SEARCH_SEMANTIC_MIN_SIM))
 AUTO_KEYWORDS_ENABLED = True
 AXE_SUGGESTION_ENABLED = True
 AXE_SUGGESTION_MIN_SIM = 0.80

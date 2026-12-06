@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { TextAreaField, TextField, formValues } from "@/components/espace/fields";
+import { CheckboxField, TextAreaField, TextField, formValues } from "@/components/espace/fields";
 import { EspaceTitle } from "@/components/espace/page-title";
 import { get, send, type FieldErrors } from "@/lib/api/send";
 import type { Schemas } from "@/lib/api/types";
@@ -23,7 +23,7 @@ export default function ParametresPage() {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         const logo = fd.get("logo") as File | null;
-        const body = formValues(fd, {});
+        const body = formValues(fd, { bools: ["qa_active"] });
         let payload: Record<string, unknown> | FormData = body;
         if (logo?.size) {
           payload = new FormData();
@@ -58,6 +58,10 @@ export default function ParametresPage() {
         <TextField name="facebook_url" type="url" label="Facebook" defaultValue={s.facebook_url} errors={errors} />
         <TextField name="linkedin_url" type="url" label="LinkedIn" defaultValue={s.linkedin_url} errors={errors} />
         <p className="text-sm text-muted-foreground md:col-span-2">{p.smtp} : <code>{s.smtp_host}</code></p>
+      </section>
+      <section className="flex flex-col gap-4">
+        <h2 className="text-lg font-semibold">{p.features}</h2>
+        <CheckboxField name="qa_active" label={p.qa} help={p.qaHelp} defaultChecked={s.qa_active} />
       </section>
     </form>
   );

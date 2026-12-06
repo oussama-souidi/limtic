@@ -370,3 +370,23 @@ class ThemeMotCleSerializer(serializers.Serializer):
 class ThemesResponseSerializer(serializers.Serializer):
     axes = ThemeAxeSerializer(many=True)
     mots_cles = ThemeMotCleSerializer(many=True)
+
+
+class AskRequestSerializer(serializers.Serializer):
+    question = serializers.CharField(min_length=3, max_length=500, trim_whitespace=True)
+
+
+class AskSourceSerializer(serializers.Serializer):
+    n = serializers.IntegerField()
+    document_id = serializers.IntegerField()
+    titre = serializers.CharField()
+    page = serializers.IntegerField(allow_null=True)
+    similarite = serializers.FloatField()
+    extrait = serializers.CharField()
+
+
+class AskResponseSerializer(serializers.Serializer):
+    statut = serializers.ChoiceField(choices=["reponse", "extraits", "refus"])
+    reponse = serializers.CharField(allow_blank=True)
+    sources = AskSourceSerializer(many=True)
+    avertissement = serializers.CharField(allow_blank=True)

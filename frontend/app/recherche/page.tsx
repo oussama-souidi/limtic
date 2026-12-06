@@ -34,6 +34,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
   const s = t.documents.search;
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
   const pageSize = [10, 20, 50].includes(Number(sp.page_size)) ? Number(sp.page_size) : 20;
+  const settings = api.GET("/api/parametres/");
   const { data } = await api.GET("/api/search/", {
     params: {
       query: {
@@ -57,6 +58,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={s.title} description={s.description} />
+      {(await settings).data?.qa_active && (
+        <Link href="/questions" className="-mt-3 self-start text-sm text-brand-ink hover:underline">
+          {t.documents.qa.link} →
+        </Link>
+      )}
       <form className="flex flex-col gap-2" role="search" action="/recherche">
         {/* Catalogue query bar, same as the home page; the search mode lives inside it. */}
         <div className="flex h-16 items-stretch border-2 border-foreground">

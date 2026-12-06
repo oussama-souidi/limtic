@@ -53,6 +53,8 @@ class SiteSettings(models.Model):
     site_web = models.URLField(blank=True)
     facebook_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
+    # §26.7: questions-réponses on the public corpus, switched on by the super-admin.
+    qa_active = models.BooleanField("questions-réponses activées", default=False)
     modifie_le = models.DateTimeField(auto_now=True)
 
     class Meta:

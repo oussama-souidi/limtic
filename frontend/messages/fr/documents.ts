@@ -1,5 +1,22 @@
 // Dev B — Part 3 (moteur de recherche documentaire) strings.
 export const documents = {
+  qa: {
+    title: "Poser une question",
+    description: "Une réponse rédigée à partir des documents publics du laboratoire, avec ses sources.",
+    link: "Poser une question aux documents",
+    label: "Votre question",
+    placeholder: "Quelles méthodes le laboratoire utilise-t-il pour segmenter les gliomes ?",
+    submit: "Demander",
+    thinking: "Recherche des passages et rédaction de la réponse…",
+    disabled: "Les questions-réponses ne sont pas activées sur ce site.",
+    answer: "Réponse",
+    passages: "Passages les plus proches",
+    passagesHelp: "Le modèle de langue n'est pas disponible : voici les passages les plus proches de votre question.",
+    sources: "Sources",
+    page: (n: number) => `p. ${n}`,
+    error: "La question n'a pas pu être traitée. Réessayez dans un instant.",
+    throttled: "Trop de questions en peu de temps. Réessayez dans une minute.",
+  },
   search: {
     title: "Recherche documentaire",
     description: "Recherchez dans le texte intégral des articles, thèses et rapports du laboratoire.",

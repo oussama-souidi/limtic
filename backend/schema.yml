@@ -5381,6 +5381,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/SearchResponse'
           description: ''
+  /api/search/ask/:
+    post:
+      operationId: search_ask_create
+      description: Questions-réponses on the public corpus (§26.7). Off until the
+        super-admin enables it.
+      tags:
+      - search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AskRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AskRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AskResponse'
+          description: ''
   /api/search/suggest/:
     get:
       operationId: search_suggest_retrieve
@@ -5530,6 +5559,67 @@ components:
         * `evenement` - evenement
         * `document` - document
         * `soutenance` - soutenance
+    AskRequestRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - question
+    AskResponse:
+      type: object
+      properties:
+        statut:
+          $ref: '#/components/schemas/AskResponseStatutEnum'
+        reponse:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AskSource'
+        avertissement:
+          type: string
+      required:
+      - avertissement
+      - reponse
+      - sources
+      - statut
+    AskResponseStatutEnum:
+      enum:
+      - reponse
+      - extraits
+      - refus
+      type: string
+      description: |-
+        * `reponse` - reponse
+        * `extraits` - extraits
+        * `refus` - refus
+    AskSource:
+      type: object
+      properties:
+        n:
+          type: integer
+        document_id:
+          type: integer
+        titre:
+          type: string
+        page:
+          type: integer
+          nullable: true
+        similarite:
+          type: number
+          format: double
+        extrait:
+          type: string
+      required:
+      - document_id
+      - extrait
+      - n
+      - page
+      - similarite
+      - titre
     AuditLog:
       type: object
       properties:
@@ -9599,6 +9689,9 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        qa_active:
+          type: boolean
+          title: Questions-réponses activées
     PatchedStatutRequest:
       type: object
       properties:
@@ -10556,6 +10649,9 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        qa_active:
+          type: boolean
+          title: Questions-réponses activées
         modifie_le:
           type: string
           format: date-time

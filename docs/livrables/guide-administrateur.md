@@ -195,6 +195,16 @@ Les changements de visibilité, publications, retraits et relances sont inscrits
 
 Le serveur SMTP n'est pas modifiable ici : il est configuré par variables d'environnement. La page affiche seulement son nom.
 
+### Questions-réponses (fonction optionnelle)
+
+Le bloc **Fonctions optionnelles** contient la case **Activer les questions-réponses sur les documents publics**. Une fois cochée et enregistrée :
+- la page **Poser une question** (`/questions`) devient accessible, et un lien apparaît sur la page **Recherche** ;
+- les visiteurs posent une question ; un modèle de langue **local** rédige une réponse à partir des passages des documents **publics** uniquement, avec ses sources (document et page) et l'avertissement « Réponse générée automatiquement : vérifier dans les sources. » ;
+- sans passage assez proche, le service refuse de répondre ;
+- si le modèle n'est pas démarré, la page affiche les passages les plus proches, sans réponse rédigée.
+
+Les documents Interne, Privé, en embargo, non publiés ou « résumé seul » ne sont jamais utilisés. Le modèle se démarre côté serveur (voir le guide d'installation, service `llm`). Un modèle de cette taille peut ajouter des détails absents des sources : l'avertissement est là pour cela.
+
 ---
 
 ## 11. Journal d'audit (super-administrateur)

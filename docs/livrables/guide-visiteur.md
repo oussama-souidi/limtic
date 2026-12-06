@@ -201,3 +201,12 @@ Un document de niveau **Public – résumé seul** apparaît dans la recherche, 
 Ce niveau sert aux textes dont l'éditeur interdit la diffusion libre. Pour obtenir le texte, contactez l'auteur ou le laboratoire via la page **Contact**.
 
 Les documents **Interne** ne sont visibles qu'après connexion. Les documents **Privé / embargo** ne sont jamais visibles des visiteurs.
+
+### 7.9 Poser une question
+
+Si le laboratoire l'a activée, la page **Recherche** affiche le lien **Poser une question aux documents**. Sur la page **Poser une question** :
+1. Tapez votre question en français ou en anglais, puis cliquez sur la flèche.
+2. La **Réponse** s'affiche, suivie de ses **Sources**. Chaque numéro entre crochets, par exemple **[1]**, renvoie à la source correspondante : titre du document, page et extrait.
+3. La réponse est rédigée automatiquement : vérifiez-la toujours dans les sources.
+
+Si aucun document public ne répond assez précisément, la page le dit au lieu d'inventer une réponse. Seuls les documents publics sont utilisés.

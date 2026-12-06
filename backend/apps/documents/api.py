@@ -23,6 +23,8 @@ from .enrichment import refresh_document_vector
 from .models import Document, DocumentAuteur
 from .pipeline import enqueue, resume_step, store_upload
 from .serializers import (
+    AskRequestSerializer,
+    AskResponseSerializer,
     DocumentDetailSerializer,
     DocumentEditSerializer,
     DocumentListSerializer,
@@ -290,3 +292,27 @@ class ThemesView(APIView):
                 .annotate(nombre=Count("documents__document", distinct=True))
                 .order_by("-nombre", "libelle").values("libelle", "nombre")[:30])
         return Response({"axes": axes, "mots_cles": list(mots)})
+
+
+class AskView(APIView):
+    """Questions-réponses on the public corpus (§26.7). Off until the super-admin enables it."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_scope = "qa"
+
+    def get_throttles(self):
+        from rest_framework.throttling import ScopedRateThrottle
+
+        return [ScopedRateThrottle()]
+
+    @extend_schema(request=AskRequestSerializer, responses=AskResponseSerializer)
+    def post(self, request):
+        from apps.core.models import SiteSettings
+
+        from . import qa
+
+        if not SiteSettings.load().qa_active:
+            raise PermissionDenied("Les questions-réponses ne sont pas activées.")
+        ser = AskRequestSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        return Response(qa.answer(ser.validated_data["question"]))

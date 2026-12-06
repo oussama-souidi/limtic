@@ -1899,6 +1899,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search/ask/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Questions-réponses on the public corpus (§26.7). Off until the super-admin enables it. */
+        post: operations["search_ask_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search/suggest/": {
         parameters: {
             query?: never;
@@ -2001,6 +2018,31 @@ export interface components {
          * @enum {string}
          */
         ActualiteTypeEnum: "publication" | "evenement" | "document" | "soutenance";
+        AskRequestRequest: {
+            question: string;
+        };
+        AskResponse: {
+            statut: components["schemas"]["AskResponseStatutEnum"];
+            reponse: string;
+            sources: components["schemas"]["AskSource"][];
+            avertissement: string;
+        };
+        /**
+         * @description * `reponse` - reponse
+         *     * `extraits` - extraits
+         *     * `refus` - refus
+         * @enum {string}
+         */
+        AskResponseStatutEnum: "reponse" | "extraits" | "refus";
+        AskSource: {
+            n: number;
+            document_id: number;
+            titre: string;
+            page: number | null;
+            /** Format: double */
+            similarite: number;
+            extrait: string;
+        };
         AuditLog: {
             readonly id: number;
             /** Format: date-time */
@@ -3549,6 +3591,8 @@ export interface components {
             site_web?: string;
             facebook_url?: string;
             linkedin_url?: string;
+            /** Questions-réponses activées */
+            qa_active?: boolean;
         };
         PatchedStatutRequest: {
             statut?: components["schemas"]["StatutE20Enum"];
@@ -3899,6 +3943,8 @@ export interface components {
             site_web?: string;
             facebook_url?: string;
             linkedin_url?: string;
+            /** Questions-réponses activées */
+            qa_active?: boolean;
             /** Format: date-time */
             readonly modifie_le: string;
         };
@@ -8662,6 +8708,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+        };
+    };
+    search_ask_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AskRequestRequest"];
+                "multipart/form-data": components["schemas"]["AskRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
                 };
             };
         };

@@ -13,6 +13,7 @@ x-backend-env: &backend-env
   SMTP_HOST: mail
   GOTENBERG_URL: http://gotenberg:3000
   SMTP_PORT: 1025
+  LLM_URL: ${LLM_URL:-http://llm:11434}  # Dev B: questions-réponses (§26.7), profile "llm"
   MEDIA_ROOT: /data/media
   PRIVATE_ROOT: /data/private
   SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@limtic.local}
@@ -78,6 +79,15 @@ services:
         condition: service_healthy  # Dev B
     restart: unless-stopped  # Dev B
 
+  # Dev B: local model for questions-réponses (§26.7). Optional: `docker compose --profile llm up -d`,
+  # then once `docker compose exec llm ollama pull qwen2.5:1.5b-instruct`. Never exposed outside.
+  llm:  # Dev B
+    image: ollama/ollama:latest  # Dev B
+    profiles: ["llm"]  # Dev B
+    volumes:  # Dev B
+      - ollama:/root/.ollama  # Dev B
+    restart: unless-stopped  # Dev B
+
   db:
     # Postgres 18 + pg_search (BM25) + pgvector. Pinned: upgrading pg_search may need a reindex.
     image: paradedb/paradedb:0.27.1-pg18
@@ -109,3 +119,4 @@ volumes:
   pgdata:
   media:
   private:
+  ollama:  # Dev B
