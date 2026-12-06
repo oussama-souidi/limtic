@@ -191,11 +191,8 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  /* Site width: reading pages stay at 72rem; the back-office (data-shell="wide") gets 96rem. */
+  /* Site width, the same on every page. Long text keeps its own measure (max-w-measure). */
   :root {
-    --shell: 72rem;
-  }
-  body:has([data-shell="wide"]) {
     --shell: 96rem;
   }
   table {

@@ -13,10 +13,10 @@ export function EspaceShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (me === null) hardNavigate(`/connexion?next=${encodeURIComponent(window.location.pathname)}`);
   }, [me]);
-  if (!me) return <Skeleton data-shell="wide" className="h-64 w-full" />;
+  if (!me) return <Skeleton className="h-64 w-full" />;
   return (
     <MeProvider value={me}>
-      <div data-shell="wide" className="grid gap-8 md:grid-cols-[14rem_1fr]">
+      <div className="grid gap-8 md:grid-cols-[14rem_1fr]">
         <aside className="min-w-0">
           <EspaceSidebar />
         </aside>

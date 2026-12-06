@@ -116,7 +116,7 @@ The site and the API share one origin (both go through Caddy), so there is no CO
   - its sidebar is grouped *Mon espace · Laboratoire · Campagne · Administration* and filtered by role.
 - **Strings** live in `messages/fr/<area>.ts` and are read through `t.<area>`.
 - **Colours** come from tokens in `app/globals.css`. The design world is "the lab catalogue": ruled records, call numbers, LIMTIC green guide tabs, square corners (see `DESIGN.md`).
-- **Layout width**: public pages are capped at 72rem for reading; `/espace` widens to 96rem for tables and the PDF verifier.
+- **Layout width**: every page shares one 96rem frame; long text keeps its own reading measure (`max-w-measure`).
 
 ---
 
